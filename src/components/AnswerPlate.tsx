@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowRight, Check, X } from "lucide-react";

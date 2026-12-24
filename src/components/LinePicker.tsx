@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef } from "react";
 import { ChevronDown, LayoutGrid } from "lucide-react";
 

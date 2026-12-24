@@ -1,5 +1,3 @@
-"use client";
-
 import { Play } from "lucide-react";
 
 import { LineOptions, RuleOptions } from "@/components/GameOptions";

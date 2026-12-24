@@ -6,7 +6,11 @@ import { useCountdown } from "./useCountdown";
 beforeEach(() => vi.useFakeTimers({ now: 1_000_000 }));
 afterEach(() => vi.useRealTimers());
 
-const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const pass = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
 
 test("초가 바뀔 때만 다시 그리고, 끝나면 한 번 알린 뒤 멈춘다", () => {
   const onEnd = vi.fn();

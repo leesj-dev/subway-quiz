@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const url = import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 /**
  * 멀티플레이는 Supabase가 있어야 돌아간다. 없으면 싱글플레이만 열어 두고

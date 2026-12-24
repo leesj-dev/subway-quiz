@@ -13,12 +13,10 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
 # production
-/build
+/dist
+# Next를 쓰던 때(v3 이전 커밋)의 빌드 결과
+/.next/
 
 # misc
 .DS_Store
@@ -39,4 +37,3 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

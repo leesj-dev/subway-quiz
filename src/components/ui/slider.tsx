@@ -1,5 +1,3 @@
-"use client";
-
 import { Slider as Base } from "@base-ui/react/slider";
 
 import { cn } from "@/lib/utils";
@@ -27,7 +25,7 @@ export function Slider({
       min={min}
       max={max}
       step={step}
-      onValueChange={(next) => onValueChange(next as number)}
+      onValueChange={(next) => onValueChange(next)}
       // 서랍 안에서 옆으로 밀 때 서랍이 따라 움직이지 않게 한다.
       data-base-ui-swipe-ignore=""
       className={cn("w-full", className)}

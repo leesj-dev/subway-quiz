@@ -6,9 +6,6 @@
  *
  * 게임 중에는 뒤로 가기를 누르자마자 화면을 바꾸면 안 된다. 브라우저는 뒤로 가기를 막게 해
  * 주지 않으므로, 주소는 바뀌게 두고 화면(current)만 붙들고 있다가 대답에 따라 맞춘다.
- *
- * Next의 router.push 대신 History API를 쓴다. Next가 지원하는 방법이고(주소를 함께 맞춰 준다),
- * 화면을 언제 바꿀지 직접 정할 수 있다.
  */
 const PATHS = ["/", "/setup", "/play", "/multi", "/room"] as const;
 export type Path = (typeof PATHS)[number];

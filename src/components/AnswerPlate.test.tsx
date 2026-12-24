@@ -10,7 +10,11 @@ import { REGIONS } from "@/lib/regions";
 */
 const onSubmit = vi.fn();
 const field = () => screen.getByRole<HTMLInputElement>("textbox");
-const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const pass = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
 
 beforeEach(() => {
   vi.useFakeTimers();

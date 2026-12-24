@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
@@ -45,7 +43,7 @@ export function SubwayMap({
     const boot = async () => {
       const svg = object.contentDocument?.querySelector("svg");
       if (disposed || !svg) return;
-      const engine = await createMapEngine(svg as SVGSVGElement, region, enabledLines);
+      const engine = await createMapEngine(svg, region, enabledLines);
       if (disposed) {
         engine.destroy();
         return;
@@ -69,7 +67,7 @@ export function SubwayMap({
       engineRef.current = null;
     };
     // enabledLines는 판이 시작될 때 확정된다. 바뀌면 key로 통째 remount된다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [region]);
 
   // 창이 바뀌면 노선도를 다시 맞춘다.

@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { House, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
 

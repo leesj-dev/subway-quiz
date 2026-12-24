@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "vitest"],
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "es2024": true },
+  "ignorePatterns": ["src/lib/data/generated.ts"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/purity": "error",
+    "react/refs": "error",
+    "react/immutability": "error",
+    "react/set-state-in-render": "error",
+    "react/set-state-in-effect": "error",
+    "react/static-components": "error",
+    "react/preserve-manual-memoization": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      { "controlComponents": ["NumberField.Input"] }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "vitest/require-mock-type-parameters": "off"
+  },
+  "overrides": [
+    {
+      // d3-zoom의 메서드는 this를 쓰지 않는다. 떼어서 넘기는 것이 정해진 사용법이다.
+      "files": ["src/lib/mapEngine.ts"],
+      "rules": { "typescript/unbound-method": "off" }
+    }
+  ]
+}

@@ -1,13 +1,11 @@
-"use client";
-
 import { Moon, Sun } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 /**
  * 현재 테마를 리액트 상태로 들고 있지 않는다.
- * 아이콘은 CSS(dark:)로 갈리고 버튼은 html 클래스만 뒤집는다 —
- * 그래야 서버 렌더와 어긋날 여지가 없다.
+ * 첫 화면 전에 index.html이 정한 html 클래스를 그대로 쓴다.
+ * 아이콘은 CSS(dark:)로 갈리고 버튼은 그 클래스만 뒤집는다.
  */
 export function toggleTheme() {
   const dark = document.documentElement.classList.toggle("dark");

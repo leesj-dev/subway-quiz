@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>지하철 게임</title>
+    <meta name="description" content="지하철 노선도를 보고 역 이름을 맞히는 게임" />
+    <!-- 키보드가 올라와도 페이지 크기는 그대로 둔다. 가려진 만큼은 useKeyboard가 직접 피한다. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual"
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1c20" />
+    <!-- CSS를 다 읽은 뒤에야 받기 시작하면 시스템 폰트가 보이는 시간이 길어진다. -->
+    <link
+      rel="preload"
+      href="/fonts/Pretendard-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!--
+      테마는 첫 페인트 전에 정해져야 깜빡이지 않으므로 앱보다 먼저 돈다.
+      직접 고른 적이 없으면 시스템 테마를 따르고, 켜 둔 동안 바뀌어도 바로 반영한다.
+    -->
+    <script>
+      try {
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          const saved = localStorage.getItem("sq:theme");
+          const dark = saved ? saved === "dark" : system.matches;
+          document.documentElement.classList.toggle("dark", dark);
+        };
+        apply();
+        system.addEventListener("change", apply);
+      } catch {}
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

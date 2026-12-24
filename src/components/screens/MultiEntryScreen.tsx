@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { ArrowRight, Loader2, LogIn, Plus } from "lucide-react";
 

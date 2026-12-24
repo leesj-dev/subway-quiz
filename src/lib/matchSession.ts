@@ -366,7 +366,7 @@ export class MatchSession {
   private flush(): Promise<void> {
     this.flushing ??= (async () => {
       // 보낼 게 없어도 한 박자 쉰다. 바로 끝나 버리면 아래에서 비운 것을 이 대입이 되살린다.
-      await null;
+      await Promise.resolve();
       while (this.outbox.length > 0 && !this.left && !this.state.closed) {
         try {
           await this.send(this.outbox[0]);

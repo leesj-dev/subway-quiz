@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Check, Link2, Loader2, Play, Share } from "lucide-react";
 

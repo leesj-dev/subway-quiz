@@ -15,6 +15,7 @@
 
 ### v3
 
+- **구조**: Next.js를 걷어내고 Vite + React로 옮겼습니다. 화면을 모두 브라우저에서 그려 서버 기능이 필요 없습니다.
 - **지역**: 대구·광주·대전을 추가해 5개 지역을 지원합니다.
 - **노선도**: 부산은 역의 실제 위치에 맞춰 다시 그리고 양산선과 동해선 북울산역을 추가했습니다. 수도권은 모양을 유지하면서 SVG 구조를 정리했습니다.
 - **화면**: 처음 화면부터 결과 화면까지 모두 새로 디자인했습니다. 결과 화면에서 노선별로 맞힌 역 수와 못 맞힌 역을 확인할 수 있습니다.
@@ -29,6 +30,8 @@
 
 ## 개발
 
+Node.js 26이 필요합니다.
+
 ```bash
 npm install
 npm run dev
@@ -41,14 +44,16 @@ npm run dev
 cp .env.example .env.local
 ```
 
-테스트는 Vitest로 돌립니다. 정답 판정, 멀티플레이 연결, 뒤로 가기, 한글 입력을 확인합니다.
-
 ```bash
-npm test
+npm test        # Vitest. 정답 판정, 멀티플레이 연결, 주소와 뒤로 가기, 한글 입력
+npm run lint    # Oxlint. 타입 정보를 쓰는 규칙까지 검사
+npm run build   # 타입 검사 후 dist/에 빌드
 ```
 
-배포는 Vercel. 별도 설정 없이 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-환경변수만 넣으면 됩니다.
+배포는 Vercel. 주소 처리는 `vercel.json`에 있고, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+환경변수만 넣으면 됩니다. 이름은 Next.js를 쓰던 때 등록한 것을 그대로 씁니다.
+
+화면을 새로 추가하면 `src/lib/navigation.ts`와 `vercel.json`의 주소 목록에 함께 넣어야 합니다.
 
 ## 게임 방식
 
@@ -112,8 +117,10 @@ npm test
 ## 구조
 
 ```
+index.html             제목, 첫 화면 전에 테마 적용
 src/
-  app/                 화면마다의 주소. 내용은 모두 App이 그립니다
+  main.tsx             앱을 시작하는 곳
+  index.css            색 · 글꼴 · 움직임
   components/
     App.tsx            주소와 방 상태에 따라 화면을 고름
     GameScreen.tsx     게임 진행 화면 (노선도 · 노선 버튼 · 입력 · 진행도)

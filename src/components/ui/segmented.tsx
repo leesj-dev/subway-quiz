@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
@@ -34,7 +32,7 @@ export function Segmented<T extends string>({
     <ToggleGroup
       aria-label={ariaLabel}
       value={value === null ? [] : [value]}
-      onValueChange={([next]) => (next === undefined ? onClear?.() : onChange(next as T))}
+      onValueChange={([next]) => (next === undefined ? onClear?.() : onChange(next))}
       className={cn("flex w-full gap-0.5 rounded-full bg-secondary p-[3px]", className)}
     >
       {options.map((opt) => (

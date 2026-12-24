@@ -1,5 +1,3 @@
-"use client";
-
 import type { GameSettings } from "@/lib/game";
 import type { Identity } from "@/lib/match";
 import { linesToMask, REGIONS } from "@/lib/regions";
@@ -15,13 +13,11 @@ function key(settings: GameSettings) {
 }
 
 export function readHighScore(settings: GameSettings): number {
-  if (typeof window === "undefined") return 0;
   const raw = window.localStorage.getItem(key(settings));
   return raw ? (Number(raw) || 0) : 0;
 }
 
 export function writeHighScore(settings: GameSettings, score: number): number {
-  if (typeof window === "undefined") return score;
   const best = Math.max(readHighScore(settings), score);
   window.localStorage.setItem(key(settings), String(best));
   return best;
@@ -56,7 +52,6 @@ export function writeCurrentMatch(code: string | null) {
 }
 
 export function readPlayerName(): string | null {
-  if (typeof window === "undefined") return null;
   return window.localStorage.getItem(PLAYER_NAME_KEY);
 }
 
