@@ -22,9 +22,9 @@
     <rect class="white" width="1359" height="986"/>
     <g id="lines">
         <g class="line 동해선">
-            <path d="M689,560L689,463.2A27.2,27.2 0 0 1 716.2,436L1002.73,436A27.2,27.2 0 0 1 1021.97,443.97L1054.03,476.03A27.2,27.2 0 0 0 1073.27,484L1131.8,484A27.2,27.2 0 0 0 1159,456.8L1159,92"/>
+            <path d="M689,560L689,463.2A27.2,27.2 0 0 1 716.2,436L1002.73,436A27.2,27.2 0 0 1 1021.97,443.97L1054.03,476.03A27.2,27.2 0 0 0 1073.27,484L1131.8,484A27.2,27.2 0 0 0 1159,456.8L1159,64"/>
             <path d="M682,560H696"/>
-            <path d="M1152,92H1166"/>
+            <path d="M1152,64H1166"/>
         </g>
         <g class="line 부산김해경전철">
             <path class="thin" d="M419,546L284.2,546A27.2,27.2 0 0 1 257,518.8L257,359.2A27.2,27.2 0 0 0 229.8,332L56.2,332A27.2,27.2 0 0 1 29,304.8L29,50"/>
@@ -51,7 +51,7 @@
         </g>
     </g>
     <g id="circles">
-        <g class="circle 동해선"><circle class="fill 동해선" cx="1159" cy="71" r="12.8"/><text class="circleText" x="1159" y="74.6" text-anchor="middle" font-size="10">동해</text></g>
+        <g class="circle 동해선"><circle class="fill 동해선" cx="1159" cy="43" r="12.8"/><text class="circleText" x="1159" y="46.6" text-anchor="middle" font-size="10">동해</text></g>
         <g class="circle 부산김해경전철"><circle class="fill 부산김해경전철" cx="29" cy="29" r="12.8"/><text class="circleText" x="29" y="27.58" text-anchor="middle" font-size="8">부산</text><text class="circleText" x="29" y="36.18" text-anchor="middle" font-size="8">김해</text></g>
         <g class="circle 양산선"><circle class="fill 양산선" cx="300" cy="58" r="12.8"/><text class="circleText" x="300" y="61.6" text-anchor="middle" font-size="10">양산</text></g>
         <g class="circle 4호선"><circle class="fill 4호선" cx="1087" cy="235" r="12.8"/><text class="circleText" x="1087" y="239.68" text-anchor="middle" font-size="13">4</text></g>
@@ -203,6 +203,7 @@
         <path class="mark" d="M1161.7,169.6L1159.4,169.6A1.6,1.6 0 0 1 1159.4,166.4L1161.7,166.4Z"/>
         <path class="mark" d="M1161.7,141.6L1159.4,141.6A1.6,1.6 0 0 1 1159.4,138.4L1161.7,138.4Z"/>
         <path class="mark" d="M1161.7,113.6L1159.4,113.6A1.6,1.6 0 0 1 1159.4,110.4L1161.7,110.4Z"/>
+        <path class="mark" d="M1161.7,85.6L1159.4,85.6A1.6,1.6 0 0 1 1159.4,82.4L1161.7,82.4Z"/>
     </g>
     <g id="transfers">
         <g id="환승역_노포" class="transfer">
@@ -425,6 +426,7 @@
         <text id="덕하" class="station 동해선" transform="translate(1166 171.4)" visibility="hidden">덕하</text>
         <text id="개운포" class="station 동해선" transform="translate(1166 143.4)" visibility="hidden">개운포</text>
         <text id="태화강" class="station 동해선" transform="translate(1166 115.4)" visibility="hidden">태화강</text>
+        <text id="북울산" class="station 동해선" transform="translate(1166 87.4)" visibility="hidden">북울산</text>
         <text id="노포" class="station 양산선 1호선" text-anchor="end" transform="translate(725.5 117.4)" visibility="hidden">노포</text>
         <text id="양산중앙" class="station 양산선 2호선" transform="translate(436.5 76.4)" visibility="hidden">양산중앙</text>
         <text id="덕천" class="station 2호선 3호선" transform="translate(436.5 385.4)" visibility="hidden">덕천</text>
