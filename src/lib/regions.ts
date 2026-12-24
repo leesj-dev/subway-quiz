@@ -18,8 +18,7 @@ import {
 } from "@/lib/data/generated";
 
 /**
- * 화면에 보여 줄 순서. 지역을 늘릴 때는 rooms.region의 check 제약도 함께 넓혀야 한다
- * (supabase/migrations/0002_more_regions.sql 참고).
+ * 화면에 보여 줄 순서.
  */
 export const REGION_IDS = ["seoul", "busan", "daegu", "gwangju", "daejeon"] as const;
 

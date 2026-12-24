@@ -15,6 +15,8 @@ export type ResultPlayer = {
   color: string;
   score: number;
   isMe: boolean;
+  /** 판 도중에 나갔는지. */
+  left: boolean;
 };
 
 /** 여럿이 했으면 등수를, 혼자 했으면 어떻게 끝났는지를 제목으로 쓴다. */
@@ -36,6 +38,7 @@ export function ResultScreen({
   total,
   previousBest,
   players,
+  shares,
   initialLine,
   onShowMap,
   onReplay,
@@ -50,6 +53,8 @@ export function ResultScreen({
   /** 같은 설정으로 세운 이전 최고 기록. 멀티플레이면 null. */
   previousBest: number | null;
   players?: ResultPlayer[];
+  /** 땅따먹기: 노선마다 누가 몇 역을 차지했는지. 막대를 그 사람들 색으로 나눠 칠한다. */
+  shares?: Record<string, { color: string; count: number }[]>;
   /** 노선도를 보고 돌아왔을 때 이어서 펴 둘 노선. */
   initialLine: string | null;
   onShowMap: (line: string | null) => void;
@@ -84,7 +89,7 @@ export function ResultScreen({
   const waitingNote =
     players && !onReplay ? (
       <p className="pb-1 text-center text-muted-foreground lg:text-left lg:text-[3.4cqw]">
-        방장이 한 판 더 시작할 수 있습니다.
+        다음 게임 대기 중
       </p>
     ) : null;
 
@@ -148,7 +153,10 @@ export function ResultScreen({
                     className="size-[0.75em] shrink-0 rounded-full"
                     style={{ backgroundColor: p.color }}
                   />
-                  <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {p.name}
+                    {p.left ? <span className="text-muted-foreground"> 나감</span> : null}
+                  </span>
                   <span className="tnum">{p.score}</span>
                 </li>
               ))}
@@ -194,15 +202,29 @@ export function ResultScreen({
                         className="absolute inset-x-0 top-1.5 h-2 rounded-full"
                         style={{ backgroundColor: `${line.color}3d` }}
                       />
-                      <span
-                        className="absolute top-1.5 left-0 h-2 animate-fill-in rounded-full"
-                        style={{ width: `${percent}%`, backgroundColor: line.color, ...delay }}
-                      />
-                      <MiniTrain
-                        color={line.color}
-                        className="absolute top-0 h-5 w-[38px] animate-run-in"
-                        style={{ left: `max(0px, calc(${percent}% - 36px))`, ...delay }}
-                      />
+                      {shares ? (
+                        <Shares
+                          shares={shares[line.id] ?? []}
+                          total={line.stationCount}
+                          style={delay}
+                        />
+                      ) : (
+                        <>
+                          <span
+                            className="absolute top-1.5 left-0 h-2 animate-fill-in rounded-full"
+                            style={{
+                              width: `${percent}%`,
+                              backgroundColor: line.color,
+                              ...delay,
+                            }}
+                          />
+                          <MiniTrain
+                            color={line.color}
+                            className="absolute top-0 h-5 w-[38px] animate-run-in"
+                            style={{ left: `max(0px, calc(${percent}% - 36px))`, ...delay }}
+                          />
+                        </>
+                      )}
                     </span>
                     <span className="tnum w-[62px] shrink-0 text-right text-[17px] font-bold tracking-tight">
                       {count}
@@ -238,6 +260,32 @@ export function ResultScreen({
         <div className="flex gap-2.5">{actions}</div>
       </div>
     </div>
+  );
+}
+
+/** 한 노선을 나눠 가진 막대. */
+function Shares({
+  shares,
+  total,
+  style,
+}: {
+  shares: { color: string; count: number }[];
+  total: number;
+  style: React.CSSProperties;
+}) {
+  const taken = shares.reduce((sum, share) => sum + share.count, 0);
+  return (
+    <span
+      className="absolute top-[3px] left-0 flex h-3.5 animate-fill-in gap-px overflow-hidden rounded-full"
+      style={{ width: `${(taken / total) * 100}%`, ...style }}
+    >
+      {shares.map((share) => (
+        <span
+          key={share.color}
+          style={{ flexGrow: share.count, backgroundColor: share.color }}
+        />
+      ))}
+    </span>
   );
 }
 

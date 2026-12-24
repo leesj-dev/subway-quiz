@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Loader2, Play } from "lucide-react";
+import { Check, Link2, Loader2, Play, Share } from "lucide-react";
 
 import { LinePicker, RuleOptions } from "@/components/GameOptions";
+import { LostNotice } from "@/components/LostNotice";
 import { FieldLabel, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
@@ -11,10 +12,10 @@ import {
   MULTI_MODE_INFO,
   withRegion,
   type GameSettings,
-  type MultiMode,
 } from "@/lib/game";
 import { countStations, REGION_IDS, REGIONS } from "@/lib/regions";
-import type { Player } from "@/lib/room";
+import type { MatchSettings } from "@/lib/match";
+import type { MatchView } from "@/lib/matchSession";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,43 +23,42 @@ import { cn } from "@/lib/utils";
  * 참가자에게는 같은 화면을 읽기 전용으로 보여 준다(무엇이 정해졌는지 알아야 하니까).
  */
 export function LobbyScreen({
-  code,
-  players,
-  meId,
-  isHost,
-  mode,
-  settings,
+  match,
   connected,
   error,
-  onModeChange,
-  onSettingsChange,
+  onChange,
   onStart,
   onLeave,
 }: {
-  code: string;
-  players: Player[];
-  meId: string;
-  isHost: boolean;
-  mode: MultiMode;
-  settings: GameSettings;
+  match: MatchView;
   connected: boolean;
   error: string | null;
-  onModeChange: (next: MultiMode) => void;
-  onSettingsChange: (next: GameSettings) => void;
+  onChange: (next: MatchSettings) => void;
   onStart: () => Promise<void>;
   onLeave: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const [starting, setStarting] = useState(false);
+  const { code, players, me, isHost, settings } = match;
+  const { mode } = settings;
   const region = REGIONS[settings.region];
 
-  const copy = async () => {
+  const [invited, setInvited] = useState(false);
+  const [starting, setStarting] = useState(false);
+
+  // 휴대폰에서는 메신저로 바로 보낼 수 있게 공유 창을 띄우고, 컴퓨터에서는 복사한다.
+  const canShare =
+    typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const invite = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?code=${code}`;
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      if (canShare) {
+        await navigator.share({ title: "지하철 게임", url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setInvited(true);
+      window.setTimeout(() => setInvited(false), 1500);
     } catch {
-      /* 클립보드를 막아 둔 브라우저 — 코드는 화면에 그대로 보인다 */
+      /* 공유 창을 그냥 닫았거나 클립보드가 막힌 브라우저 — 코드는 화면에 그대로 보인다 */
     }
   };
 
@@ -68,11 +68,14 @@ export function LobbyScreen({
     setStarting(false);
   };
 
+  // 판 설정 부품들은 방식(mode)을 모른다. 고친 것에 지금 방식을 다시 붙인다.
+  const changeRules = (next: GameSettings) => onChange({ ...next, mode });
+
   // 지금 시작할 수 없는 까닭. 비어 있으면 시작할 수 있다.
   const waitingFor = !isHost
-    ? "방장을 기다리는 중"
-    : players.length < 2
-      ? "상대를 기다리는 중"
+    ? "시작 대기 중"
+    : players.filter((p) => p.online).length < 2
+      ? "참가자 대기 중"
       : settings.lines.length === 0
         ? "노선을 선택하세요"
         : null;
@@ -89,7 +92,7 @@ export function LobbyScreen({
               <Segmented
                 aria-label="지역"
                 value={settings.region}
-                onChange={(next) => onSettingsChange(withRegion(settings, next))}
+                onChange={(next) => changeRules(withRegion(settings, next))}
                 options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
               />
             ) : null}
@@ -97,8 +100,8 @@ export function LobbyScreen({
               {isHost ? null : `${region.label} `}
               {countStations(region, settings.lines)}역
             </p>
-            <LinePicker settings={settings} onChange={onSettingsChange} readOnly={!isHost} />
-            <RuleOptions settings={settings} onChange={onSettingsChange} readOnly={!isHost} />
+            <LinePicker settings={settings} onChange={changeRules} readOnly={!isHost} />
+            <RuleOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
           </section>
         </div>
       }
@@ -125,10 +128,10 @@ export function LobbyScreen({
         <Button
           variant="secondary"
           className="-mt-1 mb-1 h-11 pr-5 pl-4 lg:h-[8.5cqw] lg:text-[3.3cqw]"
-          onClick={copy}
+          onClick={invite}
         >
-          {copied ? <Check /> : <Copy />}
-          {copied ? "복사했습니다" : "복사"}
+          {invited ? <Check /> : canShare ? <Share /> : <Link2 />}
+          {invited ? "복사 완료" : canShare ? "초대 링크 공유" : "초대 링크 복사"}
         </Button>
       </div>
       <ScreenTitle className="text-[22.5cqw] tracking-[-0.02em] lg:text-[22.5cqw]">
@@ -139,26 +142,23 @@ export function LobbyScreen({
         {players.map((p) => (
           <li
             key={p.id}
-            className="flex min-w-0 items-center gap-2 rounded-full bg-secondary px-4 py-2.5 leading-tight"
+            className={cn(
+              "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-4 py-2.5 leading-tight transition-opacity",
+              !p.online && "opacity-45",
+            )}
           >
             <span
               className="size-[0.75em] shrink-0 rounded-full"
               style={{ backgroundColor: p.color }}
             />
             <span className="truncate">{p.name}</span>
-            {p.is_host || p.id === meId ? (
-              <span className="shrink-0 text-muted-foreground">
-                {[p.is_host && "방장", p.id === meId && "나"].filter(Boolean).join(", ")}
-              </span>
-            ) : null}
+            <span className="shrink-0 text-muted-foreground empty:hidden">
+              {[p.isHost && "방장", p.id === me.id && "나", !p.online && "연결 끊김"]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
           </li>
         ))}
-        {!connected ? (
-          <li className="flex items-center gap-2 px-2 py-2.5 text-muted-foreground">
-            <Loader2 className="size-[1.1em] animate-spin" />
-            연결 중
-          </li>
-        ) : null}
       </ul>
 
       <div className="mt-6 lg:mt-[6cqw]">
@@ -166,7 +166,7 @@ export function LobbyScreen({
           <Segmented
             aria-label="방식"
             value={mode}
-            onChange={onModeChange}
+            onChange={(next) => onChange({ ...settings, mode: next })}
             options={(["territory", "versus"] as const).map((id) => ({
               value: id,
               label: MULTI_MODE_INFO[id].label,
@@ -187,6 +187,7 @@ export function LobbyScreen({
         </p>
       </div>
 
+      {connected ? null : <LostNotice />}
       {error ? (
         <p role="alert" className="mt-4 font-bold text-destructive lg:text-[3.5cqw]">
           {error}

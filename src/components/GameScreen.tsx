@@ -9,6 +9,7 @@ import {
   type Feedback,
 } from "@/components/AnswerPlate";
 import { LineCircles } from "@/components/LineCircles";
+import { LostNotice } from "@/components/LostNotice";
 import { MapTool, MapTools } from "@/components/MapTools";
 import { ResultScreen, type ResultPlayer } from "@/components/ResultScreen";
 import { SubwayMap } from "@/components/SubwayMap";
@@ -20,28 +21,20 @@ import {
   DEFAULT_VIEW,
   MULTI_MODE_INFO,
   type GameSettings,
-  type MultiMode,
   type ViewSettings,
 } from "@/lib/game";
 import type { MapEngineHandle } from "@/lib/mapEngine";
 import { countStations, REGIONS, resolveStationIds } from "@/lib/regions";
-import type { Claim, Player } from "@/lib/room";
-import { claimStation, endGame, setScore } from "@/lib/room";
+import type { MatchSession, MatchView } from "@/lib/matchSession";
 import { readHighScore, writeHighScore } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
 import { useVisibleHeight } from "@/lib/useVisibleHeight";
 import { cn, formatClock } from "@/lib/utils";
 
-export type MultiContext = {
-  mode: MultiMode;
-  code: string;
-  me: Player;
-  players: Player[];
-  claims: Claim[];
-  /** 서버 시각 기준 (로컬 시계 오차를 이미 뺀 값). */
-  startsAt: number;
-  endsAt: number;
-  isHost: boolean;
+export type MultiContext = MatchView & {
+  connected: boolean;
+  answer: MatchSession["answer"];
+  settle: MatchSession["settle"];
 };
 
 /** 보이는 높이가 이보다 낮으면(대개 키보드가 올라온 상태) 노선 버튼을 한 줄로 줄인다. */
@@ -87,16 +80,16 @@ export function GameScreen({
   const { height, top } = useVisibleHeight();
   const compact = height > 0 && height < COMPACT_HEIGHT;
 
-  const isTerritory = multi?.mode === "territory";
+  const isTerritory = multi?.settings.mode === "territory";
 
   // ── 진행 상황 ────────────────────────────────────────────────────────────
-  // 땅따먹기에서는 서버의 claims가 곧 내 답안지다. 나머지 모드는 로컬로 센다.
+  // 여럿이 할 때는 서버에 쌓인 것이 곧 답안지다. 그래서 새로고침해도 이어서 할 수 있다.
   const myAnswers: Answer[] = useMemo(() => {
-    if (!isTerritory || !multi) return localAnswers;
-    return multi.claims
-      .filter((c) => c.player_id === multi.me.id)
-      .map((c) => ({ id: c.station, lines: c.lines }));
-  }, [isTerritory, multi, localAnswers]);
+    if (!multi) return localAnswers;
+    return multi.answers
+      .filter((a) => a.player === multi.me.id)
+      .map((a) => ({ id: a.station, lines: a.lines }));
+  }, [multi, localAnswers]);
 
   const solvedByLine = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -153,59 +146,69 @@ export function GameScreen({
     engine?.selectLine(selected);
   }, [engine, selected]);
 
-  // 땅따먹기: 누가 차지했든 그 사람 색으로 노선도에 찍는다.
+  // 답안을 노선도에 찍는다. 땅따먹기는 누가 차지했든 그 사람 색으로.
   const paintedRef = useRef(new Set<string>());
   useEffect(() => {
-    if (!engine || !isTerritory || !multi) return;
+    if (!engine || !multi) return;
     const colorOf = new Map(multi.players.map((p) => [p.id, p.color]));
-    for (const claim of multi.claims) {
-      if (paintedRef.current.has(claim.station)) continue;
-      paintedRef.current.add(claim.station);
-      engine.reveal(claim.station, {
-        color: colorOf.get(claim.player_id) ?? "#525252",
+    for (const { station, player } of multi.answers) {
+      if (paintedRef.current.has(station)) continue;
+      paintedRef.current.add(station);
+      engine.reveal(station, {
+        // 이미 나가고 없는 사람이 차지한 역은 회색으로 남긴다.
+        color: isTerritory ? (colorOf.get(player) ?? "#737373") : undefined,
       });
     }
   }, [engine, isTerritory, multi]);
 
-  // 대결: 상대 화면에 내 점수만 실시간으로 흘려보낸다.
-  useEffect(() => {
-    if (!multi || multi.mode !== "versus") return;
-    const id = window.setTimeout(() => void setScore(multi.me.id, solved), 400);
-    return () => window.clearTimeout(id);
-  }, [multi, solved]);
-
   // ── 종료 처리 ────────────────────────────────────────────────────────────
   const [previousBest] = useState(() => (multi ? null : readHighScore(settings)));
 
-  const endedRef = useRef(false);
+  // 시간이 다 됐는지. 여럿이 할 때는 막판 답안까지 모은 뒤에야 끝낸다.
+  const [timeUp, setTimeUp] = useState(false);
   const solvedRef = useRef(solved);
   useEffect(() => {
     solvedRef.current = solved;
   });
 
+  const remaining = useCountdown(timeUp || ended ? null : endsAt, () => setTimeUp(true));
+  const playing = Boolean(engine) && !timeUp && !ended && !starting;
+
   const finish = useCallback(() => {
-    if (endedRef.current || !engine) return;
-    endedRef.current = true;
+    if (!engine) return;
     setEnded(true);
     setSelected(null);
     setMissed(engine.missedByLine());
     engine.revealMissed();
-    if (multi) {
-      if (multi.isHost) void endGame(multi.code);
-    } else {
-      writeHighScore(settings, solvedRef.current);
-    }
+    if (!multi) writeHighScore(settings, solvedRef.current);
   }, [engine, multi, settings]);
-
-  const remaining = useCountdown(ended ? null : endsAt, finish);
-  const playing = Boolean(engine) && !ended && !starting;
-
-  // 판이 다 차면 시간이 남아도 끝난다.
-  // 땅따먹기는 내 몫이 아니라 '남은 역이 없는지'로 따져야 한다.
-  const filled = isTerritory && multi ? multi.claims.length : solved;
+  const finishRef = useRef(finish);
   useEffect(() => {
-    if (playing && total > 0 && filled >= total) finish();
-  }, [playing, filled, total, finish]);
+    finishRef.current = finish;
+  });
+
+  // 노선도가 뜨기 전에 끝난 판(끝난 뒤 새로고침)도 결과로 넘어가야 하므로 둘 다 기다린다.
+  const settle = multi?.settle;
+  useEffect(() => {
+    if (!timeUp || !engine) return;
+    let gone = false;
+    void (async () => {
+      if (settle) {
+        await settle();
+        // 마지막으로 받은 답안이 노선도에 칠해진 다음에 못 맞힌 역을 센다.
+        await new Promise((done) => setTimeout(done, 50));
+      }
+      if (!gone) finishRef.current();
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [timeUp, engine, settle]);
+
+  // 혼자 할 때는 다 맞히면 시간이 남아도 끝난다. 여럿이 할 때는 서버가 끝낸다.
+  useEffect(() => {
+    if (!multi && playing && total > 0 && solved >= total) finishRef.current();
+  }, [multi, playing, solved, total]);
 
   // ── 정답 처리 ────────────────────────────────────────────────────────────
   const flash = useCallback((next: Feedback) => plateRef.current?.show(next), []);
@@ -231,43 +234,61 @@ export function GameScreen({
         return;
       }
 
-      if (isTerritory && multi) {
-        const result = await claimStation({
-          code: multi.code,
-          station: hit.id,
-          playerId: multi.me.id,
-          lines: hit.lines,
-        });
+      if (multi && isTerritory) {
+        const result = await multi.answer(hit.id, hit.lines);
         if (result === "won") {
           paintedRef.current.add(hit.id);
           engine.reveal(hit.id, { color: multi.me.color, pop: true });
           flash({ kind: "correct", word: raw });
         } else {
-          flash({ kind: "duplicate", word: raw, label: "한발 늦음" });
+          flash({
+            kind: "duplicate",
+            word: raw,
+            label:
+              result === "taken" ? "이미 차지된 역" : result === "late" ? "시간 종료" : "전송 실패",
+          });
         }
         return;
       }
 
       engine.reveal(hit.id, { pop: true });
-      setLocalAnswers((prev) => [...prev, { id: hit.id, lines: hit.lines }]);
+      if (multi) {
+        paintedRef.current.add(hit.id);
+        void multi.answer(hit.id, hit.lines);
+      } else {
+        setLocalAnswers((prev) => [...prev, { id: hit.id, lines: hit.lines }]);
+      }
       flash({ kind: "correct", word: raw });
     },
     [engine, playing, selected, region, flash, isTerritory, multi],
   );
 
-  const resultPlayers: ResultPlayer[] | undefined = multi
-    ? multi.players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        color: p.color,
-        score: isTerritory
-          ? multi.claims.filter((c) => c.player_id === p.id).length
-          : p.id === multi.me.id
-            ? solved
-            : p.score,
-        isMe: p.id === multi.me.id,
-      }))
-    : undefined;
+  const resultPlayers: ResultPlayer[] | undefined = multi?.players.map((p) => ({
+    id: p.id,
+    name: p.name,
+    color: p.color,
+    score: p.score,
+    isMe: p.id === multi.me.id,
+    left: p.left,
+  }));
+
+  // 땅따먹기 결과: 노선마다 누가 몇 역을 차지했는지.
+  const shares = useMemo(() => {
+    if (!multi || !isTerritory) return undefined;
+    return Object.fromEntries(
+      playableLines.map((line) => [
+        line.id,
+        multi.players
+          .map((p) => ({
+            color: p.color,
+            count: multi.answers.filter(
+              (a) => a.player === p.id && a.lines.includes(line.id),
+            ).length,
+          }))
+          .filter((share) => share.count > 0),
+      ]),
+    );
+  }, [multi, isTerritory, playableLines]);
 
   const clock = formatClock(remaining);
   const urgent = !ended && remaining <= 30;
@@ -292,15 +313,7 @@ export function GameScreen({
     "lg:mb-0",
   );
 
-  const opponents = (multi?.players ?? [])
-    .filter((p) => p.id !== multi?.me.id)
-    .map((p) => ({
-      ...p,
-      // 땅따먹기 점수는 차지한 역 수, 대결은 상대가 올려 주는 값.
-      points: isTerritory
-        ? (multi?.claims.filter((c) => c.player_id === p.id).length ?? 0)
-        : p.score,
-    }));
+  const opponents = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
 
   return (
     <div
@@ -331,6 +344,13 @@ export function GameScreen({
               {clock}
             </div>
             <div className="ml-auto flex items-baseline gap-0.5 lg:mt-3.5 lg:ml-0">
+              {multi && isTerritory ? (
+                // 노선도에 칠해질 내 색.
+                <span
+                  className="mr-1.5 size-3 shrink-0 self-center rounded-full lg:mr-2.5 lg:size-5"
+                  style={{ backgroundColor: multi.me.color }}
+                />
+              ) : null}
               <span className="tnum text-[clamp(24px,7.7vw,32px)] leading-none font-bold tracking-tight lg:text-[44px]">
                 {solved}
               </span>
@@ -351,7 +371,13 @@ export function GameScreen({
           {opponents.length > 0 ? (
             <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-4 lg:flex-col lg:items-stretch lg:pr-6 lg:pl-2.5">
               {opponents.map((p) => (
-                <li key={p.id} className="flex min-w-0 items-center gap-2 text-sm lg:text-base">
+                <li
+                  key={p.id}
+                  className={cn(
+                    "flex min-w-0 items-center gap-2 text-sm lg:text-base",
+                    !p.online && "opacity-45",
+                  )}
+                >
                   <span
                     className="size-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: p.color }}
@@ -359,7 +385,10 @@ export function GameScreen({
                   <span className="max-w-24 min-w-0 truncate lg:max-w-none lg:flex-1">
                     {p.name}
                   </span>
-                  <span className="tnum font-bold">{p.points}</span>
+                  {p.left || !p.online ? (
+                    <span className="shrink-0">{p.left ? "나감" : "연결 끊김"}</span>
+                  ) : null}
+                  <span className="tnum font-bold">{p.score}</span>
                 </li>
               ))}
             </ul>
@@ -456,14 +485,15 @@ export function GameScreen({
           <div className="fixed inset-0 z-40 grid place-items-center bg-background/95 text-center font-bold">
             <div>
               <p className="text-2xl tracking-tight lg:text-4xl">
-                {region.label} {MULTI_MODE_INFO[multi.mode].label}
+                {region.label} {MULTI_MODE_INFO[multi.settings.mode].label}
               </p>
               <Count value={Math.max(1, Math.ceil((multi.startsAt - now) / 1000))} />
             </div>
           </div>
         ) : null}
-
       </div>
+
+      {multi && !multi.connected ? <LostNotice /> : null}
 
       {ended && !showMap ? (
         <ResultScreen
@@ -475,6 +505,7 @@ export function GameScreen({
           total={total}
           previousBest={previousBest}
           players={resultPlayers}
+          shares={shares}
           initialLine={showedMap ? selected : null}
           onShowMap={(line) => {
             setSelected(line);

@@ -1,6 +1,7 @@
 "use client";
 
 import type { GameSettings } from "@/lib/game";
+import type { Identity } from "@/lib/match";
 import { linesToMask, REGIONS } from "@/lib/regions";
 
 /**
@@ -26,27 +27,32 @@ export function writeHighScore(settings: GameSettings, score: number): number {
   return best;
 }
 
-const PLAYER_ID_KEY = "sq:playerId";
 const PLAYER_NAME_KEY = "sq:playerName";
+const IDENTITY_KEY = "sq:me";
+const MATCH_KEY = "sq:match";
 
 /**
- * 로그인이 없으므로 브라우저마다 uuid 하나로 신원을 대신한다.
+ * 로그인이 없으므로 임의의 값 한 쌍으로 신원을 대신한다.
  *
- * 탭이 살아 있는 동안에는 절대 바뀌면 안 된다. useSyncExternalStore가 렌더마다
- * 이 값을 읽는데, 다른 탭이 localStorage를 건드렸다고 신원이 갈아엎히면
- * 게임 도중에 방장 자격을 잃는다. 그래서 한 번 읽고 메모리에 붙들어 둔다.
+ * 브라우저가 아니라 탭마다 하나씩 둔다. 새로고침해도 그대로 남아 하던 판으로 돌아올 수
+ * 있고, 한 브라우저에서 탭 두 개를 열면 서로 다른 사람이 된다.
  */
-let cachedPlayerId: string | null = null;
+export function getIdentity(): Identity {
+  const saved = window.sessionStorage.getItem(IDENTITY_KEY);
+  if (saved) return JSON.parse(saved) as Identity;
+  const me = { id: crypto.randomUUID(), secret: crypto.randomUUID() };
+  window.sessionStorage.setItem(IDENTITY_KEY, JSON.stringify(me));
+  return me;
+}
 
-export function getPlayerId(): string {
-  if (cachedPlayerId) return cachedPlayerId;
-  let id = window.localStorage.getItem(PLAYER_ID_KEY);
-  if (!id) {
-    id = crypto.randomUUID();
-    window.localStorage.setItem(PLAYER_ID_KEY, id);
-  }
-  cachedPlayerId = id;
-  return id;
+/** 지금 들어가 있는 방. 새로고침한 뒤 돌아갈 곳이다. */
+export function readCurrentMatch(): string | null {
+  return window.sessionStorage.getItem(MATCH_KEY);
+}
+
+export function writeCurrentMatch(code: string | null) {
+  if (code) window.sessionStorage.setItem(MATCH_KEY, code);
+  else window.sessionStorage.removeItem(MATCH_KEY);
 }
 
 export function readPlayerName(): string | null {

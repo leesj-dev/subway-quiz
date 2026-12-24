@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Loader2, Plus } from "lucide-react";
+import { ArrowRight, Loader2, LogIn, Plus } from "lucide-react";
 
 import { MapPreview } from "@/components/MapPreview";
 import { FieldLabel, PreviewArea, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
@@ -51,9 +51,17 @@ export function MultiEntryScreen({
         </PreviewArea>
       }
       footer={
-        <Button size="xl" className="w-full" disabled={!canEnter} onClick={onCreate}>
-          {busy === "create" ? <Loader2 className="animate-spin" /> : <Plus />}방 만들기
-        </Button>
+        // 코드를 다 적었으면(초대 링크로 들어온 경우 포함) 할 일은 참가다.
+        code.length === CODE_LENGTH ? (
+          <Button size="xl" className="w-full" disabled={!canJoin} onClick={() => onJoin(code)}>
+            {busy === "join" ? <Loader2 className="animate-spin" /> : <LogIn />}
+            참가
+          </Button>
+        ) : (
+          <Button size="xl" className="w-full" disabled={!canEnter} onClick={onCreate}>
+            {busy === "create" ? <Loader2 className="animate-spin" /> : <Plus />}방 만들기
+          </Button>
+        )
       }
     >
       <ScreenTitle className="mt-5 text-[21.5cqw] lg:mt-[4.5cqw] lg:text-[21cqw]">
@@ -61,7 +69,7 @@ export function MultiEntryScreen({
       </ScreenTitle>
 
       <label className="mt-9 block lg:mt-[8cqw]">
-        <FieldLabel>이름</FieldLabel>
+        <FieldLabel>닉네임</FieldLabel>
         <input
           value={name}
           maxLength={12}

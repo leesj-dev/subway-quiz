@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { House } from "lucide-react";
 
-import { GameScreen, type MultiContext } from "@/components/GameScreen";
+import { GameScreen } from "@/components/GameScreen";
 import { HomeScreen } from "@/components/screens/HomeScreen";
 import { LobbyScreen } from "@/components/screens/LobbyScreen";
 import { MultiEntryScreen } from "@/components/screens/MultiEntryScreen";
@@ -15,33 +15,20 @@ import {
   randomPlayerName,
   withRegion,
   type GameSettings,
-  type MultiMode,
 } from "@/lib/game";
+import { createMatch, joinMatch, MatchError } from "@/lib/match";
+import { MatchSession, type MatchState } from "@/lib/matchSession";
 import {
-  closeRoom,
-  createRoom,
-  joinRoom,
-  leaveRoom,
-  measureClockOffset,
-  resetRoom,
-  RoomError,
-  startGame,
-  updateRoom,
-  type Room,
-} from "@/lib/room";
-import { getPlayerId, readPlayerName, writePlayerName } from "@/lib/storage";
+  getIdentity,
+  readCurrentMatch,
+  readPlayerName,
+  writeCurrentMatch,
+  writePlayerName,
+} from "@/lib/storage";
 import { isMultiplayerConfigured } from "@/lib/supabase";
-import { useRoom } from "@/lib/useRoom";
 
 /** 방에 들어가 있지 않을 때의 화면. 방에 들어가면 방 상태가 화면을 정한다. */
 type Stage = "home" | "setup" | "multi" | "solo";
-
-const settingsOf = (room: Room): GameSettings => ({
-  region: room.region,
-  lines: room.lines,
-  minutes: room.duration_min,
-  showMarks: room.show_marks,
-});
 
 // ── 브라우저에만 있는 값들 ────────────────────────────────────────────────
 // 서버 렌더에는 없고 클라이언트에서만 읽히므로 useSyncExternalStore로 가져온다.
@@ -60,194 +47,131 @@ const codeFromUrl = () =>
       .replace(/[^A-Z]/g, "")
       .slice(0, 6) ?? "");
 
-export default function Page() {
-  const [stage, setStage] = useState<Stage>("home");
-  const [runId, setRunId] = useState(0);
+/** 다른 방의 초대 링크를 연 것이면 하던 방으로 돌아가지 않는다. */
+let cachedMatch: string | null | undefined;
+const matchToResume = () => {
+  if (cachedMatch === undefined) {
+    const saved = readCurrentMatch();
+    cachedMatch = !codeFromUrl() || codeFromUrl() === saved ? saved : null;
+  }
+  return cachedMatch;
+};
 
-  const playerId = useSyncExternalStore(noSubscribe, getPlayerId, () => null);
+/** 주소에도 방 코드를 남긴다. 주소창을 그대로 복사해 보내도 초대가 된다. */
+function rememberMatch(code: string | null) {
+  writeCurrentMatch(code);
+  window.history.replaceState(null, "", code ? `?code=${code}` : window.location.pathname);
+}
+
+const NO_MATCH: MatchState = { match: null, closed: false, connected: true, error: null };
+
+export default function Page() {
   const initialCode = useSyncExternalStore(noSubscribe, codeFromUrl, () => "");
   const defaultName = useSyncExternalStore(noSubscribe, storedName, () => "");
 
-  const [soloSettings, setSoloSettings] = useState<GameSettings>(() =>
-    defaultSettings(),
-  );
+  // 초대 링크로 들어오면 처음 화면을 거치지 않는다.
+  const [chosenStage, setStage] = useState<Stage | null>(null);
+  const stage = chosenStage ?? (initialCode && isMultiplayerConfigured ? "multi" : "home");
+  const [runId, setRunId] = useState(0);
+
+  const [soloSettings, setSoloSettings] = useState<GameSettings>(() => defaultSettings());
 
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const playerName = nameDraft ?? defaultName;
 
-  const [roomCode, setRoomCode] = useState<string | null>(null);
-  const [clockOffset, setClockOffset] = useState(0);
+  const [session, setSession] = useState<MatchSession | null>(null);
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { room, players, claims, connected, loaded } = useRoom(roomCode);
-  const isHost = Boolean(room && playerId && room.host_id === playerId);
-  const me = players.find((p) => p.id === playerId) ?? null;
-
-  // 방장이 설정을 만지는 동안 실시간 왕복을 기다리지 않도록 로컬 사본을 먼저 움직인다.
-  const [hostDraft, setHostDraft] = useState<GameSettings | null>(null);
-  const pushTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    if (!isMultiplayerConfigured || stage !== "multi") return;
-    void measureClockOffset().then(setClockOffset);
-  }, [stage]);
-
-  const goHome = useCallback(() => {
-    setRoomCode(null);
-    setHostDraft(null);
-    setStage("home");
-  }, []);
-
-  const pushSettings = useCallback(
-    (next: GameSettings) => {
-      if (!roomCode) return;
-      setHostDraft(next);
-      window.clearTimeout(pushTimer.current);
-      pushTimer.current = window.setTimeout(() => {
-        void updateRoom(roomCode, {
-          region: next.region,
-          lines: next.lines,
-          duration_min: next.minutes,
-          show_marks: next.showMarks,
-        }).catch(() => setError("설정을 저장하지 못했습니다."));
-      }, 220);
-    },
-    [roomCode],
+  const { match, closed, connected, error: matchError } = useSyncExternalStore(
+    session?.subscribe ?? noSubscribe,
+    session?.getState ?? (() => NO_MATCH),
+    () => NO_MATCH,
   );
 
-  const handleCreate = useCallback(async () => {
-    if (!playerId) return;
-    setBusy("create");
+  // 새로고침했거나 휴대폰이 탭을 비웠다 다시 연 경우, 하던 방으로 돌아간다.
+  const resumeCode = useSyncExternalStore(noSubscribe, matchToResume, () => null);
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    if (!resumeCode || !isMultiplayerConfigured) return;
+    const id = window.setTimeout(() => {
+      setResumed(true);
+      setSession(new MatchSession(resumeCode, getIdentity(), storedName()));
+    });
+    return () => window.clearTimeout(id);
+  }, [resumeCode]);
+
+  const enter = async (kind: "create" | "join", code = "") => {
+    setBusy(kind);
     setError(null);
     try {
+      const me = getIdentity();
       const name = playerName.trim() || randomPlayerName();
       writePlayerName(name);
-      const base = defaultSettings(soloSettings.region);
-      const created = await createRoom({
-        playerId,
-        playerName: name,
-        region: base.region,
-        lines: base.lines,
-        minutes: base.minutes,
-        showMarks: base.showMarks,
-      });
-      setHostDraft(settingsOf(created));
-      setRoomCode(created.code);
+      const first =
+        kind === "create"
+          ? await createMatch(me, name, defaultSettings(soloSettings.region))
+          : await joinMatch(code, me, name);
+      rememberMatch(first.code);
+      setSession(new MatchSession(first.code, me, name, first));
     } catch (e) {
-      setError(e instanceof RoomError ? e.message : "방을 만들지 못했습니다.");
+      setError(e instanceof MatchError ? e.message : "방에 참가할 수 없습니다.");
     } finally {
       setBusy(null);
     }
-  }, [playerId, playerName, soloSettings.region]);
+  };
 
-  const handleJoin = useCallback(
-    async (code: string) => {
-      if (!playerId) return;
-      setBusy("join");
-      setError(null);
-      try {
-        const name = playerName.trim() || randomPlayerName();
-        writePlayerName(name);
-        await joinRoom({ code, playerId, playerName: name });
-        setHostDraft(null);
-        setRoomCode(code.toUpperCase());
-      } catch (e) {
-        setError(e instanceof RoomError ? e.message : "참가하지 못했습니다.");
-      } finally {
-        setBusy(null);
-      }
-    },
-    [playerId, playerName],
-  );
+  const goHome = useCallback(() => {
+    rememberMatch(null);
+    setSession(null);
+    setError(null);
+    setStage("home");
+  }, []);
 
-  const handleLeave = useCallback(() => {
-    const code = roomCode;
-    const hosting = isHost;
+  const leave = useCallback(() => {
+    session?.leave();
     goHome();
-    if (!code || !playerId) return;
-    // 나가는 길이라 실패해도 되돌릴 게 없다.
-    void (hosting ? closeRoom(code) : leaveRoom(playerId)).catch(() => {});
-  }, [roomCode, isHost, playerId, goHome]);
+  }, [session, goHome]);
 
   // ── 방에 들어가 있는 동안 ────────────────────────────────────────────────
-  if (roomCode) {
-    if (!loaded || !playerId) return <Waiting />;
-
-    if (!room || !me) {
+  if (session) {
+    if (closed) {
       return (
-        <Notice
-          title="방이 닫혔습니다"
-          body="방장이 방을 나갔거나 시간이 지나 사라졌습니다."
-          onHome={goHome}
-        />
+        <Notice title="종료된 방입니다" onHome={goHome} />
       );
     }
+    if (!match) return <Waiting />;
 
-    const lobbySettings = (isHost ? hostDraft : null) ?? settingsOf(room);
-
-    if (room.status === "lobby") {
+    if (match.status === "lobby") {
       return (
         <LobbyScreen
-          code={room.code}
-          players={players}
-          meId={playerId}
-          isHost={isHost}
-          mode={room.mode}
-          settings={lobbySettings}
+          match={match}
           connected={connected}
-          error={error}
-          onModeChange={(mode: MultiMode) =>
-            void updateRoom(room.code, { mode }).catch(() =>
-              setError("설정을 저장하지 못했습니다."),
-            )
-          }
-          onSettingsChange={pushSettings}
-          onStart={async () => {
-            // 디바운스로 아직 안 나간 설정이 있을 수 있으니 시작 전에 확실히 밀어 넣는다.
-            window.clearTimeout(pushTimer.current);
-            setError(null);
-            try {
-              await updateRoom(room.code, {
-                region: lobbySettings.region,
-                lines: lobbySettings.lines,
-                duration_min: lobbySettings.minutes,
-                show_marks: lobbySettings.showMarks,
-              });
-              await startGame(room.code, lobbySettings.minutes);
-            } catch {
-              setError("게임을 시작하지 못했습니다.");
-            }
-          }}
-          onLeave={handleLeave}
+          error={matchError}
+          onChange={session.configure}
+          onStart={session.begin}
+          onLeave={leave}
         />
       );
     }
-
-    if (!room.started_at || !room.ends_at) return <Waiting />;
-
-    const multi: MultiContext = {
-      mode: room.mode,
-      code: room.code,
-      me,
-      players,
-      claims,
-      // 서버 시각을 이 기기의 시계로 옮긴다.
-      startsAt: new Date(room.started_at).getTime() - clockOffset,
-      endsAt: new Date(room.ends_at).getTime() - clockOffset,
-      isHost,
-    };
 
     return (
       <GameScreen
-        key={`${room.code}:${room.started_at}`}
-        settings={settingsOf(room)}
-        multi={multi}
-        onExit={handleLeave}
-        onReplay={isHost ? () => void resetRoom(room.code) : undefined}
+        key={`${match.code}:${match.round}`}
+        settings={match.settings}
+        multi={{
+          ...match,
+          connected,
+          answer: session.answer,
+          settle: session.settle,
+        }}
+        onExit={leave}
+        onReplay={match.isHost ? () => void session.again() : undefined}
       />
     );
   }
+
+  if (resumeCode && isMultiplayerConfigured && !resumed) return <Waiting />;
 
   // ── 방 밖 ────────────────────────────────────────────────────────────────
   if (stage === "setup") {
@@ -282,62 +206,43 @@ export default function Page() {
         name={playerName}
         initialCode={initialCode}
         onNameChange={setNameDraft}
-        onCreate={handleCreate}
-        onJoin={handleJoin}
+        onCreate={() => void enter("create")}
+        onJoin={(code) => void enter("join", code)}
         busy={busy}
         error={error}
-        onBack={() => setStage("home")}
+        onBack={goHome}
       />
     );
   }
 
   return (
-    <>
-      <HomeScreen
-        region={soloSettings.region}
-        onRegionChange={(next) => setSoloSettings((prev) => withRegion(prev, next))}
-        onSingle={() => setStage("setup")}
-        onMulti={() => {
-          setError(null);
-          setStage("multi");
-        }}
-        multiDisabled={!isMultiplayerConfigured}
-      />
-      {error ? (
-        <p
-          role="alert"
-          className="fixed inset-x-0 bottom-4 mx-auto w-fit rounded-full bg-destructive px-4 py-1.5 text-sm font-bold text-destructive-foreground"
-        >
-          {error}
-        </p>
-      ) : null}
-    </>
+    <HomeScreen
+      region={soloSettings.region}
+      onRegionChange={(next) => setSoloSettings((prev) => withRegion(prev, next))}
+      onSingle={() => setStage("setup")}
+      onMulti={() => {
+        setError(null);
+        setStage("multi");
+      }}
+      multiDisabled={!isMultiplayerConfigured}
+    />
   );
 }
 
 function Waiting() {
   return (
     <div className="grid min-h-[100svh] place-items-center text-lg font-bold text-muted-foreground">
-      불러오는 중
+      불러오는 중…
     </div>
   );
 }
 
-function Notice({
-  title,
-  body,
-  onHome,
-}: {
-  title: string;
-  body: string;
-  onHome: () => void;
-}) {
+function Notice({ title, onHome }: { title: string; onHome: () => void }) {
   return (
     <main className="flex min-h-[100svh] animate-rise-in flex-col items-start justify-center gap-4 px-5 lg:px-14">
       <h1 className="text-[clamp(2.75rem,9vw,7rem)] leading-tight font-bold tracking-[-0.05em]">
         {title}
       </h1>
-      <p className="text-lg text-muted-foreground lg:text-2xl">{body}</p>
       <Button className="mt-4 h-16 px-8 text-xl [&_svg]:size-[22px]" onClick={onHome}>
         <House />
         처음으로
