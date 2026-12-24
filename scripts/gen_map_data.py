@@ -23,10 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAPS = ROOT / "public" / "maps"
-CIRCLE_SRC = {
-    "seoul": ROOT / "assets" / "circles" / "seoul",
-    "busan": ROOT / "assets" / "circles" / "busan",
-}
+CIRCLES = ROOT / "assets" / "circles"
 OUT = ROOT / "src" / "lib" / "data" / "generated.ts"
 
 # 노선도 위 순서와 무관하게, 화면에 보여줄 순서를 여기서 고정한다.
@@ -37,7 +34,10 @@ LINE_ORDER = {
         "수인·분당선", "신림선", "신분당선", "에버라인", "우이신설선", "의정부경전철",
         "인천1호선", "인천2호선", "GTX-A",
     ],
-    "busan": ["1호선", "2호선", "3호선", "4호선", "부산김해경전철", "동해선"],
+    "busan": ["1호선", "2호선", "3호선", "4호선", "부산김해경전철", "동해선", "양산선"],
+    "daegu": ["1호선", "2호선", "3호선", "대경선"],
+    "gwangju": ["1호선"],
+    "daejeon": ["1호선"],
 }
 
 # 가운뎃점(·)이 든 역명은 온점이나 생략 입력도 정답으로 인정한다.
@@ -126,7 +126,7 @@ def build_region(region: str) -> str:
 
     lines_ts = []
     for i, name in enumerate(order):
-        view_box, color, inner = flatten_circle(CIRCLE_SRC[region] / f"{name}.svg")
+        view_box, color, inner = flatten_circle(CIRCLES / region / f"{name}.svg")
         lines_ts.append(
             "  {\n"
             f"    id: {ts_literal(name)},\n"
@@ -156,7 +156,7 @@ def build_region(region: str) -> str:
 
 
 def main() -> None:
-    body = "\n\n".join(build_region(r) for r in ("seoul", "busan"))
+    body = "\n\n".join(build_region(r) for r in LINE_ORDER)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
         "// 이 파일은 scripts/gen_map_data.py 가 생성합니다. 직접 고치지 마세요.\n"

@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { SettingRow } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import type { GameSettings } from "@/lib/game";
-import { countStations, REGIONS, type RegionId } from "@/lib/regions";
+import { withRegion, type GameSettings } from "@/lib/game";
+import { countStations, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,14 +30,7 @@ export function SetupPanel({
   const enabled = new Set(settings.lines);
 
   const setRegion = (next: RegionId) => {
-    if (next === settings.region) return;
-    // 호선 목록이 지역마다 다르므로 지역을 바꾸면 전부 켠 상태로 되돌린다.
-    onChange({
-      ...settings,
-      region: next,
-      lines: REGIONS[next].lines.map((l) => l.id),
-      minutes: Math.min(settings.minutes, REGIONS[next].maxMinutes),
-    });
+    if (next !== settings.region) onChange(withRegion(settings, next));
   };
 
   const toggleLine = (id: string) => {
@@ -59,10 +52,7 @@ export function SetupPanel({
         <Segmented
           value={settings.region}
           onChange={setRegion}
-          options={[
-            { value: "seoul", label: "수도권" },
-            { value: "busan", label: "부산" },
-          ]}
+          options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
         />
       </section>
 

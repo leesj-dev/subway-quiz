@@ -1,6 +1,6 @@
 # 지하철 노선도 퀴즈
 
-수도권·부산 도시철도 노선도를 보고 역 이름을 맞히는 퀴즈. 혼자서도, 둘이서도.
+수도권·부산·대구·광주·대전 도시철도 노선도를 보고 역 이름을 맞히는 퀴즈. 혼자서도, 둘이서도.
 
 > 과거(단일 페이지, GitHub Pages) 버전은 [`legacy` 브랜치](https://github.com/leesj-dev/subway-quiz/tree/legacy)에서 볼 수 있습니다.
 
@@ -21,7 +21,8 @@ npm run dev
 cp .env.example .env.local
 ```
 
-Supabase 프로젝트에는 `supabase/migrations/0001_rooms.sql`을 한 번 적용하면 됩니다.
+Supabase 프로젝트에는 `supabase/migrations/`의 SQL을 번호 순서대로 적용합니다.
+`0002_more_regions.sql`이 빠지면 대구·광주·대전 방을 만들 수 없습니다.
 
 배포는 Vercel. 별도 설정 없이 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 환경변수만 넣으면 됩니다.
@@ -50,9 +51,9 @@ Supabase 프로젝트에는 `supabase/migrations/0001_rooms.sql`을 한 번 적�
 
 | 설정 | 설명 |
 | --- | --- |
-| 지역 | 수도권(655역) / 부산(147역) |
+| 지역 | 수도권(655역) / 부산(153역) / 대구(97역) / 광주(20역) / 대전(22역) |
 | 호선 | 켜고 끌 수 있습니다. 끈 호선의 역은 출제되지 않습니다. 기본값은 전부 켜기 |
-| 제한시간 | 수도권 1~99분, 부산 1~60분 |
+| 제한시간 | 수도권 1~99분, 부산 1~60분, 대구 1~45분, 광주·대전 1~15분 |
 | 역 눈금 표시 | 역 위치를 알려 주는 표식 |
 
 아래 세 가지는 점수와 무관해서 게임 중에도 바꿀 수 있습니다.
@@ -80,6 +81,7 @@ src/
     screens/           처음 화면 · 멀티 입구 · 대기실
     ui/                shadcn 스타일 프리미티브
   lib/
+    homeScene.ts       처음 화면 배경 (확대한 노선도와 열차를 캔버스에 그린다). React를 모른다
     mapEngine.ts       노선도 SVG 조작 (강조 · 확대 · 정답 표시). React를 모른다
     regions.ts         지역별 메타와 입력 해석
     room.ts            멀티플레이 API
@@ -91,24 +93,45 @@ scripts/               노선도 전처리 (한 번 돌리고 결과를 커밋)
 supabase/migrations/   멀티플레이 스키마
 ```
 
-두 노선도는 같은 class 규약을 씁니다. 부산 노선도는 원본이 id 기반이라
-`scripts/normalize_busan_svg.py`가 이 규약으로 맞춰 놓았습니다.
+모든 노선도는 같은 class 규약을 씁니다.
 
 | class | 뜻 |
 | --- | --- |
-| `.line <호선>` | 노선 전체를 감싸는 그룹 (확대할 때 기준) |
+| `.line <호선>` | 노선 전체를 감싸는 그룹 (확대할 때 기준). 안의 path는 노선 중심선이고 두께는 `stroke` |
 | `.mark` | 역 위치를 나타내는 눈금 |
 | `.transfer` | 환승역 심볼 그룹 |
 | `.fill <호선>` | 환승역 심볼 안의 호선별 색 조각 |
 | `.station <호선...>` | 역명 텍스트 (`id` = 역명, 기본 `visibility=hidden`) |
 
-노선도 SVG나 심볼을 고쳤다면 정적 데이터를 다시 만듭니다.
+수도권은 `public/maps/seoul.svg`를 직접 고칩니다. 나머지 지역은 `scripts/draw_region_maps.py`에
+적힌 선형과 역 배치로 그리므로, SVG가 아니라 스크립트를 고친 뒤 다시 만듭니다.
 
 ```bash
-python3 scripts/gen_map_data.py
+python3 scripts/draw_region_maps.py   # 부산 · 대구 · 광주 · 대전 SVG
+python3 scripts/gen_map_data.py       # 정적 데이터
+python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가 맞는지 확인
 ```
 
+## 노선도 출처
+
+광주·대전의 선형은 운영사의 공식 노선도를 따르고, 부산·대구는 역의 실제 위치에 맞춰 새로 배치했습니다.
+선 두께·모서리·환승 심볼 같은 모양은 수도권 노선도에 맞춰 새로 그렸습니다. 원본 파일은 저장소에 넣지 않았습니다.
+
+| 지역 | 기준으로 삼은 노선도 |
+| --- | --- |
+| 부산 | 역 구성과 환승은 부산교통공사가 2026년에 공개한 새 종합노선도 ([보도](http://www.hansbiz.co.kr/news/articleView.html?idxno=898135)). 배치는 역의 실제 위치(© [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자)에 맞춰 새로 설계. 양산선 포함, 북울산역은 제외 |
+| 대구 | 역 구성과 환승은 [대구교통공사 도시철도 노선도](https://www.dtro.or.kr/cmsh/dtro.or.kr/html/nosundo.html). 배치는 역의 실제 위치(© [OpenStreetMap](https://www.openstreetmap.org/copyright) 기여자)에 맞춰 새로 설계 |
+| 광주 | [광주교통공사 사이버스테이션](https://www.grtc.co.kr/cyber) |
+| 대전 | [대전교통공사 노선도](https://www.djtc.kr/kor/page.do?menuIdx=39) (공공누리 제1유형) |
+
 ## 노선도 갱신 내역
+
+#### 2026.12.24
+
+- 대구(1·2·3호선, 대경선), 광주(1호선), 대전(1호선) 노선도를 추가하였습니다.
+- 부산 노선도를 역의 실제 위치에 맞춰 북쪽이 위로 가도록 다시 그렸습니다.
+- 2026년 12월 31일 개통하는 양산선(노포~북정)과 2호선 양산~양산중앙 구간을 부산 노선도에 미리 반영하였습니다.
+- 수도권 노선도의 노선 path를 테두리를 딴 면에서 중심선으로 바꾸고, 기울어진 구간과 쓰이지 않는 조각을 정리하였습니다.
 
 #### 2026.07.23
 

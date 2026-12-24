@@ -96,7 +96,8 @@ export function SubwayMap({
         data={region.mapUrl}
         type="image/svg+xml"
         aria-label={`${region.label} 도시철도 노선도`}
-        className="block size-full"
+        // 노선도의 흰 바탕을 종이색에 녹인다. 없으면 지도 가장자리가 네모로 비친다.
+        className="block size-full mix-blend-multiply"
       />
 
       {!loaded ? (

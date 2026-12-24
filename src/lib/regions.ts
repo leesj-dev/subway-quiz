@@ -2,13 +2,28 @@ import {
   BUSAN_ALIASES,
   BUSAN_LINES,
   BUSAN_STATION_MASKS,
+  DAEGU_ALIASES,
+  DAEGU_LINES,
+  DAEGU_STATION_MASKS,
+  DAEJEON_ALIASES,
+  DAEJEON_LINES,
+  DAEJEON_STATION_MASKS,
+  GWANGJU_ALIASES,
+  GWANGJU_LINES,
+  GWANGJU_STATION_MASKS,
   SEOUL_ALIASES,
   SEOUL_LINES,
   SEOUL_STATION_MASKS,
   type LineMeta,
 } from "@/lib/data/generated";
 
-export type RegionId = "seoul" | "busan";
+/**
+ * 화면에 보여 줄 순서. 지역을 늘릴 때는 rooms.region의 check 제약도 함께 넓혀야 한다
+ * (supabase/migrations/0002_more_regions.sql 참고).
+ */
+export const REGION_IDS = ["seoul", "busan", "daegu", "gwangju", "daejeon"] as const;
+
+export type RegionId = (typeof REGION_IDS)[number];
 
 export type Region = {
   id: RegionId;
@@ -27,6 +42,10 @@ export type Region = {
 const MANUAL_ALIASES: Record<RegionId, Record<string, string>> = {
   seoul: { 총신대입구: "이수" },
   busan: {},
+  // 도시철도는 '대구역', 대경선은 '대구'로 적는다. 둘 다 맞는 이름이다.
+  daegu: { 대구: "대구역", 동대구: "동대구역" },
+  gwangju: { 증심사입구: "학동·증심사입구", 광주송정역: "광주송정" },
+  daejeon: { 대전: "대전역" },
 };
 
 export const REGIONS: Record<RegionId, Region> = {
@@ -50,9 +69,37 @@ export const REGIONS: Record<RegionId, Region> = {
     maxMinutes: 60,
     defaultMinutes: 20,
   },
+  daegu: {
+    id: "daegu",
+    label: "대구",
+    mapUrl: "/maps/daegu.svg",
+    lines: DAEGU_LINES,
+    stationMasks: DAEGU_STATION_MASKS,
+    aliases: { ...DAEGU_ALIASES, ...MANUAL_ALIASES.daegu },
+    maxMinutes: 45,
+    defaultMinutes: 15,
+  },
+  gwangju: {
+    id: "gwangju",
+    label: "광주",
+    mapUrl: "/maps/gwangju.svg",
+    lines: GWANGJU_LINES,
+    stationMasks: GWANGJU_STATION_MASKS,
+    aliases: { ...GWANGJU_ALIASES, ...MANUAL_ALIASES.gwangju },
+    maxMinutes: 15,
+    defaultMinutes: 3,
+  },
+  daejeon: {
+    id: "daejeon",
+    label: "대전",
+    mapUrl: "/maps/daejeon.svg",
+    lines: DAEJEON_LINES,
+    stationMasks: DAEJEON_STATION_MASKS,
+    aliases: { ...DAEJEON_ALIASES, ...MANUAL_ALIASES.daejeon },
+    maxMinutes: 15,
+    defaultMinutes: 3,
+  },
 };
-
-export const REGION_IDS: RegionId[] = ["seoul", "busan"];
 
 /** 켠 호선들을 비트마스크로. */
 export function linesToMask(region: Region, enabled: readonly string[]): number {

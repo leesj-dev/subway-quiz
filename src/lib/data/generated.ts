@@ -200,7 +200,7 @@ export const BUSAN_LINES: LineMeta[] = [
   {
     id: "2호선",
     color: "#3CB44A",
-    stationCount: 43,
+    stationCount: 44,
     viewBox: "0 0 25.7 25.7",
     symbol: "<path fill=\"#3CB44A\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z\"/>",
   },
@@ -223,19 +223,95 @@ export const BUSAN_LINES: LineMeta[] = [
     color: "#80499C",
     stationCount: 21,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#80499C\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"12.2\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">부산</text> <text fill=\"#ffffff\" x=\"12.85\" y=\"22.0\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">김해</text>",
+    symbol: "<path fill=\"#80499C\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"11.5\" text-anchor=\"middle\" font-size=\"8.7\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">부산</text> <text fill=\"#ffffff\" x=\"12.65\" y=\"20.6\" text-anchor=\"middle\" font-size=\"8.7\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">김해</text>",
   },
   {
     id: "동해선",
-    color: "#80A8D8",
+    color: "#0054A6",
     stationCount: 23,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#80A8D8\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"16.6\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">동해</text>",
+    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">동해</text>",
+  },
+  {
+    id: "양산선",
+    color: "#45B5AE",
+    stationCount: 7,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#45B5AE\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">양산</text>",
   },
 ];
 
 /** BUSAN_LINES 순서의 비트마스크. 켠 호선 조합의 총 역 수를 셀 때 쓴다. */
-export const BUSAN_STATION_MASKS: number[] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 6, 20, 6, 12, 34, 18, 33, 9, 3, 5, 36];
+export const BUSAN_STATION_MASKS: number[] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 64, 64, 64, 64, 64, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 65, 66, 6, 20, 6, 12, 34, 18, 33, 9, 3, 5, 36];
 
 /** 가운뎃점 생략/온점 입력 허용. */
 export const BUSAN_ALIASES: Record<string, string> = {"국제금융센터.부산은행": "국제금융센터·부산은행", "국제금융센터부산은행": "국제금융센터·부산은행", "경성대.부경대": "경성대·부경대", "경성대부경대": "경성대·부경대"};
+
+export const DAEGU_LINES: LineMeta[] = [
+  {
+    id: "1호선",
+    color: "#D93F5C",
+    stationCount: 35,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#D93F5C\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z\"/>",
+  },
+  {
+    id: "2호선",
+    color: "#00AA80",
+    stationCount: 29,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#00AA80\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z\"/>",
+  },
+  {
+    id: "3호선",
+    color: "#FFB100",
+    stationCount: 30,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#FFB100\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m9.32,14.93h1.93c.04.69.7,1.14,1.59,1.14s1.57-.52,1.56-1.26c.01-.75-.66-1.28-1.74-1.28h-.85v-1.41h.85c.9,0,1.54-.5,1.54-1.22s-.53-1.18-1.35-1.18-1.49.46-1.51,1.16h-1.83c.03-1.59,1.46-2.68,3.34-2.68s3.2,1.13,3.19,2.59c.01,1.03-.71,1.76-1.74,1.94v.08c1.35.17,2.09.99,2.08,2.13.01,1.57-1.49,2.7-3.55,2.7s-3.47-1.12-3.5-2.72Z\"/>",
+  },
+  {
+    id: "대경선",
+    color: "#0054A6",
+    stationCount: 8,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">대경</text>",
+  },
+];
+
+/** DAEGU_LINES 순서의 비트마스크. 켠 호선 조합의 총 역 수를 셀 때 쓴다. */
+export const DAEGU_STATION_MASKS: number[] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 6, 3, 5, 9, 9];
+
+/** 가운뎃점 생략/온점 입력 허용. */
+export const DAEGU_ALIASES: Record<string, string> = {};
+
+export const GWANGJU_LINES: LineMeta[] = [
+  {
+    id: "1호선",
+    color: "#009088",
+    stationCount: 20,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#009088\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z\"/>",
+  },
+];
+
+/** GWANGJU_LINES 순서의 비트마스크. 켠 호선 조합의 총 역 수를 셀 때 쓴다. */
+export const GWANGJU_STATION_MASKS: number[] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+
+/** 가운뎃점 생략/온점 입력 허용. */
+export const GWANGJU_ALIASES: Record<string, string> = {"학동.증심사입구": "학동·증심사입구", "학동증심사입구": "학동·증심사입구"};
+
+export const DAEJEON_LINES: LineMeta[] = [
+  {
+    id: "1호선",
+    color: "#007448",
+    stationCount: 22,
+    viewBox: "0 0 25.7 25.7",
+    symbol: "<path fill=\"#007448\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <path fill=\"#ffffff\" d=\"m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z\"/>",
+  },
+];
+
+/** DAEJEON_LINES 순서의 비트마스크. 켠 호선 조합의 총 역 수를 셀 때 쓴다. */
+export const DAEJEON_STATION_MASKS: number[] = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+
+/** 가운뎃점 생략/온점 입력 허용. */
+export const DAEJEON_ALIASES: Record<string, string> = {};

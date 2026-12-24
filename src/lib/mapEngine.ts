@@ -29,7 +29,7 @@ function isRevealed(el: Element) {
 /**
  * 노선도 SVG를 조작하는 얇은 레이어. React를 모르고, DOM만 안다.
  *
- * 두 노선도(수도권/부산)는 scripts/normalize_busan_svg.py 로 같은 class 규약을 쓴다:
+ * 모든 지역의 노선도가 같은 class 규약을 쓴다:
  * `.line <호선>` / `.mark` / `.transfer` / `.fill <호선>` / `.station <호선...>`
  */
 export async function createMapEngine(
@@ -100,7 +100,7 @@ export async function createMapEngine(
   /**
    * 호선별 "투명도를 건드릴 최상위 요소"들.
    *
-   * 같은 class가 조상과 자손에 동시에 붙어 있으면(부산은 노선 그룹 안에 색 조각이 들어 있다)
+   * 같은 class가 조상과 자손에 동시에 붙어 있으면(노선 동그라미는 그룹과 색 조각에 다 붙어 있다)
    * 양쪽에 opacity를 주는 순간 값이 곱해져 슬라이더 값과 실제 농도가 어긋난다.
    * 그래서 조상이 이미 목록에 있는 요소는 뺀다.
    *

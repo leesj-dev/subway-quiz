@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_region_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 750">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Regular.subset.woff2'); font-weight: 400; }
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Bold.subset.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke-width: 4.8; }
+      .line .thin { stroke-width: 2.4; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.8; }
+      .station, .circleText { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .circleText { fill: #FFFFFF; }
+      .line.대경선 { stroke: #0054A6; } .fill.대경선 { fill: #0054A6; }
+      .line.\33호선 { stroke: #FFB100; } .fill.\33호선 { fill: #FFB100; }
+      .line.\32호선 { stroke: #00AA80; } .fill.\32호선 { fill: #00AA80; }
+      .line.\31호선 { stroke: #D93F5C; } .fill.\31호선 { fill: #D93F5C; }
+    </style></defs>
+    <rect class="white" width="1240" height="750"/>
+    <g id="lines">
+        <g class="line 대경선">
+            <path d="M173,360L593.73,360A27.2,27.2 0 0 0 612.97,352.03L644.03,320.97A27.2,27.2 0 0 1 663.27,313L1021.8,313A27.2,27.2 0 0 1 1049,340.2L1049,582"/>
+            <path d="M173,353V367"/>
+            <path d="M1042,582H1056"/>
+        </g>
+        <g class="line 3호선">
+            <path d="M110,64L110,227.8A27.2,27.2 0 0 0 137.2,255L462.8,255A27.2,27.2 0 0 1 490,282.2L490,512.8A27.2,27.2 0 0 0 517.2,540L854.8,540A27.2,27.2 0 0 1 882,567.2L882,689"/>
+            <path d="M103,64H117"/>
+            <path d="M875,689H889"/>
+        </g>
+        <g class="line 2호선">
+            <path d="M44,295L44,432.8A27.2,27.2 0 0 0 71.2,460L1182,460"/>
+            <path d="M37,295H51"/>
+            <path d="M1182,453V467"/>
+        </g>
+        <g class="line 1호선">
+            <path d="M53,672L532.8,672A27.2,27.2 0 0 0 560,644.8L560,332.2A27.2,27.2 0 0 1 587.2,305L1110.8,305A27.2,27.2 0 0 0 1138,277.8L1138,109"/>
+            <path d="M53,665V679"/>
+            <path d="M1131,109H1145"/>
+        </g>
+    </g>
+    <g id="circles">
+        <g class="circle 대경선"><circle class="fill 대경선" cx="152" cy="360" r="12.8"/><text class="circleText" x="152" y="363.6" text-anchor="middle" font-size="10">대경</text></g>
+        <g class="circle 대경선"><circle class="fill 대경선" cx="1049" cy="603" r="12.8"/><text class="circleText" x="1049" y="606.6" text-anchor="middle" font-size="10">대경</text></g>
+        <g class="circle 3호선"><circle class="fill 3호선" cx="110" cy="43" r="12.8"/><text class="circleText" x="110" y="47.68" text-anchor="middle" font-size="13">3</text></g>
+        <g class="circle 3호선"><circle class="fill 3호선" cx="882" cy="710" r="12.8"/><text class="circleText" x="882" y="714.68" text-anchor="middle" font-size="13">3</text></g>
+        <g class="circle 2호선"><circle class="fill 2호선" cx="44" cy="274" r="12.8"/><text class="circleText" x="44" y="278.68" text-anchor="middle" font-size="13">2</text></g>
+        <g class="circle 2호선"><circle class="fill 2호선" cx="1203" cy="460" r="12.8"/><text class="circleText" x="1203" y="464.68" text-anchor="middle" font-size="13">2</text></g>
+        <g class="circle 1호선"><circle class="fill 1호선" cx="32" cy="672" r="12.8"/><text class="circleText" x="32" y="676.68" text-anchor="middle" font-size="13">1</text></g>
+        <g class="circle 1호선"><circle class="fill 1호선" cx="1138" cy="88" r="12.8"/><text class="circleText" x="1138" y="92.68" text-anchor="middle" font-size="13">1</text></g>
+    </g>
+    <g id="marks">
+        <path class="mark" d="M73.4,674.7L73.4,672.4A1.6,1.6 0 0 1 76.6,672.4L76.6,674.7Z"/>
+        <path class="mark" d="M117.4,674.7L117.4,672.4A1.6,1.6 0 0 1 120.6,672.4L120.6,674.7Z"/>
+        <path class="mark" d="M161.4,674.7L161.4,672.4A1.6,1.6 0 0 1 164.6,672.4L164.6,674.7Z"/>
+        <path class="mark" d="M205.4,674.7L205.4,672.4A1.6,1.6 0 0 1 208.6,672.4L208.6,674.7Z"/>
+        <path class="mark" d="M249.4,674.7L249.4,672.4A1.6,1.6 0 0 1 252.6,672.4L252.6,674.7Z"/>
+        <path class="mark" d="M293.4,674.7L293.4,672.4A1.6,1.6 0 0 1 296.6,672.4L296.6,674.7Z"/>
+        <path class="mark" d="M337.4,674.7L337.4,672.4A1.6,1.6 0 0 1 340.6,672.4L340.6,674.7Z"/>
+        <path class="mark" d="M381.4,674.7L381.4,672.4A1.6,1.6 0 0 1 384.6,672.4L384.6,674.7Z"/>
+        <path class="mark" d="M425.4,674.7L425.4,672.4A1.6,1.6 0 0 1 428.6,672.4L428.6,674.7Z"/>
+        <path class="mark" d="M469.4,674.7L469.4,672.4A1.6,1.6 0 0 1 472.6,672.4L472.6,674.7Z"/>
+        <path class="mark" d="M513.4,674.7L513.4,672.4A1.6,1.6 0 0 1 516.6,672.4L516.6,674.7Z"/>
+        <path class="mark" d="M562.7,635.6L560.4,635.6A1.6,1.6 0 0 1 560.4,632.4L562.7,632.4Z"/>
+        <path class="mark" d="M562.7,604.6L560.4,604.6A1.6,1.6 0 0 1 560.4,601.4L562.7,601.4Z"/>
+        <path class="mark" d="M562.7,573.6L560.4,573.6A1.6,1.6 0 0 1 560.4,570.4L562.7,570.4Z"/>
+        <path class="mark" d="M562.7,415.6L560.4,415.6A1.6,1.6 0 0 1 560.4,412.4L562.7,412.4Z"/>
+        <path class="mark" d="M616.6,302.3L616.6,304.6A1.6,1.6 0 0 1 613.4,304.6L613.4,302.3Z"/>
+        <path class="mark" d="M668.6,302.3L668.6,304.6A1.6,1.6 0 0 1 665.4,304.6L665.4,302.3Z"/>
+        <path class="mark" d="M766.6,302.3L766.6,304.6A1.6,1.6 0 0 1 763.4,304.6L763.4,302.3Z"/>
+        <path class="mark" d="M807.6,302.3L807.6,304.6A1.6,1.6 0 0 1 804.4,304.6L804.4,302.3Z"/>
+        <path class="mark" d="M848.6,302.3L848.6,304.6A1.6,1.6 0 0 1 845.4,304.6L845.4,302.3Z"/>
+        <path class="mark" d="M889.6,302.3L889.6,304.6A1.6,1.6 0 0 1 886.4,304.6L886.4,302.3Z"/>
+        <path class="mark" d="M930.6,302.3L930.6,304.6A1.6,1.6 0 0 1 927.4,304.6L927.4,302.3Z"/>
+        <path class="mark" d="M971.6,302.3L971.6,304.6A1.6,1.6 0 0 1 968.4,304.6L968.4,302.3Z"/>
+        <path class="mark" d="M1012.6,302.3L1012.6,304.6A1.6,1.6 0 0 1 1009.4,304.6L1009.4,302.3Z"/>
+        <path class="mark" d="M1053.6,302.3L1053.6,304.6A1.6,1.6 0 0 1 1050.4,304.6L1050.4,302.3Z"/>
+        <path class="mark" d="M1094.6,302.3L1094.6,304.6A1.6,1.6 0 0 1 1091.4,304.6L1091.4,302.3Z"/>
+        <path class="mark" d="M1135.3,263.4L1137.6,263.4A1.6,1.6 0 0 1 1137.6,266.6L1135.3,266.6Z"/>
+        <path class="mark" d="M1135.3,229.4L1137.6,229.4A1.6,1.6 0 0 1 1137.6,232.6L1135.3,232.6Z"/>
+        <path class="mark" d="M1135.3,195.4L1137.6,195.4A1.6,1.6 0 0 1 1137.6,198.6L1135.3,198.6Z"/>
+        <path class="mark" d="M1135.3,161.4L1137.6,161.4A1.6,1.6 0 0 1 1137.6,164.6L1135.3,164.6Z"/>
+        <path class="mark" d="M1135.3,127.4L1137.6,127.4A1.6,1.6 0 0 1 1137.6,130.6L1135.3,130.6Z"/>
+        <path class="mark" d="M46.7,316.6L44.4,316.6A1.6,1.6 0 0 1 44.4,313.4L46.7,313.4Z"/>
+        <path class="mark" d="M46.7,351.6L44.4,351.6A1.6,1.6 0 0 1 44.4,348.4L46.7,348.4Z"/>
+        <path class="mark" d="M46.7,386.6L44.4,386.6A1.6,1.6 0 0 1 44.4,383.4L46.7,383.4Z"/>
+        <path class="mark" d="M46.7,421.6L44.4,421.6A1.6,1.6 0 0 1 44.4,418.4L46.7,418.4Z"/>
+        <path class="mark" d="M87.4,462.7L87.4,460.4A1.6,1.6 0 0 1 90.6,460.4L90.6,462.7Z"/>
+        <path class="mark" d="M131.9,462.7L131.9,460.4A1.6,1.6 0 0 1 135.1,460.4L135.1,462.7Z"/>
+        <path class="mark" d="M176.4,462.7L176.4,460.4A1.6,1.6 0 0 1 179.6,460.4L179.6,462.7Z"/>
+        <path class="mark" d="M220.9,462.7L220.9,460.4A1.6,1.6 0 0 1 224.1,460.4L224.1,462.7Z"/>
+        <path class="mark" d="M265.4,462.7L265.4,460.4A1.6,1.6 0 0 1 268.6,460.4L268.6,462.7Z"/>
+        <path class="mark" d="M309.9,462.7L309.9,460.4A1.6,1.6 0 0 1 313.1,460.4L313.1,462.7Z"/>
+        <path class="mark" d="M354.4,462.7L354.4,460.4A1.6,1.6 0 0 1 357.6,460.4L357.6,462.7Z"/>
+        <path class="mark" d="M398.9,462.7L398.9,460.4A1.6,1.6 0 0 1 402.1,460.4L402.1,462.7Z"/>
+        <path class="mark" d="M443.4,462.7L443.4,460.4A1.6,1.6 0 0 1 446.6,460.4L446.6,462.7Z"/>
+        <path class="mark" d="M620.4,462.7L620.4,460.4A1.6,1.6 0 0 1 623.6,460.4L623.6,462.7Z"/>
+        <path class="mark" d="M660.8,462.7L660.8,460.4A1.6,1.6 0 0 1 664,460.4L664,462.7Z"/>
+        <path class="mark" d="M701.2,462.7L701.2,460.4A1.6,1.6 0 0 1 704.4,460.4L704.4,462.7Z"/>
+        <path class="mark" d="M741.6,462.7L741.6,460.4A1.6,1.6 0 0 1 744.8,460.4L744.8,462.7Z"/>
+        <path class="mark" d="M782,462.7L782,460.4A1.6,1.6 0 0 1 785.2,460.4L785.2,462.7Z"/>
+        <path class="mark" d="M822.4,462.7L822.4,460.4A1.6,1.6 0 0 1 825.6,460.4L825.6,462.7Z"/>
+        <path class="mark" d="M862.8,462.7L862.8,460.4A1.6,1.6 0 0 1 866,460.4L866,462.7Z"/>
+        <path class="mark" d="M903.2,462.7L903.2,460.4A1.6,1.6 0 0 1 906.4,460.4L906.4,462.7Z"/>
+        <path class="mark" d="M943.6,462.7L943.6,460.4A1.6,1.6 0 0 1 946.8,460.4L946.8,462.7Z"/>
+        <path class="mark" d="M984,462.7L984,460.4A1.6,1.6 0 0 1 987.2,460.4L987.2,462.7Z"/>
+        <path class="mark" d="M1024.4,462.7L1024.4,460.4A1.6,1.6 0 0 1 1027.6,460.4L1027.6,462.7Z"/>
+        <path class="mark" d="M1070.4,462.7L1070.4,460.4A1.6,1.6 0 0 1 1073.6,460.4L1073.6,462.7Z"/>
+        <path class="mark" d="M1114.4,462.7L1114.4,460.4A1.6,1.6 0 0 1 1117.6,460.4L1117.6,462.7Z"/>
+        <path class="mark" d="M1158.4,462.7L1158.4,460.4A1.6,1.6 0 0 1 1161.6,460.4L1161.6,462.7Z"/>
+        <path class="mark" d="M112.7,85.6L110.4,85.6A1.6,1.6 0 0 1 110.4,82.4L112.7,82.4Z"/>
+        <path class="mark" d="M112.7,118.6L110.4,118.6A1.6,1.6 0 0 1 110.4,115.4L112.7,115.4Z"/>
+        <path class="mark" d="M112.7,151.6L110.4,151.6A1.6,1.6 0 0 1 110.4,148.4L112.7,148.4Z"/>
+        <path class="mark" d="M112.7,184.6L110.4,184.6A1.6,1.6 0 0 1 110.4,181.4L112.7,181.4Z"/>
+        <path class="mark" d="M112.7,217.6L110.4,217.6A1.6,1.6 0 0 1 110.4,214.4L112.7,214.4Z"/>
+        <path class="mark" d="M152.4,257.7L152.4,255.4A1.6,1.6 0 0 1 155.6,255.4L155.6,257.7Z"/>
+        <path class="mark" d="M194.11,257.7L194.11,255.4A1.6,1.6 0 0 1 197.31,255.4L197.31,257.7Z"/>
+        <path class="mark" d="M235.83,257.7L235.83,255.4A1.6,1.6 0 0 1 239.03,255.4L239.03,257.7Z"/>
+        <path class="mark" d="M277.54,257.7L277.54,255.4A1.6,1.6 0 0 1 280.74,255.4L280.74,257.7Z"/>
+        <path class="mark" d="M319.26,257.7L319.26,255.4A1.6,1.6 0 0 1 322.46,255.4L322.46,257.7Z"/>
+        <path class="mark" d="M360.97,257.7L360.97,255.4A1.6,1.6 0 0 1 364.17,255.4L364.17,257.7Z"/>
+        <path class="mark" d="M402.69,257.7L402.69,255.4A1.6,1.6 0 0 1 405.89,255.4L405.89,257.7Z"/>
+        <path class="mark" d="M444.4,257.7L444.4,255.4A1.6,1.6 0 0 1 447.6,255.4L447.6,257.7Z"/>
+        <path class="mark" d="M487.3,292.4L489.6,292.4A1.6,1.6 0 0 1 489.6,295.6L487.3,295.6Z"/>
+        <path class="mark" d="M487.3,325.4L489.6,325.4A1.6,1.6 0 0 1 489.6,328.6L487.3,328.6Z"/>
+        <path class="mark" d="M487.3,390.4L489.6,390.4A1.6,1.6 0 0 1 489.6,393.6L487.3,393.6Z"/>
+        <path class="mark" d="M487.3,422.4L489.6,422.4A1.6,1.6 0 0 1 489.6,425.6L487.3,425.6Z"/>
+        <path class="mark" d="M487.3,495.4L489.6,495.4A1.6,1.6 0 0 1 489.6,498.6L487.3,498.6Z"/>
+        <path class="mark" d="M606.4,542.7L606.4,540.4A1.6,1.6 0 0 1 609.6,540.4L609.6,542.7Z"/>
+        <path class="mark" d="M651.4,542.7L651.4,540.4A1.6,1.6 0 0 1 654.6,540.4L654.6,542.7Z"/>
+        <path class="mark" d="M696.4,542.7L696.4,540.4A1.6,1.6 0 0 1 699.6,540.4L699.6,542.7Z"/>
+        <path class="mark" d="M744.4,542.7L744.4,540.4A1.6,1.6 0 0 1 747.6,540.4L747.6,542.7Z"/>
+        <path class="mark" d="M792.4,542.7L792.4,540.4A1.6,1.6 0 0 1 795.6,540.4L795.6,542.7Z"/>
+        <path class="mark" d="M836.4,542.7L836.4,540.4A1.6,1.6 0 0 1 839.6,540.4L839.6,542.7Z"/>
+        <path class="mark" d="M884.7,580.6L882.4,580.6A1.6,1.6 0 0 1 882.4,577.4L884.7,577.4Z"/>
+        <path class="mark" d="M884.7,610.6L882.4,610.6A1.6,1.6 0 0 1 882.4,607.4L884.7,607.4Z"/>
+        <path class="mark" d="M884.7,640.6L882.4,640.6A1.6,1.6 0 0 1 882.4,637.4L884.7,637.4Z"/>
+        <path class="mark" d="M884.7,670.6L882.4,670.6A1.6,1.6 0 0 1 882.4,667.4L884.7,667.4Z"/>
+        <path class="mark" d="M193.4,362.7L193.4,360.4A1.6,1.6 0 0 1 196.6,360.4L196.6,362.7Z"/>
+        <path class="mark" d="M252.4,362.7L252.4,360.4A1.6,1.6 0 0 1 255.6,360.4L255.6,362.7Z"/>
+        <path class="mark" d="M311.4,362.7L311.4,360.4A1.6,1.6 0 0 1 314.6,360.4L314.6,362.7Z"/>
+        <path class="mark" d="M370.4,362.7L370.4,360.4A1.6,1.6 0 0 1 373.6,360.4L373.6,362.7Z"/>
+        <path class="mark" d="M429.4,362.7L429.4,360.4A1.6,1.6 0 0 1 432.6,360.4L432.6,362.7Z"/>
+        <path class="mark" d="M1051.7,561.6L1049.4,561.6A1.6,1.6 0 0 1 1049.4,558.4L1051.7,558.4Z"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_청라언덕" class="transfer">
+            <rect class="transferFill" x="485.1" y="454.2" width="9.8" height="19.6" rx="4.9"/>
+            <rect class="transferBorder" x="485.1" y="454.2" width="9.8" height="19.6" rx="4.9"/>
+            <circle class="fill 2호선" cx="490" cy="460" r="2.4"/>
+            <circle class="fill 3호선" cx="490" cy="468" r="2.4"/>
+        </g>
+        <g id="환승역_반월당" class="transfer">
+            <rect class="transferFill" x="555.1" y="454.2" width="9.8" height="19.6" rx="4.9"/>
+            <rect class="transferBorder" x="555.1" y="454.2" width="9.8" height="19.6" rx="4.9"/>
+            <circle class="fill 2호선" cx="560" cy="460" r="2.4"/>
+            <circle class="fill 1호선" cx="560" cy="468" r="2.4"/>
+        </g>
+        <g id="환승역_명덕" class="transfer">
+            <rect class="transferFill" x="555.1" y="526.2" width="9.8" height="19.6" rx="4.9"/>
+            <rect class="transferBorder" x="555.1" y="526.2" width="9.8" height="19.6" rx="4.9"/>
+            <circle class="fill 1호선" cx="560" cy="532" r="2.4"/>
+            <circle class="fill 3호선" cx="560" cy="540" r="2.4"/>
+        </g>
+        <g id="환승역_대구역" class="transfer">
+            <rect class="transferFill" x="555.1" y="354.2" width="9.8" height="19.6" rx="4.9"/>
+            <rect class="transferBorder" x="555.1" y="354.2" width="9.8" height="19.6" rx="4.9"/>
+            <circle class="fill 대경선" cx="560" cy="360" r="2.4"/>
+            <circle class="fill 1호선" cx="560" cy="368" r="2.4"/>
+        </g>
+        <g id="환승역_동대구역" class="transfer">
+            <rect class="transferFill" x="711.1" y="299.2" width="9.8" height="19.6" rx="4.9"/>
+            <rect class="transferBorder" x="711.1" y="299.2" width="9.8" height="19.6" rx="4.9"/>
+            <circle class="fill 1호선" cx="716" cy="305" r="2.4"/>
+            <circle class="fill 대경선" cx="716" cy="313" r="2.4"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="설화명곡" class="station 1호선" text-anchor="middle" transform="translate(75 686)" visibility="hidden">설화명곡</text>
+        <text id="화원" class="station 1호선" text-anchor="middle" transform="translate(119 686)" visibility="hidden">화원</text>
+        <text id="대곡" class="station 1호선" text-anchor="middle" transform="translate(163 686)" visibility="hidden">대곡</text>
+        <text id="진천" class="station 1호선" text-anchor="middle" transform="translate(207 686)" visibility="hidden">진천</text>
+        <text id="월배" class="station 1호선" text-anchor="middle" transform="translate(251 686)" visibility="hidden">월배</text>
+        <text id="상인" class="station 1호선" text-anchor="middle" transform="translate(295 686)" visibility="hidden">상인</text>
+        <text id="월촌" class="station 1호선" text-anchor="middle" transform="translate(339 686)" visibility="hidden">월촌</text>
+        <text id="송현" class="station 1호선" text-anchor="middle" transform="translate(383 686)" visibility="hidden">송현</text>
+        <text id="서부정류장" class="station 1호선" text-anchor="middle" transform="translate(427 686)" visibility="hidden">서부정류장</text>
+        <text id="대명" class="station 1호선" text-anchor="middle" transform="translate(471 686)" visibility="hidden">대명</text>
+        <text id="안지랑" class="station 1호선" text-anchor="middle" transform="translate(515 686)" visibility="hidden">안지랑</text>
+        <text id="현충로" class="station 1호선" transform="translate(567 637.4)" visibility="hidden">현충로</text>
+        <text id="영대병원" class="station 1호선" transform="translate(567 606.4)" visibility="hidden">영대병원</text>
+        <text id="교대" class="station 1호선" transform="translate(567 575.4)" visibility="hidden">교대</text>
+        <text id="중앙로" class="station 1호선" transform="translate(567 417.4)" visibility="hidden">중앙로</text>
+        <text id="칠성시장" class="station 1호선" text-anchor="middle" transform="translate(615 297.6)" visibility="hidden">칠성시장</text>
+        <text id="신천" class="station 1호선" text-anchor="middle" transform="translate(667 297.6)" visibility="hidden">신천</text>
+        <text id="동구청" class="station 1호선" text-anchor="middle" transform="translate(765 297.6)" visibility="hidden">동구청</text>
+        <text id="아양교" class="station 1호선" text-anchor="middle" transform="translate(806 297.6)" visibility="hidden">아양교</text>
+        <text id="동촌" class="station 1호선" text-anchor="middle" transform="translate(847 297.6)" visibility="hidden">동촌</text>
+        <text id="해안" class="station 1호선" text-anchor="middle" transform="translate(888 297.6)" visibility="hidden">해안</text>
+        <text id="방촌" class="station 1호선" text-anchor="middle" transform="translate(929 297.6)" visibility="hidden">방촌</text>
+        <text id="용계" class="station 1호선" text-anchor="middle" transform="translate(970 297.6)" visibility="hidden">용계</text>
+        <text id="율하" class="station 1호선" text-anchor="middle" transform="translate(1011 297.6)" visibility="hidden">율하</text>
+        <text id="신기" class="station 1호선" text-anchor="middle" transform="translate(1052 297.6)" visibility="hidden">신기</text>
+        <text id="반야월" class="station 1호선" text-anchor="middle" transform="translate(1093 297.6)" visibility="hidden">반야월</text>
+        <text id="각산" class="station 1호선" text-anchor="end" transform="translate(1131 268.4)" visibility="hidden">각산</text>
+        <text id="안심" class="station 1호선" text-anchor="end" transform="translate(1131 234.4)" visibility="hidden">안심</text>
+        <text id="대구한의대병원" class="station 1호선" text-anchor="end" transform="translate(1131 200.4)" visibility="hidden">대구한의대병원</text>
+        <text id="부호" class="station 1호선" text-anchor="end" transform="translate(1131 166.4)" visibility="hidden">부호</text>
+        <text id="하양" class="station 1호선" text-anchor="end" transform="translate(1131 132.4)" visibility="hidden">하양</text>
+        <text id="문양" class="station 2호선" transform="translate(51 318.4)" visibility="hidden">문양</text>
+        <text id="다사" class="station 2호선" transform="translate(51 353.4)" visibility="hidden">다사</text>
+        <text id="대실" class="station 2호선" transform="translate(51 388.4)" visibility="hidden">대실</text>
+        <text id="강창" class="station 2호선" transform="translate(51 423.4)" visibility="hidden">강창</text>
+        <text id="계명대" class="station 2호선" text-anchor="middle" transform="translate(89 474)" visibility="hidden">계명대</text>
+        <text id="성서산업단지" class="station 2호선" text-anchor="middle" transform="translate(133.5 474)" visibility="hidden">성서산업단지</text>
+        <text id="이곡" class="station 2호선" text-anchor="middle" transform="translate(178 474)" visibility="hidden">이곡</text>
+        <text id="용산" class="station 2호선" text-anchor="middle" transform="translate(222.5 474)" visibility="hidden">용산</text>
+        <text id="죽전" class="station 2호선" text-anchor="middle" transform="translate(267 474)" visibility="hidden">죽전</text>
+        <text id="감삼" class="station 2호선" text-anchor="middle" transform="translate(311.5 474)" visibility="hidden">감삼</text>
+        <text id="두류" class="station 2호선" text-anchor="middle" transform="translate(356 474)" visibility="hidden">두류</text>
+        <text id="내당" class="station 2호선" text-anchor="middle" transform="translate(400.5 474)" visibility="hidden">내당</text>
+        <text id="반고개" class="station 2호선" text-anchor="middle" transform="translate(445 474)" visibility="hidden">반고개</text>
+        <text id="경대병원" class="station 2호선" text-anchor="middle" transform="translate(622 474)" visibility="hidden">경대병원</text>
+        <text id="대구은행" class="station 2호선" text-anchor="middle" transform="translate(662.4 474)" visibility="hidden">대구은행</text>
+        <text id="범어" class="station 2호선" text-anchor="middle" transform="translate(702.8 474)" visibility="hidden">범어</text>
+        <text id="수성구청" class="station 2호선" text-anchor="middle" transform="translate(743.2 474)" visibility="hidden">수성구청</text>
+        <text id="만촌" class="station 2호선" text-anchor="middle" transform="translate(783.6 474)" visibility="hidden">만촌</text>
+        <text id="담티" class="station 2호선" text-anchor="middle" transform="translate(824 474)" visibility="hidden">담티</text>
+        <text id="연호" class="station 2호선" text-anchor="middle" transform="translate(864.4 474)" visibility="hidden">연호</text>
+        <text id="수성알파시티" class="station 2호선" text-anchor="middle" transform="translate(904.8 474)" visibility="hidden">수성알파시티</text>
+        <text id="고산" class="station 2호선" text-anchor="middle" transform="translate(945.2 474)" visibility="hidden">고산</text>
+        <text id="신매" class="station 2호선" text-anchor="middle" transform="translate(985.6 474)" visibility="hidden">신매</text>
+        <text id="사월" class="station 2호선" text-anchor="middle" transform="translate(1026 474)" visibility="hidden">사월</text>
+        <text id="정평" class="station 2호선" text-anchor="middle" transform="translate(1072 474)" visibility="hidden">정평</text>
+        <text id="임당" class="station 2호선" text-anchor="middle" transform="translate(1116 474)" visibility="hidden">임당</text>
+        <text id="영남대" class="station 2호선" text-anchor="middle" transform="translate(1160 474)" visibility="hidden">영남대</text>
+        <text id="칠곡경대병원" class="station 3호선" transform="translate(117 87.4)" visibility="hidden">칠곡경대병원</text>
+        <text id="학정" class="station 3호선" transform="translate(117 120.4)" visibility="hidden">학정</text>
+        <text id="팔거" class="station 3호선" transform="translate(117 153.4)" visibility="hidden">팔거</text>
+        <text id="동천" class="station 3호선" transform="translate(117 186.4)" visibility="hidden">동천</text>
+        <text id="칠곡운암" class="station 3호선" transform="translate(117 219.4)" visibility="hidden">칠곡운암</text>
+        <text id="구암" class="station 3호선" text-anchor="middle" transform="translate(154 269)" visibility="hidden">구암</text>
+        <text id="태전" class="station 3호선" text-anchor="middle" transform="translate(195.71 269)" visibility="hidden">태전</text>
+        <text id="매천" class="station 3호선" text-anchor="middle" transform="translate(237.43 269)" visibility="hidden">매천</text>
+        <text id="매천시장" class="station 3호선" text-anchor="middle" transform="translate(279.14 269)" visibility="hidden">매천시장</text>
+        <text id="팔달" class="station 3호선" text-anchor="middle" transform="translate(320.86 269)" visibility="hidden">팔달</text>
+        <text id="공단" class="station 3호선" text-anchor="middle" transform="translate(362.57 269)" visibility="hidden">공단</text>
+        <text id="만평" class="station 3호선" text-anchor="middle" transform="translate(404.29 269)" visibility="hidden">만평</text>
+        <text id="팔달시장" class="station 3호선" text-anchor="middle" transform="translate(446 269)" visibility="hidden">팔달시장</text>
+        <text id="원대" class="station 3호선" text-anchor="end" transform="translate(483 297.4)" visibility="hidden">원대</text>
+        <text id="북구청" class="station 3호선" text-anchor="end" transform="translate(483 330.4)" visibility="hidden">북구청</text>
+        <text id="달성공원" class="station 3호선" text-anchor="end" transform="translate(483 395.4)" visibility="hidden">달성공원</text>
+        <text id="서문시장" class="station 3호선" text-anchor="end" transform="translate(483 427.4)" visibility="hidden">서문시장</text>
+        <text id="남산" class="station 3호선" text-anchor="end" transform="translate(483 500.4)" visibility="hidden">남산</text>
+        <text id="건들바위" class="station 3호선" text-anchor="middle" transform="translate(608 554)" visibility="hidden">건들바위</text>
+        <text id="대봉교" class="station 3호선" text-anchor="middle" transform="translate(653 554)" visibility="hidden">대봉교</text>
+        <text id="수성시장" class="station 3호선" text-anchor="middle" transform="translate(698 554)" visibility="hidden">수성시장</text>
+        <text id="수성구민운동장" class="station 3호선" text-anchor="middle" transform="translate(746 554)" visibility="hidden"><tspan x="0" y="0">수성구민</tspan><tspan x="0" y="10">운동장</tspan></text>
+        <text id="어린이세상" class="station 3호선" text-anchor="middle" transform="translate(794 554)" visibility="hidden">어린이세상</text>
+        <text id="황금" class="station 3호선" text-anchor="middle" transform="translate(838 554)" visibility="hidden">황금</text>
+        <text id="수성못" class="station 3호선" transform="translate(889 582.4)" visibility="hidden">수성못</text>
+        <text id="지산" class="station 3호선" transform="translate(889 612.4)" visibility="hidden">지산</text>
+        <text id="범물" class="station 3호선" transform="translate(889 642.4)" visibility="hidden">범물</text>
+        <text id="용지" class="station 3호선" transform="translate(889 672.4)" visibility="hidden">용지</text>
+        <text id="구미" class="station 대경선" text-anchor="middle" transform="translate(195 374)" visibility="hidden">구미</text>
+        <text id="사곡" class="station 대경선" text-anchor="middle" transform="translate(254 374)" visibility="hidden">사곡</text>
+        <text id="북삼" class="station 대경선" text-anchor="middle" transform="translate(313 374)" visibility="hidden">북삼</text>
+        <text id="왜관" class="station 대경선" text-anchor="middle" transform="translate(372 374)" visibility="hidden">왜관</text>
+        <text id="서대구" class="station 대경선" text-anchor="middle" transform="translate(431 374)" visibility="hidden">서대구</text>
+        <text id="경산" class="station 대경선" transform="translate(1056 563.4)" visibility="hidden">경산</text>
+        <text id="청라언덕" class="station 2호선 3호선" transform="translate(499.5 483.4)" visibility="hidden">청라언덕</text>
+        <text id="반월당" class="station 2호선 1호선" transform="translate(569.5 483.4)" visibility="hidden">반월당</text>
+        <text id="명덕" class="station 1호선 3호선" transform="translate(569.5 526.4)" visibility="hidden">명덕</text>
+        <text id="대구역" class="station 대경선 1호선" transform="translate(569.5 383.4)" visibility="hidden">대구역</text>
+        <text id="동대구역" class="station 1호선 대경선" text-anchor="middle" transform="translate(716 330.4)" visibility="hidden">동대구역</text>
+    </g>
+</svg>

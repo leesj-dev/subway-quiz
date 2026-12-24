@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_region_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 812 460">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Regular.subset.woff2'); font-weight: 400; }
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Bold.subset.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke-width: 4.8; }
+      .line .thin { stroke-width: 2.4; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.8; }
+      .station, .circleText { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .circleText { fill: #FFFFFF; }
+      .line.\31호선 { stroke: #007448; } .fill.\31호선 { fill: #007448; }
+    </style></defs>
+    <rect class="white" width="812" height="460"/>
+    <g id="lines">
+        <g class="line 1호선">
+            <path d="M52,62L52,202.8A27.2,27.2 0 0 0 79.2,230L312.8,230A27.2,27.2 0 0 1 340,257.2L340,362.8A27.2,27.2 0 0 0 367.2,390L742,390"/>
+            <path d="M45,62H59"/>
+            <path d="M742,383V397"/>
+        </g>
+    </g>
+    <g id="circles">
+        <g class="circle 1호선"><circle class="fill 1호선" cx="52" cy="41" r="12.8"/><text class="circleText" x="52" y="45.68" text-anchor="middle" font-size="13">1</text></g>
+        <g class="circle 1호선"><circle class="fill 1호선" cx="763" cy="390" r="12.8"/><text class="circleText" x="763" y="394.68" text-anchor="middle" font-size="13">1</text></g>
+    </g>
+    <g id="marks">
+        <path class="mark" d="M54.7,85.6L52.4,85.6A1.6,1.6 0 0 1 52.4,82.4L54.7,82.4Z"/>
+        <path class="mark" d="M54.7,120.6L52.4,120.6A1.6,1.6 0 0 1 52.4,117.4L54.7,117.4Z"/>
+        <path class="mark" d="M54.7,155.6L52.4,155.6A1.6,1.6 0 0 1 52.4,152.4L54.7,152.4Z"/>
+        <path class="mark" d="M54.7,190.6L52.4,190.6A1.6,1.6 0 0 1 52.4,187.4L54.7,187.4Z"/>
+        <path class="mark" d="M94.4,232.7L94.4,230.4A1.6,1.6 0 0 1 97.6,230.4L97.6,232.7Z"/>
+        <path class="mark" d="M134.4,232.7L134.4,230.4A1.6,1.6 0 0 1 137.6,230.4L137.6,232.7Z"/>
+        <path class="mark" d="M174.4,232.7L174.4,230.4A1.6,1.6 0 0 1 177.6,230.4L177.6,232.7Z"/>
+        <path class="mark" d="M214.4,232.7L214.4,230.4A1.6,1.6 0 0 1 217.6,230.4L217.6,232.7Z"/>
+        <path class="mark" d="M254.4,232.7L254.4,230.4A1.6,1.6 0 0 1 257.6,230.4L257.6,232.7Z"/>
+        <path class="mark" d="M294.4,232.7L294.4,230.4A1.6,1.6 0 0 1 297.6,230.4L297.6,232.7Z"/>
+        <path class="mark" d="M342.7,274.6L340.4,274.6A1.6,1.6 0 0 1 340.4,271.4L342.7,271.4Z"/>
+        <path class="mark" d="M342.7,311.6L340.4,311.6A1.6,1.6 0 0 1 340.4,308.4L342.7,308.4Z"/>
+        <path class="mark" d="M342.7,348.6L340.4,348.6A1.6,1.6 0 0 1 340.4,345.4L342.7,345.4Z"/>
+        <path class="mark" d="M382.4,392.7L382.4,390.4A1.6,1.6 0 0 1 385.6,390.4L385.6,392.7Z"/>
+        <path class="mark" d="M424.4,392.7L424.4,390.4A1.6,1.6 0 0 1 427.6,390.4L427.6,392.7Z"/>
+        <path class="mark" d="M466.4,392.7L466.4,390.4A1.6,1.6 0 0 1 469.6,390.4L469.6,392.7Z"/>
+        <path class="mark" d="M508.4,392.7L508.4,390.4A1.6,1.6 0 0 1 511.6,390.4L511.6,392.7Z"/>
+        <path class="mark" d="M550.4,392.7L550.4,390.4A1.6,1.6 0 0 1 553.6,390.4L553.6,392.7Z"/>
+        <path class="mark" d="M592.4,392.7L592.4,390.4A1.6,1.6 0 0 1 595.6,390.4L595.6,392.7Z"/>
+        <path class="mark" d="M634.4,392.7L634.4,390.4A1.6,1.6 0 0 1 637.6,390.4L637.6,392.7Z"/>
+        <path class="mark" d="M676.4,392.7L676.4,390.4A1.6,1.6 0 0 1 679.6,390.4L679.6,392.7Z"/>
+        <path class="mark" d="M718.4,392.7L718.4,390.4A1.6,1.6 0 0 1 721.6,390.4L721.6,392.7Z"/>
+    </g>
+    <g id="transfers">
+
+    </g>
+    <g id="stations">
+        <text id="반석" class="station 1호선" transform="translate(59 87.4)" visibility="hidden">반석</text>
+        <text id="지족" class="station 1호선" transform="translate(59 122.4)" visibility="hidden">지족</text>
+        <text id="노은" class="station 1호선" transform="translate(59 157.4)" visibility="hidden">노은</text>
+        <text id="월드컵경기장" class="station 1호선" transform="translate(59 192.4)" visibility="hidden">월드컵경기장</text>
+        <text id="현충원" class="station 1호선" text-anchor="middle" transform="translate(96 244)" visibility="hidden">현충원</text>
+        <text id="구암" class="station 1호선" text-anchor="middle" transform="translate(136 244)" visibility="hidden">구암</text>
+        <text id="유성온천" class="station 1호선" text-anchor="middle" transform="translate(176 244)" visibility="hidden">유성온천</text>
+        <text id="갑천" class="station 1호선" text-anchor="middle" transform="translate(216 244)" visibility="hidden">갑천</text>
+        <text id="월평" class="station 1호선" text-anchor="middle" transform="translate(256 244)" visibility="hidden">월평</text>
+        <text id="갈마" class="station 1호선" text-anchor="middle" transform="translate(296 244)" visibility="hidden">갈마</text>
+        <text id="정부청사" class="station 1호선" transform="translate(347 276.4)" visibility="hidden">정부청사</text>
+        <text id="시청" class="station 1호선" transform="translate(347 313.4)" visibility="hidden">시청</text>
+        <text id="탄방" class="station 1호선" transform="translate(347 350.4)" visibility="hidden">탄방</text>
+        <text id="용문" class="station 1호선" text-anchor="middle" transform="translate(384 404)" visibility="hidden">용문</text>
+        <text id="오룡" class="station 1호선" text-anchor="middle" transform="translate(426 404)" visibility="hidden">오룡</text>
+        <text id="서대전네거리" class="station 1호선" text-anchor="middle" transform="translate(468 404)" visibility="hidden">서대전네거리</text>
+        <text id="중구청" class="station 1호선" text-anchor="middle" transform="translate(510 404)" visibility="hidden">중구청</text>
+        <text id="중앙로" class="station 1호선" text-anchor="middle" transform="translate(552 404)" visibility="hidden">중앙로</text>
+        <text id="대전역" class="station 1호선" text-anchor="middle" transform="translate(594 404)" visibility="hidden">대전역</text>
+        <text id="대동" class="station 1호선" text-anchor="middle" transform="translate(636 404)" visibility="hidden">대동</text>
+        <text id="신흥" class="station 1호선" text-anchor="middle" transform="translate(678 404)" visibility="hidden">신흥</text>
+        <text id="판암" class="station 1호선" text-anchor="middle" transform="translate(720 404)" visibility="hidden">판암</text>
+    </g>
+</svg>

@@ -48,6 +48,15 @@ export function defaultSettings(region: RegionId = "seoul"): GameSettings {
   };
 }
 
+/**
+ * 지역을 바꾼다. 호선 목록이 지역마다 다르므로 전부 켠 상태로 되돌리고,
+ * 역 수가 수십 배까지 차이 나므로 제한시간도 그 지역의 기본값으로 다시 잡는다.
+ */
+export function withRegion(settings: GameSettings, region: RegionId): GameSettings {
+  if (region === settings.region) return settings;
+  return { ...defaultSettings(region), showMarks: settings.showMarks };
+}
+
 /** 무채색 UI 위에서 서로 구분되고, 노선도 위에 얹어도 읽히는 색들. */
 export const PLAYER_COLORS = [
   "#e11d48",

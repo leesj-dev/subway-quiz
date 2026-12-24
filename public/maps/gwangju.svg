@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_region_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Regular.subset.woff2'); font-weight: 400; }
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Bold.subset.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke-width: 4.8; }
+      .line .thin { stroke-width: 2.4; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.8; }
+      .station, .circleText { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .circleText { fill: #FFFFFF; }
+      .line.\31호선 { stroke: #009088; } .fill.\31호선 { fill: #009088; }
+    </style></defs>
+    <rect class="white" width="640" height="400"/>
+    <g id="lines">
+        <g class="line 1호선">
+            <path d="M153,104L486.8,104A27.2,27.2 0 0 1 514,131.2L514,172.8A27.2,27.2 0 0 1 486.8,200L153.2,200A27.2,27.2 0 0 0 126,227.2L126,268.8A27.2,27.2 0 0 0 153.2,296L487,296"/>
+            <path d="M153,97V111"/>
+            <path d="M487,289V303"/>
+        </g>
+    </g>
+    <g id="circles">
+        <g class="circle 1호선"><circle class="fill 1호선" cx="132" cy="104" r="12.8"/><text class="circleText" x="132" y="108.68" text-anchor="middle" font-size="13">1</text></g>
+        <g class="circle 1호선"><circle class="fill 1호선" cx="508" cy="296" r="12.8"/><text class="circleText" x="508" y="300.68" text-anchor="middle" font-size="13">1</text></g>
+    </g>
+    <g id="marks">
+        <path class="mark" d="M173.4,106.7L173.4,104.4A1.6,1.6 0 0 1 176.6,104.4L176.6,106.7Z"/>
+        <path class="mark" d="M231.4,106.7L231.4,104.4A1.6,1.6 0 0 1 234.6,104.4L234.6,106.7Z"/>
+        <path class="mark" d="M289.4,106.7L289.4,104.4A1.6,1.6 0 0 1 292.6,104.4L292.6,106.7Z"/>
+        <path class="mark" d="M347.4,106.7L347.4,104.4A1.6,1.6 0 0 1 350.6,104.4L350.6,106.7Z"/>
+        <path class="mark" d="M405.4,106.7L405.4,104.4A1.6,1.6 0 0 1 408.6,104.4L408.6,106.7Z"/>
+        <path class="mark" d="M463.4,106.7L463.4,104.4A1.6,1.6 0 0 1 466.6,104.4L466.6,106.7Z"/>
+        <path class="mark" d="M516.7,153.6L514.4,153.6A1.6,1.6 0 0 1 514.4,150.4L516.7,150.4Z"/>
+        <path class="mark" d="M463.4,202.7L463.4,200.4A1.6,1.6 0 0 1 466.6,200.4L466.6,202.7Z"/>
+        <path class="mark" d="M405.4,202.7L405.4,200.4A1.6,1.6 0 0 1 408.6,200.4L408.6,202.7Z"/>
+        <path class="mark" d="M347.4,202.7L347.4,200.4A1.6,1.6 0 0 1 350.6,200.4L350.6,202.7Z"/>
+        <path class="mark" d="M289.4,202.7L289.4,200.4A1.6,1.6 0 0 1 292.6,200.4L292.6,202.7Z"/>
+        <path class="mark" d="M231.4,202.7L231.4,200.4A1.6,1.6 0 0 1 234.6,200.4L234.6,202.7Z"/>
+        <path class="mark" d="M173.4,202.7L173.4,200.4A1.6,1.6 0 0 1 176.6,200.4L176.6,202.7Z"/>
+        <path class="mark" d="M128.7,249.6L126.4,249.6A1.6,1.6 0 0 1 126.4,246.4L128.7,246.4Z"/>
+        <path class="mark" d="M173.4,298.7L173.4,296.4A1.6,1.6 0 0 1 176.6,296.4L176.6,298.7Z"/>
+        <path class="mark" d="M231.4,298.7L231.4,296.4A1.6,1.6 0 0 1 234.6,296.4L234.6,298.7Z"/>
+        <path class="mark" d="M289.4,298.7L289.4,296.4A1.6,1.6 0 0 1 292.6,296.4L292.6,298.7Z"/>
+        <path class="mark" d="M347.4,298.7L347.4,296.4A1.6,1.6 0 0 1 350.6,296.4L350.6,298.7Z"/>
+        <path class="mark" d="M405.4,298.7L405.4,296.4A1.6,1.6 0 0 1 408.6,296.4L408.6,298.7Z"/>
+        <path class="mark" d="M463.4,298.7L463.4,296.4A1.6,1.6 0 0 1 466.6,296.4L466.6,298.7Z"/>
+    </g>
+    <g id="transfers">
+
+    </g>
+    <g id="stations">
+        <text id="평동" class="station 1호선" text-anchor="middle" transform="translate(175 118)" visibility="hidden">평동</text>
+        <text id="도산" class="station 1호선" text-anchor="middle" transform="translate(233 118)" visibility="hidden">도산</text>
+        <text id="광주송정" class="station 1호선" text-anchor="middle" transform="translate(291 118)" visibility="hidden">광주송정</text>
+        <text id="송정공원" class="station 1호선" text-anchor="middle" transform="translate(349 118)" visibility="hidden">송정공원</text>
+        <text id="공항" class="station 1호선" text-anchor="middle" transform="translate(407 118)" visibility="hidden">공항</text>
+        <text id="김대중컨벤션센터" class="station 1호선" text-anchor="middle" transform="translate(465 118)" visibility="hidden">김대중컨벤션센터</text>
+        <text id="상무" class="station 1호선" transform="translate(521 155.4)" visibility="hidden">상무</text>
+        <text id="운천" class="station 1호선" text-anchor="middle" transform="translate(465 214)" visibility="hidden">운천</text>
+        <text id="쌍촌" class="station 1호선" text-anchor="middle" transform="translate(407 214)" visibility="hidden">쌍촌</text>
+        <text id="화정" class="station 1호선" text-anchor="middle" transform="translate(349 214)" visibility="hidden">화정</text>
+        <text id="농성" class="station 1호선" text-anchor="middle" transform="translate(291 214)" visibility="hidden">농성</text>
+        <text id="돌고개" class="station 1호선" text-anchor="middle" transform="translate(233 214)" visibility="hidden">돌고개</text>
+        <text id="양동시장" class="station 1호선" text-anchor="middle" transform="translate(175 214)" visibility="hidden">양동시장</text>
+        <text id="금남로5가" class="station 1호선" transform="translate(133 251.4)" visibility="hidden">금남로5가</text>
+        <text id="금남로4가" class="station 1호선" text-anchor="middle" transform="translate(175 310)" visibility="hidden">금남로4가</text>
+        <text id="문화전당" class="station 1호선" text-anchor="middle" transform="translate(233 310)" visibility="hidden">문화전당</text>
+        <text id="남광주" class="station 1호선" text-anchor="middle" transform="translate(291 310)" visibility="hidden">남광주</text>
+        <text id="학동·증심사입구" class="station 1호선" text-anchor="middle" transform="translate(349 310)" visibility="hidden">학동·증심사입구</text>
+        <text id="소태" class="station 1호선" text-anchor="middle" transform="translate(407 310)" visibility="hidden">소태</text>
+        <text id="녹동" class="station 1호선" text-anchor="middle" transform="translate(465 310)" visibility="hidden">녹동</text>
+    </g>
+</svg>
