@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LogOut, Settings2, X } from "lucide-react";
+import { ListChecks, LogOut, Settings2, X } from "lucide-react";
 
 import {
   AnswerPlate,
@@ -10,7 +10,7 @@ import {
 } from "@/components/AnswerPlate";
 import { LineCircles } from "@/components/LineCircles";
 import { MapTool, MapTools } from "@/components/MapTools";
-import { ResultOverlay, type ResultPlayer } from "@/components/ResultOverlay";
+import { ResultScreen, type ResultPlayer } from "@/components/ResultScreen";
 import { SubwayMap } from "@/components/SubwayMap";
 import { ThemeIcon, toggleTheme } from "@/components/ThemeToggle";
 import { ViewSettingsPanel } from "@/components/ViewSettingsPanel";
@@ -77,6 +77,10 @@ export function GameScreen({
   const [view, setView] = useState<ViewSettings>(DEFAULT_VIEW);
   const [localAnswers, setLocalAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState(false);
+  // 끝난 뒤 결과 화면을 잠시 접고 노선도를 볼 수 있다.
+  const [showMap, setShowMap] = useState(false);
+  const [showedMap, setShowedMap] = useState(false);
+  const [missed, setMissed] = useState<Record<string, string[]>>({});
   const [panel, setPanel] = useState<"none" | "menu" | "view">("none");
 
   const plateRef = useRef<AnswerPlateHandle>(null);
@@ -171,9 +175,7 @@ export function GameScreen({
   }, [multi, solved]);
 
   // ── 종료 처리 ────────────────────────────────────────────────────────────
-  const [highScore, setHighScore] = useState(() =>
-    multi ? 0 : readHighScore(settings),
-  );
+  const [previousBest] = useState(() => (multi ? null : readHighScore(settings)));
 
   const endedRef = useRef(false);
   const solvedRef = useRef(solved);
@@ -186,11 +188,12 @@ export function GameScreen({
     endedRef.current = true;
     setEnded(true);
     setSelected(null);
+    setMissed(engine.missedByLine());
     engine.revealMissed();
     if (multi) {
       if (multi.isHost) void endGame(multi.code);
     } else {
-      setHighScore(writeHighScore(settings, solvedRef.current));
+      writeHighScore(settings, solvedRef.current);
     }
   }, [engine, multi, settings]);
 
@@ -282,7 +285,12 @@ export function GameScreen({
   }, [selected, playing]);
 
   const selectedLine = playableLines.find((l) => l.id === selected) ?? null;
-  const exitLabel = multi ? "방 나가기" : "그만두기";
+  const exitLabel = multi ? "방 나가기" : "나가기";
+  const plateArea = cn(
+    "mt-2.5 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-7 lg:mt-0",
+    compact ? "mb-3" : "mb-[max(0.875rem,env(safe-area-inset-bottom))]",
+    "lg:mb-0",
+  );
 
   const opponents = (multi?.players ?? [])
     .filter((p) => p.id !== multi?.me.id)
@@ -302,159 +310,178 @@ export function GameScreen({
     >
       <h1 className="sr-only">{region.label} 지하철 게임</h1>
 
-      {/* ── 시간·점수·노선 (휴대폰에서는 위쪽 한 줄) ────────────────────── */}
-      <div
-        className={cn(
-          "z-10 shrink-0 pt-[max(0.875rem,env(safe-area-inset-top))] pr-3.5 pl-4",
-          "lg:absolute lg:top-0 lg:bottom-28 lg:left-0 lg:w-[316px] lg:overflow-y-auto lg:pt-[clamp(18px,4.5vh,36px)] lg:pr-0 lg:pl-[30px] lg:[scrollbar-width:none]",
-        )}
-      >
-        <div className="flex items-center gap-3.5 lg:block lg:pl-2.5">
-          <div
-            role="timer"
-            className={cn(
-              "tnum text-[clamp(40px,12.8vw,56px)] leading-none font-bold tracking-[-0.05em]",
-              "lg:text-[clamp(64px,12vh,96px)] lg:leading-[0.86]",
-              urgent && "text-destructive",
-            )}
-          >
-            {clock}
+      {/* 결과 화면이 덮고 있는 동안에는 뒤의 버튼이 눌리지 않게 한다. */}
+      <div className="contents" inert={ended && !showMap}>
+        {/* ── 시간·점수·노선 (휴대폰에서는 위쪽 한 줄) ────────────────────── */}
+        <div
+          className={cn(
+            "z-10 shrink-0 pt-[max(0.875rem,env(safe-area-inset-top))] pr-3.5 pl-4",
+            "lg:absolute lg:top-0 lg:bottom-28 lg:left-0 lg:w-[316px] lg:overflow-y-auto lg:pt-[clamp(18px,4.5vh,36px)] lg:pr-0 lg:pl-[30px] lg:[scrollbar-width:none]",
+          )}
+        >
+          <div className="flex items-center gap-3.5 lg:block lg:pl-2.5">
+            <div
+              role="timer"
+              className={cn(
+                "tnum text-[clamp(40px,12.8vw,56px)] leading-none font-bold tracking-[-0.05em]",
+                "lg:text-[clamp(64px,12vh,96px)] lg:leading-[0.86]",
+                urgent && "text-destructive",
+              )}
+            >
+              {clock}
+            </div>
+            <div className="ml-auto flex items-baseline gap-0.5 lg:mt-3.5 lg:ml-0">
+              <span className="tnum text-[clamp(24px,7.7vw,32px)] leading-none font-bold tracking-tight lg:text-[44px]">
+                {solved}
+              </span>
+              <span className="tnum text-[19px] font-bold text-muted-foreground lg:text-[26px]">
+                /{total}
+              </span>
+            </div>
+            <button
+              type="button"
+              aria-label="메뉴"
+              onClick={() => setPanel("menu")}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
+            >
+              <Settings2 className="size-[22px]" />
+            </button>
           </div>
-          <div className="ml-auto flex items-baseline gap-0.5 lg:mt-3.5 lg:ml-0">
-            <span className="tnum text-[clamp(24px,7.7vw,32px)] leading-none font-bold tracking-tight lg:text-[44px]">
-              {solved}
-            </span>
-            <span className="tnum text-[19px] font-bold text-muted-foreground lg:text-[26px]">
-              /{total}
-            </span>
-          </div>
-          <button
-            type="button"
-            aria-label="메뉴"
-            onClick={() => setPanel("menu")}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
-          >
-            <Settings2 className="size-[22px]" />
-          </button>
+
+          {opponents.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-4 lg:flex-col lg:items-stretch lg:pr-6 lg:pl-2.5">
+              {opponents.map((p) => (
+                <li key={p.id} className="flex min-w-0 items-center gap-2 text-sm lg:text-base">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: p.color }}
+                  />
+                  <span className="max-w-24 min-w-0 truncate lg:max-w-none lg:flex-1">
+                    {p.name}
+                  </span>
+                  <span className="tnum font-bold">{p.points}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <LineCircles
+            lines={playableLines}
+            selected={selected}
+            solvedByLine={solvedByLine}
+            disabled={!playing && !ended}
+            onSelect={handleSelectLine}
+            className="mt-4 hidden sm:hidden lg:flex"
+          />
         </div>
 
-        {opponents.length > 0 ? (
-          <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-4 lg:flex-col lg:items-stretch lg:pr-6 lg:pl-2.5">
-            {opponents.map((p) => (
-              <li key={p.id} className="flex min-w-0 items-center gap-2 text-sm lg:text-base">
-                <span
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: p.color }}
-                />
-                <span className="max-w-24 min-w-0 truncate lg:max-w-none lg:flex-1">
-                  {p.name}
-                </span>
-                <span className="tnum font-bold">{p.points}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <SubwayMap
+          key={`${settings.region}:${settings.lines.join(",")}`}
+          region={region}
+          enabledLines={settings.lines}
+          onReady={handleEngineReady}
+          className="min-h-0 flex-1 lg:absolute lg:top-0 lg:right-0 lg:bottom-28 lg:left-[304px]"
+        />
 
         <LineCircles
           lines={playableLines}
           selected={selected}
           solvedByLine={solvedByLine}
-          disabled={!playing}
+          disabled={!playing && !ended}
+          compact={compact}
           onSelect={handleSelectLine}
-          className="mt-4 hidden sm:hidden lg:flex"
+          className="shrink-0 px-2.5 lg:hidden"
         />
+
+        {ended ? (
+          <div className={cn(plateArea, "flex justify-center px-3 lg:h-20 lg:items-center")}>
+            <Button
+              className="h-16 w-full max-w-[560px] text-xl lg:w-auto lg:px-10 [&_svg]:size-[22px]"
+              onClick={() => setShowMap(false)}
+            >
+              <ListChecks />
+              결과 보기
+            </Button>
+          </div>
+        ) : (
+          <AnswerPlate
+            ref={plateRef}
+            line={selectedLine}
+            solved={selected ? (solvedByLine[selected] ?? 0) : 0}
+            disabled={!playing}
+            onSubmit={submit}
+            className={plateArea}
+          />
+        )}
+
+        {/* ── 화면 설정·테마·나가기 ─────────────────────────────────────────── */}
+        <MapTools className="absolute top-2.5 right-3.5 z-20 hidden lg:flex">
+          <MapTool
+            label="화면 설정"
+            aria-expanded={panel === "view"}
+            onClick={() => setPanel((p) => (p === "view" ? "none" : "view"))}
+          >
+            <Settings2 className="size-5" />
+          </MapTool>
+          <MapTool label="테마 전환" onClick={toggleTheme}>
+            <ThemeIcon />
+          </MapTool>
+          <MapTool label={exitLabel} onClick={onExit}>
+            <X className="size-5" />
+          </MapTool>
+        </MapTools>
+
+        {panel === "view" ? (
+          <ViewPopover onClose={() => setPanel("none")}>
+            <ViewSettingsPanel value={view} onChange={setView} />
+          </ViewPopover>
+        ) : null}
+
+        <Sheet open={panel === "menu"} onOpenChange={() => setPanel("none")} title="메뉴">
+          <ViewSettingsPanel value={view} onChange={setView} />
+          <div className="mt-3 flex gap-2">
+            <Button variant="secondary" className="flex-1" onClick={toggleTheme}>
+              <ThemeIcon />
+              <span className="dark:hidden">다크 모드</span>
+              <span className="hidden dark:inline">라이트 모드</span>
+            </Button>
+            <Button variant="secondary" className="flex-1" onClick={onExit}>
+              <LogOut />
+              {exitLabel}
+            </Button>
+          </div>
+        </Sheet>
+
+        {starting && multi ? (
+          <div className="fixed inset-0 z-40 grid place-items-center bg-background/95 text-center font-bold">
+            <div>
+              <p className="text-2xl tracking-tight lg:text-4xl">
+                {region.label} {MULTI_MODE_INFO[multi.mode].label}
+              </p>
+              <Count value={Math.max(1, Math.ceil((multi.startsAt - now) / 1000))} />
+            </div>
+          </div>
+        ) : null}
+
       </div>
 
-      <SubwayMap
-        key={`${settings.region}:${settings.lines.join(",")}`}
-        region={region}
-        enabledLines={settings.lines}
-        onReady={handleEngineReady}
-        className="min-h-0 flex-1 lg:absolute lg:top-0 lg:right-0 lg:bottom-28 lg:left-[304px]"
-      />
-
-      <LineCircles
-        lines={playableLines}
-        selected={selected}
-        solvedByLine={solvedByLine}
-        disabled={!playing}
-        compact={compact}
-        onSelect={handleSelectLine}
-        className="shrink-0 px-2.5 lg:hidden"
-      />
-
-      <AnswerPlate
-        ref={plateRef}
-        line={selectedLine}
-        solved={selected ? (solvedByLine[selected] ?? 0) : 0}
-        disabled={!playing}
-        onSubmit={submit}
-        className={cn(
-          "mt-2.5 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-7 lg:mt-0",
-          compact ? "mb-3" : "mb-[max(0.875rem,env(safe-area-inset-bottom))]",
-          "lg:mb-0",
-        )}
-      />
-
-      {/* ── 보기 설정·테마·나가기 ─────────────────────────────────────────── */}
-      <MapTools className="absolute top-2.5 right-3.5 z-20 hidden lg:flex">
-        <MapTool
-          label="보기 설정"
-          aria-expanded={panel === "view"}
-          onClick={() => setPanel((p) => (p === "view" ? "none" : "view"))}
-        >
-          <Settings2 className="size-5" />
-        </MapTool>
-        <MapTool label="테마 전환" onClick={toggleTheme}>
-          <ThemeIcon />
-        </MapTool>
-        <MapTool label={exitLabel} onClick={onExit}>
-          <X className="size-5" />
-        </MapTool>
-      </MapTools>
-
-      {panel === "view" ? (
-        <ViewPopover onClose={() => setPanel("none")}>
-          <ViewSettingsPanel value={view} onChange={setView} />
-        </ViewPopover>
-      ) : null}
-
-      <Sheet open={panel === "menu"} onOpenChange={() => setPanel("none")} title="메뉴">
-        <ViewSettingsPanel value={view} onChange={setView} />
-        <div className="mt-3 flex gap-2">
-          <Button variant="secondary" size="lg" className="flex-1" onClick={toggleTheme}>
-            <ThemeIcon className="size-[18px]" />
-            <span className="dark:hidden">어둡게</span>
-            <span className="hidden dark:inline">밝게</span>
-          </Button>
-          <Button variant="secondary" size="lg" className="flex-1" onClick={onExit}>
-            <LogOut className="size-[18px]" />
-            {exitLabel}
-          </Button>
-        </div>
-      </Sheet>
-
-      {starting && multi ? (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-background/80 backdrop-blur-sm">
-          <div className="text-center">
-            <p className="text-sm text-muted-foreground">
-              {MULTI_MODE_INFO[multi.mode].label} · {region.label}
-            </p>
-            <p className="tnum mt-2 text-7xl font-bold tabular-nums">
-              {Math.max(1, Math.ceil((multi.startsAt - now) / 1000))}
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      {ended ? (
-        <ResultOverlay
+      {ended && !showMap ? (
+        <ResultScreen
+          lines={playableLines}
+          solvedByLine={solvedByLine}
+          missed={missed}
+          missedLabel={isTerritory ? "아무도 못 맞힌 역" : "못 맞힌 역"}
           solved={solved}
           total={total}
-          highScore={multi ? null : highScore}
+          previousBest={previousBest}
           players={resultPlayers}
+          initialLine={showedMap ? selected : null}
+          onShowMap={(line) => {
+            setSelected(line);
+            setShowMap(true);
+            setShowedMap(true);
+          }}
           onReplay={onReplay}
-          replayLabel={multi ? "같은 방에서 한 판 더" : "다시 하기"}
           onHome={onExit}
         />
       ) : null}
@@ -462,7 +489,19 @@ export function GameScreen({
   );
 }
 
-/** 컴퓨터에서 보기 설정을 여는 작은 창. 바깥을 누르거나 Esc로 닫는다. */
+/** 시작 전 3, 2, 1. 숫자가 바뀔 때마다 새로 튀어나온다. */
+function Count({ value }: { value: number }) {
+  return (
+    <p
+      key={value}
+      className="tnum animate-pop-in text-[min(60vw,50svh)] leading-none tracking-[-0.06em]"
+    >
+      {value}
+    </p>
+  );
+}
+
+/** 컴퓨터에서 화면 설정을 여는 작은 창. 바깥을 누르거나 Esc로 닫는다. */
 function ViewPopover({
   onClose,
   children,
@@ -484,7 +523,7 @@ function ViewPopover({
       <div className="fixed inset-0 z-10" onClick={onClose} />
       <div
         role="dialog"
-        aria-label="보기 설정"
+        aria-label="화면 설정"
         className="absolute top-[70px] right-3.5 z-20 w-80 animate-pop-in rounded-3xl bg-card px-5 py-2 ring-1 ring-foreground/13"
       >
         {children}

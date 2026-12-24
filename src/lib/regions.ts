@@ -25,6 +25,9 @@ export const REGION_IDS = ["seoul", "busan", "daegu", "gwangju", "daejeon"] as c
 
 export type RegionId = (typeof REGION_IDS)[number];
 
+/** 설정 화면에서 여러 노선을 한 번에 고르는 묶음. */
+export type LineGroup = { label: string; lines: string[] };
+
 export type Region = {
   id: RegionId;
   label: string;
@@ -36,7 +39,14 @@ export type Region = {
   /** 제한시간 상한(분). */
   maxMinutes: number;
   defaultMinutes: number;
+  /** '전체' 말고 따로 묶어 둘 노선들. */
+  groups: LineGroup[];
 };
+
+const numbered = (last: number): LineGroup => ({
+  label: `1~${last}호선`,
+  lines: Array.from({ length: last }, (_, i) => `${i + 1}호선`),
+});
 
 /** 생성 스크립트가 알 수 없는, 손으로 넣는 별칭. */
 const MANUAL_ALIASES: Record<RegionId, Record<string, string>> = {
@@ -58,6 +68,34 @@ export const REGIONS: Record<RegionId, Region> = {
     aliases: { ...SEOUL_ALIASES, ...MANUAL_ALIASES.seoul },
     maxMinutes: 99,
     defaultMinutes: 90,
+    groups: [
+      numbered(9),
+      {
+        label: "광역·인천1",
+        lines: [
+          "경강선",
+          "경의·중앙선",
+          "경춘선",
+          "공항철도",
+          "서해선",
+          "수인·분당선",
+          "신분당선",
+          "인천1호선",
+          "GTX-A",
+        ],
+      },
+      {
+        label: "경전철",
+        lines: [
+          "신림선",
+          "우이신설선",
+          "의정부경전철",
+          "에버라인",
+          "김포골드라인",
+          "인천2호선",
+        ],
+      },
+    ],
   },
   busan: {
     id: "busan",
@@ -68,6 +106,7 @@ export const REGIONS: Record<RegionId, Region> = {
     aliases: { ...BUSAN_ALIASES, ...MANUAL_ALIASES.busan },
     maxMinutes: 60,
     defaultMinutes: 20,
+    groups: [numbered(4)],
   },
   daegu: {
     id: "daegu",
@@ -78,6 +117,7 @@ export const REGIONS: Record<RegionId, Region> = {
     aliases: { ...DAEGU_ALIASES, ...MANUAL_ALIASES.daegu },
     maxMinutes: 45,
     defaultMinutes: 15,
+    groups: [numbered(3)],
   },
   gwangju: {
     id: "gwangju",
@@ -88,6 +128,7 @@ export const REGIONS: Record<RegionId, Region> = {
     aliases: { ...GWANGJU_ALIASES, ...MANUAL_ALIASES.gwangju },
     maxMinutes: 15,
     defaultMinutes: 3,
+    groups: [],
   },
   daejeon: {
     id: "daejeon",
@@ -98,6 +139,7 @@ export const REGIONS: Record<RegionId, Region> = {
     aliases: { ...DAEJEON_ALIASES, ...MANUAL_ALIASES.daejeon },
     maxMinutes: 15,
     defaultMinutes: 3,
+    groups: [],
   },
 };
 

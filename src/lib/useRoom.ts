@@ -59,8 +59,14 @@ export function useRoom(code: string | null): RoomState {
         "postgres_changes",
         { event: "*", schema: "public", table: "rooms", filter: `code=eq.${code}` },
         (payload) => {
-          if (payload.eventType === "DELETE") setRoom(null);
-          else setRoom(payload.new as Room);
+          if (payload.eventType === "DELETE") {
+            setRoom(null);
+            return;
+          }
+          const next = payload.new as Room;
+          setRoom(next);
+          // 한 판 더 하려고 대기실로 돌아왔다. 지난 판에 차지한 역이 남지 않게 비운다.
+          if (next.status === "lobby") setClaims([]);
         },
       )
       .on(

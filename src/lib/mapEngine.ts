@@ -47,10 +47,19 @@ export function sliderToOpacity(sliderValue: number) {
 
 type Point = { x: number; y: number };
 
-const centerOf = (b: DOMRect): Point => ({
+type Box = Point & { width: number; height: number };
+
+const centerOf = (b: Box): Point => ({
   x: b.x + b.width / 2,
   y: b.y + b.height / 2,
 });
+
+/** 상자 가장자리에서 점까지의 거리. 점이 상자 안이면 0. */
+const distanceTo = (b: Box, p: Point) =>
+  Math.hypot(
+    Math.max(b.x - p.x, 0, p.x - (b.x + b.width)),
+    Math.max(b.y - p.y, 0, p.y - (b.y + b.height)),
+  );
 
 function isRevealed(el: Element) {
   return el.getAttribute("visibility") === "visible";
@@ -182,7 +191,7 @@ export async function createMapEngine(
   /**
    * 환승역 심볼은 조각마다 호선이 달라서 따로 계산한다.
    * - 선택한 호선이 지나는 환승역이면 심볼 전체를 살린다.
-   * - '환승역 타 노선 색 표시'가 꺼져 있으면 그 안의 다른 호선 조각만 다시 죽인다.
+   * - '환승역에 다른 노선 색 표시'가 꺼져 있으면 그 안의 다른 호선 조각만 다시 죽인다.
    */
   const applyTransfers = () => {
     for (const station of transfers) {
@@ -403,22 +412,29 @@ export async function createMapEngine(
   sizeObserver.observe(svg);
 
   // ── 정답 효과 ────────────────────────────────────────────────────────────
-  /** 역명이 가리키는 자리. 환승역은 심볼, 나머지는 가장 가까운 눈금. */
-  const spotOf = (el: SVGElement, box: DOMRect, at: Point): Point => {
-    const name = el.id.split("_")[0];
-    const transfer =
-      doc.getElementById(`${name}_환승`) ?? doc.getElementById(`환승역_${name}`);
-    if (transfer) return centerOf((transfer as unknown as SVGGraphicsElement).getBBox());
+  /** 역명이 차지하는 자리(노선도 좌표). */
+  const labelBox = (el: SVGElement): Box => {
+    const text = el as unknown as SVGTextElement;
+    const { x, y, width, height } = text.getBBox();
+    const matrix = text.transform.baseVal.consolidate()?.matrix;
+    return { x: x + (matrix?.e ?? 0), y: y + (matrix?.f ?? 0), width, height };
+  };
 
-    const gap = (p: Point) =>
-      Math.hypot(
-        Math.max(at.x + box.x - p.x, 0, p.x - (at.x + box.x + box.width)),
-        Math.max(at.y + box.y - p.y, 0, p.y - (at.y + box.y + box.height)),
-      );
-    let best: Point = { x: at.x + box.x, y: at.y + box.y + box.height / 2 };
+  const transferOf = (el: SVGElement) => {
+    const name = el.id.split("_")[0];
+    return (doc.getElementById(`${name}_환승`) ??
+      doc.getElementById(`환승역_${name}`)) as SVGGraphicsElement | null;
+  };
+
+  /** 역명이 가리키는 자리. 환승역은 심볼, 나머지는 가장 가까운 눈금. */
+  const spotOf = (el: SVGElement, box: Box): Point => {
+    const transfer = transferOf(el);
+    if (transfer) return centerOf(transfer.getBBox());
+
+    let best: Point = { x: box.x, y: box.y + box.height / 2 };
     let bestGap = 30; // 이보다 멀면 그 역의 눈금이 아니다
     for (const spot of markSpots) {
-      const d = gap(spot);
+      const d = distanceTo(box, spot);
       if (d < bestGap) [best, bestGap] = [spot, d];
     }
     return best;
@@ -432,14 +448,13 @@ export async function createMapEngine(
     if (view.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const text = el as unknown as SVGTextElement;
     const layer = text.parentNode as SVGGElement | null;
-    const matrix = text.transform.baseVal.consolidate()?.matrix;
     const { width, height, realZoom } = panZoom.getSizes();
-    if (!layer || !matrix || !realZoom) return;
+    if (!layer || !realZoom) return;
 
     const box = text.getBBox();
-    const at = { x: matrix.e, y: matrix.f };
-    const spot = spotOf(el, box, at);
-    const center = { x: at.x + box.x + box.width / 2, y: at.y + box.y + box.height / 2 };
+    const placed = labelBox(el);
+    const spot = spotOf(el, placed);
+    const center = centerOf(placed);
 
     const ring = POP_RING / realZoom;
     const gap = POP_GAP / realZoom;
@@ -616,6 +631,73 @@ export async function createMapEngine(
       if (color) el.setAttribute("fill", color);
       else el.removeAttribute("fill");
       if (pop) popStation(el);
+    },
+
+    /** 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다. */
+    missedByLine(): Record<string, string[]> {
+      const missed: Record<string, string[]> = {};
+      const boxes = new Map(stations.map((el) => [el, labelBox(el)]));
+
+      for (const lineId of enabledLines) {
+        const left = stations.filter(
+          (el) => el.classList.contains(lineId) && !isRevealed(el),
+        );
+        missed[lineId] = [];
+        if (left.length === 0) continue;
+
+        // 긴 선이 본선이다. 지선의 역은 본선 뒤에 붙는다.
+        const samples: (Point & { order: number })[] = [];
+        const paths = Array.from(
+          doc.getElementsByClassName(`line ${lineId}`)[0]?.querySelectorAll("path") ?? [],
+        )
+          .map((path) => ({ path, length: path.getTotalLength() }))
+          .filter(({ length }) => length > 20)
+          .sort((a, b) => b.length - a.length);
+        paths.forEach(({ path, length }, i) => {
+          for (let at = 0; at <= length; at += 3) {
+            const { x, y } = path.getPointAtLength(at);
+            samples.push({ x, y, order: i * 1e6 + at });
+          }
+        });
+        const nearest = (p: Point) => {
+          let [order, gap] = [Infinity, Infinity];
+          for (const sample of samples) {
+            const d = Math.hypot(sample.x - p.x, sample.y - p.y);
+            // 갈림역은 두 선에 다 걸친다. 앞선 본선의 차례를 따른다.
+            const sameLine = Math.floor(sample.order / 1e6) === Math.floor(order / 1e6);
+            if (d < (sameLine ? gap : gap - 6)) [order, gap] = [sample.order, d];
+          }
+          return { order, gap };
+        };
+        // 다른 호선의 눈금을 잘못 집지 않도록 이 호선 위에 있는 것만 남긴다.
+        const ticks = markSpots
+          .map((spot) => ({ spot, ...nearest(spot) }))
+          .filter(({ gap }) => gap < 5);
+
+        const orderOf = (el: SVGElement) => {
+          const box = boxes.get(el)!;
+          const transfer = transferOf(el);
+          if (transfer) return nearest(centerOf(transfer.getBBox())).order;
+          let [order, gap] = [Infinity, 40];
+          for (const tick of ticks) {
+            const d = distanceTo(box, tick.spot);
+            if (d < gap) [order, gap] = [tick.order, d];
+          }
+          return order === Infinity ? nearest(centerOf(box)).order : order;
+        };
+
+        missed[lineId] = left
+          .map((el) => ({
+            // "신촌_2호선"처럼 구분이 붙은 역만 id에서, 나머지는 노선도에 적힌 대로.
+            name: el.id.includes("_")
+              ? el.id.split("_")[0]
+              : (el.textContent ?? "").replace(/\s+/g, ""),
+            order: orderOf(el),
+          }))
+          .sort((a, b) => a.order - b.order)
+          .map(({ name }) => name);
+      }
+      return missed;
     },
 
     /** 게임 종료 — 못 맞힌 역을 빨갛게 드러낸다. 빠진 호선의 역은 건드리지 않는다. */

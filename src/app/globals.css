@@ -96,7 +96,6 @@
 
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui,
     sans-serif;
-  --font-mono: var(--font-mono-digits), ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -195,6 +194,43 @@
   from {
     transform: translateY(105%);
   }
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fill-in {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes run-in {
+  from {
+    left: 0;
+  }
+}
+
+/* 노선이 끝에서 끝으로 그어진다. 끝나면 점선 설정이 풀려 이음매가 남지 않는다. */
+.animate-draw {
+  animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+/* 결과 화면에서 막대가 차고, 그 끝을 따라 열차가 들어온다. */
+.animate-fill-in {
+  animation: fill-in 1.1s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+
+.animate-run-in {
+  animation: run-in 1.1s cubic-bezier(0.65, 0, 0.2, 1) both;
 }
 
 .animate-title-up {

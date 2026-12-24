@@ -1,12 +1,11 @@
 "use client";
 
-import { SettingRow } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { ViewSettings } from "@/lib/game";
 
 /**
- * 게임 중에도 언제든 바꿀 수 있는 보기 설정.
+ * 게임 중에도 언제든 바꿀 수 있는 화면 설정.
  * 점수에 영향을 주지 않으므로 판 설정(SetupPanel)과 분리해 둔다.
  */
 export function ViewSettingsPanel({
@@ -31,25 +30,34 @@ export function ViewSettingsPanel({
       </div>
 
       <SettingRow
-        label="환승역 타 노선 색 표시"
+        label="환승역에 다른 노선 색 표시"
         control={
           <Switch
             checked={value.transferColors}
-            aria-label="환승역 타 노선 색 표시"
+            aria-label="환승역에 다른 노선 색 표시"
             onCheckedChange={(v) => onChange({ ...value, transferColors: v })}
           />
         }
       />
       <SettingRow
-        label="노선 클릭 시 확대"
+        label="노선 선택 시 확대"
         control={
           <Switch
             checked={value.zoomOnSelect}
-            aria-label="노선 클릭 시 확대"
+            aria-label="노선 선택 시 확대"
             onCheckedChange={(v) => onChange({ ...value, zoomOnSelect: v })}
           />
         }
       />
+    </div>
+  );
+}
+
+function SettingRow({ label, control }: { label: string; control: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <div className="text-sm font-bold">{label}</div>
+      {control}
     </div>
   );
 }

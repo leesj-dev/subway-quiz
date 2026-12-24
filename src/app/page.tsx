@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { House } from "lucide-react";
+
 import { GameScreen, type MultiContext } from "@/components/GameScreen";
-import { SetupPanel } from "@/components/SetupPanel";
-import { HomeScreen, ScreenShell } from "@/components/screens/HomeScreen";
+import { HomeScreen } from "@/components/screens/HomeScreen";
 import { LobbyScreen } from "@/components/screens/LobbyScreen";
 import { MultiEntryScreen } from "@/components/screens/MultiEntryScreen";
+import { SetupScreen } from "@/components/screens/SetupScreen";
 import { Button } from "@/components/ui/button";
 import {
   defaultSettings,
@@ -194,19 +196,28 @@ export default function Page() {
           mode={room.mode}
           settings={lobbySettings}
           connected={connected}
-          starting={busy === "create"}
-          onModeChange={(mode: MultiMode) => void updateRoom(room.code, { mode })}
+          error={error}
+          onModeChange={(mode: MultiMode) =>
+            void updateRoom(room.code, { mode }).catch(() =>
+              setError("설정을 저장하지 못했습니다."),
+            )
+          }
           onSettingsChange={pushSettings}
           onStart={async () => {
             // 디바운스로 아직 안 나간 설정이 있을 수 있으니 시작 전에 확실히 밀어 넣는다.
             window.clearTimeout(pushTimer.current);
-            await updateRoom(room.code, {
-              region: lobbySettings.region,
-              lines: lobbySettings.lines,
-              duration_min: lobbySettings.minutes,
-              show_marks: lobbySettings.showMarks,
-            });
-            await startGame(room.code, lobbySettings.minutes);
+            setError(null);
+            try {
+              await updateRoom(room.code, {
+                region: lobbySettings.region,
+                lines: lobbySettings.lines,
+                duration_min: lobbySettings.minutes,
+                show_marks: lobbySettings.showMarks,
+              });
+              await startGame(room.code, lobbySettings.minutes);
+            } catch {
+              setError("게임을 시작하지 못했습니다.");
+            }
           }}
           onLeave={handleLeave}
         />
@@ -241,25 +252,15 @@ export default function Page() {
   // ── 방 밖 ────────────────────────────────────────────────────────────────
   if (stage === "setup") {
     return (
-      <ScreenShell
-        title="싱글플레이"
+      <SetupScreen
+        settings={soloSettings}
+        onChange={setSoloSettings}
         onBack={() => setStage("home")}
-        footer={
-          <Button
-            size="lg"
-            className="w-full"
-            disabled={soloSettings.lines.length === 0}
-            onClick={() => {
-              setRunId((n) => n + 1);
-              setStage("solo");
-            }}
-          >
-            시작
-          </Button>
-        }
-      >
-        <SetupPanel settings={soloSettings} onChange={setSoloSettings} />
-      </ScreenShell>
+        onStart={() => {
+          setRunId((n) => n + 1);
+          setStage("solo");
+        }}
+      />
     );
   }
 
@@ -277,6 +278,7 @@ export default function Page() {
   if (stage === "multi") {
     return (
       <MultiEntryScreen
+        region={soloSettings.region}
         name={playerName}
         initialCode={initialCode}
         onNameChange={setNameDraft}
@@ -315,8 +317,8 @@ export default function Page() {
 
 function Waiting() {
   return (
-    <div className="grid min-h-[100svh] place-items-center text-sm text-muted-foreground">
-      불러오는 중…
+    <div className="grid min-h-[100svh] place-items-center text-lg font-bold text-muted-foreground">
+      불러오는 중
     </div>
   );
 }
@@ -331,14 +333,15 @@ function Notice({
   onHome: () => void;
 }) {
   return (
-    <div className="grid min-h-[100svh] place-items-center px-6 text-center">
-      <div className="animate-rise-in">
-        <h1 className="text-lg font-bold">{title}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{body}</p>
-        <Button className="mt-5" onClick={onHome}>
-          처음으로
-        </Button>
-      </div>
-    </div>
+    <main className="flex min-h-[100svh] animate-rise-in flex-col items-start justify-center gap-4 px-5 lg:px-14">
+      <h1 className="text-[clamp(2.75rem,9vw,7rem)] leading-tight font-bold tracking-[-0.05em]">
+        {title}
+      </h1>
+      <p className="text-lg text-muted-foreground lg:text-2xl">{body}</p>
+      <Button className="mt-4 h-16 px-8 text-xl [&_svg]:size-[22px]" onClick={onHome}>
+        <House />
+        처음으로
+      </Button>
+    </main>
   );
 }

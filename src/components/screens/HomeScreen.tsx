@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { HomeScene } from "@/components/HomeScene";
-import { Button } from "@/components/ui/button";
 import { countStations, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
 import { cn } from "@/lib/utils";
@@ -31,8 +30,6 @@ export function HomeScreen({
   return (
     <div className="relative min-h-[100svh]">
       <HomeScene region={region} titleRef={titleRef} controlsRef={controlsRef} />
-      {/* 테마 버튼 자리. 뒤로 노선이 지나가도 아이콘이 보이게 한다. */}
-      <span aria-hidden className="fixed top-2.5 right-2.5 size-8 rounded-full bg-background" />
 
       <div
         className={cn(
@@ -83,10 +80,10 @@ export function HomeScreen({
                 disabled={multiDisabled}
                 aria-describedby={multiDisabled ? "multi-disabled" : undefined}
                 className={cn(
-                  "h-16 rounded-full border-[3px] border-foreground bg-background text-[1.375rem] font-bold tracking-tight",
+                  "h-16 rounded-full bg-secondary text-[1.375rem] font-bold tracking-tight",
                   "transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]",
-                  "disabled:pointer-events-none disabled:border-border disabled:text-muted-foreground",
-                  "md:portrait:h-20 md:portrait:text-3xl lg:h-[min(6rem,12svh)] lg:border-[5px] lg:px-10 lg:text-3xl xl:text-4xl",
+                  "disabled:pointer-events-none disabled:text-muted-foreground",
+                  "md:portrait:h-20 md:portrait:text-3xl lg:h-[min(6rem,12svh)] lg:px-10 lg:text-3xl xl:text-4xl",
                 )}
               >
                 멀티플레이
@@ -206,39 +203,6 @@ function RegionLine({
           ))}
         </svg>
       </span>
-    </div>
-  );
-}
-
-export function ScreenShell({
-  title,
-  onBack,
-  children,
-  footer,
-}: {
-  title: React.ReactNode;
-  onBack?: () => void;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto flex min-h-[100svh] w-full max-w-lg flex-col px-5 py-6">
-      <header className="mb-5 flex items-center gap-3">
-        {onBack ? (
-          <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
-            ← 뒤로
-          </Button>
-        ) : null}
-        <h1 className="text-lg font-bold tracking-tight">{title}</h1>
-      </header>
-
-      <div className="flex-1 animate-rise-in">{children}</div>
-
-      {footer ? (
-        <div className="sticky bottom-0 mt-6 -mx-5 border-t bg-background/85 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          {footer}
-        </div>
-      ) : null}
     </div>
   );
 }

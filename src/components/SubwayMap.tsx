@@ -111,7 +111,7 @@ export function SubwayMap({
 
       {!loaded ? (
         <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
-          노선도를 불러오는 중…
+          불러오는 중…
         </div>
       ) : null}
 

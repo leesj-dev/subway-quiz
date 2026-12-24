@@ -1,15 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { DoorOpen, Loader2, PlusCircle } from "lucide-react";
+import { ArrowRight, Loader2, Plus } from "lucide-react";
 
-import { ScreenShell } from "@/components/screens/HomeScreen";
+import { MapPreview } from "@/components/MapPreview";
+import { FieldLabel, PreviewArea, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { REGIONS, type RegionId } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
+const CODE_LENGTH = 6;
+
 export function MultiEntryScreen({
+  region,
   name,
   initialCode = "",
   onNameChange,
@@ -19,6 +22,7 @@ export function MultiEntryScreen({
   error,
   onBack,
 }: {
+  region: RegionId;
   name: string;
   /** ?code=ABCDEF 로 들어온 경우 미리 채워 둔다. */
   initialCode?: string;
@@ -30,94 +34,99 @@ export function MultiEntryScreen({
   onBack: () => void;
 }) {
   const [code, setCode] = useState(initialCode);
-  const ready = code.length === 6;
+  const canEnter = busy === null && name.trim() !== "";
+  const canJoin = canEnter && code.length === CODE_LENGTH;
 
   return (
-    <ScreenShell title="멀티플레이" onBack={onBack}>
-      <div className="flex flex-col gap-4">
-        <label className="block">
-          <span className="mb-1.5 block text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            내 이름
-          </span>
-          <Input
-            value={name}
-            maxLength={12}
-            onChange={(e) => onNameChange(e.target.value)}
-            placeholder="상대에게 보일 이름"
+    <ScreenFrame
+      backLabel="처음으로"
+      onBack={onBack}
+      aside={
+        <PreviewArea>
+          <MapPreview
+            region={region}
+            lines={REGIONS[region].lines.map((l) => l.id)}
+            className="size-full"
           />
+        </PreviewArea>
+      }
+      footer={
+        <Button size="xl" className="w-full" disabled={!canEnter} onClick={onCreate}>
+          {busy === "create" ? <Loader2 className="animate-spin" /> : <Plus />}방 만들기
+        </Button>
+      }
+    >
+      <ScreenTitle className="mt-5 text-[21.5cqw] lg:mt-[4.5cqw] lg:text-[21cqw]">
+        멀티플레이
+      </ScreenTitle>
+
+      <label className="mt-9 block lg:mt-[8cqw]">
+        <FieldLabel>이름</FieldLabel>
+        <input
+          value={name}
+          maxLength={12}
+          autoComplete="off"
+          onChange={(e) => onNameChange(e.target.value)}
+          className="h-16 w-full rounded-full bg-secondary px-6 text-2xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-foreground lg:h-[14cqw] lg:px-[5cqw] lg:text-[5.4cqw]"
+        />
+      </label>
+
+      <form
+        className="mt-7 lg:mt-[6cqw]"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (canJoin) onJoin(code);
+        }}
+      >
+        <label htmlFor="room-code">
+          <FieldLabel>방 코드로 참가</FieldLabel>
         </label>
-
-        <Card className="p-4">
-          <CardTitle>방 만들기</CardTitle>
-          <CardDescription className="mt-1">
-            6자리 코드를 받아 상대에게 알려 주세요. 방식과 판 설정은 방장이 정합니다.
-          </CardDescription>
-          <Button
-            className="mt-4 w-full"
-            onClick={onCreate}
-            disabled={busy !== null || !name.trim()}
-          >
-            {busy === "create" ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <PlusCircle className="size-4" />
+        <div className="flex h-16 items-center rounded-full bg-secondary pr-2 pl-6 focus-within:ring-[3px] focus-within:ring-foreground lg:h-[14cqw] lg:pr-[1.8cqw] lg:pl-[5cqw]">
+          <input
+            id="room-code"
+            value={code}
+            inputMode="text"
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={CODE_LENGTH}
+            placeholder="ABCDEF"
+            onChange={(e) =>
+              setCode(
+                e.target.value
+                  .toUpperCase()
+                  .replace(/[^A-Z]/g, "")
+                  .slice(0, CODE_LENGTH),
+              )
+            }
+            className="size-full min-w-0 bg-transparent text-[clamp(24px,8.4cqw,34px)] font-bold tracking-[0.14em] uppercase outline-none placeholder:text-foreground/25 lg:text-[7.4cqw]"
+          />
+          <button
+            type="submit"
+            aria-label="참가"
+            disabled={!canJoin}
+            className={cn(
+              "grid aspect-square h-12 shrink-0 place-items-center rounded-full transition-colors lg:h-[10.4cqw]",
+              canJoin || busy === "join"
+                ? "bg-foreground text-background"
+                : "text-muted-foreground",
             )}
-            방 만들기
-          </Button>
-        </Card>
-
-        <Card className="p-4">
-          <CardTitle>방 참가</CardTitle>
-          <CardDescription className="mt-1">
-            받은 6자리 코드를 입력하세요.
-          </CardDescription>
-
-          <form
-            className="mt-4 flex flex-col gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (ready) onJoin(code);
-            }}
           >
-            <Input
-              value={code}
-              inputMode="text"
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              maxLength={6}
-              aria-label="방 코드"
-              placeholder="ABCDEF"
-              onChange={(e) =>
-                setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6))
-              }
-              className={cn(
-                "h-14 text-center font-mono text-2xl font-bold tracking-[0.4em]",
-                "placeholder:tracking-[0.4em] placeholder:opacity-35",
-              )}
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              className="w-full"
-              disabled={!ready || busy !== null || !name.trim()}
-            >
-              {busy === "join" ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <DoorOpen className="size-4" />
-              )}
-              참가하기
-            </Button>
-          </form>
-        </Card>
+            {busy === "join" ? (
+              <Loader2 className="size-6 animate-spin lg:size-[4.8cqw]" />
+            ) : (
+              <ArrowRight className="size-6 lg:size-[4.8cqw]" />
+            )}
+          </button>
+        </div>
+      </form>
 
-        {error ? (
-          <p role="alert" className="text-sm font-bold text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </div>
-    </ScreenShell>
+      {error ? (
+        <p role="alert" className="mt-4 font-bold text-destructive lg:text-[3.5cqw]">
+          {error}
+        </p>
+      ) : null}
+    </ScreenFrame>
   );
 }

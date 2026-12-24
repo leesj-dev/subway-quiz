@@ -3,6 +3,7 @@
  * 그 위로 열차를 굴린다. 역 위치·노선 색·역명은 전부 게임에서 쓰는 노선도에서 읽는다.
  */
 import type { LineMeta } from "@/lib/data/generated";
+import { lineOf, loadDrawing } from "@/lib/drawing";
 import { REGIONS, type RegionId } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
 
@@ -81,29 +82,11 @@ const FOCUS: Record<RegionId, string> = {
   daejeon: "월평",
 };
 
-const drawings = new Map<RegionId, Promise<Document>>();
-
-function loadDrawing(id: RegionId) {
-  let drawing = drawings.get(id);
-  if (!drawing) {
-    drawing = fetch(REGIONS[id].mapUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`노선도를 불러오지 못했습니다 (${res.status})`);
-        return res.text();
-      })
-      .then((text) => new DOMParser().parseFromString(text, "image/svg+xml"));
-    drawing.catch(() => drawings.delete(id));
-    drawings.set(id, drawing);
-  }
-  return drawing;
-}
-
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOutBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 const num = (el: Element, name: string) => Number(el.getAttribute(name));
-const lineOf = (el: Element) => (el.getAttribute("class") ?? "").split(" ").slice(1);
 
 function measure(d: string) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", "path");

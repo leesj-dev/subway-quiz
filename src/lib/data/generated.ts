@@ -223,21 +223,21 @@ export const BUSAN_LINES: LineMeta[] = [
     color: "#80499C",
     stationCount: 21,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#80499C\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"11.5\" text-anchor=\"middle\" font-size=\"8.7\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">부산</text> <text fill=\"#ffffff\" x=\"12.65\" y=\"20.6\" text-anchor=\"middle\" font-size=\"8.7\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">김해</text>",
+    symbol: "<path fill=\"#80499C\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"12.2\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">부산</text> <text fill=\"#ffffff\" x=\"12.85\" y=\"22.0\" text-anchor=\"middle\" font-size=\"9.4\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">김해</text>",
   },
   {
     id: "동해선",
     color: "#0054A6",
     stationCount: 23,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">동해</text>",
+    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"16.6\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">동해</text>",
   },
   {
     id: "양산선",
     color: "#45B5AE",
     stationCount: 7,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#45B5AE\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">양산</text>",
+    symbol: "<path fill=\"#45B5AE\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"16.6\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">양산</text>",
   },
 ];
 
@@ -274,7 +274,7 @@ export const DAEGU_LINES: LineMeta[] = [
     color: "#0054A6",
     stationCount: 8,
     viewBox: "0 0 25.7 25.7",
-    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.65\" y=\"17.1\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">대경</text>",
+    symbol: "<path fill=\"#0054A6\" d=\"m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85\"/> <text fill=\"#ffffff\" x=\"12.85\" y=\"16.6\" text-anchor=\"middle\" font-size=\"11.6\" font-weight=\"700\" letter-spacing=\"-0.4\" font-family=\"Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif\">대경</text>",
   },
 ];
 

@@ -9,26 +9,27 @@ export type SegmentedOption<T extends string> = {
   label: React.ReactNode;
 };
 
+/** 알약 모양 선택 줄. 고른 것이 없으면(null) 아무것도 눌리지 않은 상태로 둔다. */
 export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  disabled,
   className,
-  size = "default",
+  "aria-label": ariaLabel,
 }: {
-  value: T;
+  value: T | null;
   options: readonly SegmentedOption<T>[];
   onChange: (next: T) => void;
+  disabled?: boolean;
   className?: string;
-  size?: "default" | "sm";
+  "aria-label"?: string;
 }) {
   return (
     <div
-      role="tablist"
-      className={cn(
-        "inline-grid w-full auto-cols-fr grid-flow-col gap-1 rounded-md bg-muted p-1",
-        className,
-      )}
+      role="group"
+      aria-label={ariaLabel}
+      className={cn("flex w-full justify-between gap-0.5 rounded-full bg-secondary p-1", className)}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -36,15 +37,15 @@ export function Segmented<T extends string>({
           <button
             key={opt.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
+            disabled={disabled}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-sm font-bold transition-colors",
-              size === "sm" ? "h-7 px-2 text-xs" : "h-9 px-3 text-sm",
+              "h-11 grow rounded-full px-[3cqw] text-[clamp(14px,4.7cqw,19px)] font-bold tracking-tight whitespace-nowrap transition-colors",
+              "lg:h-[8.5cqw] lg:px-[4cqw] lg:text-[3.5cqw]",
               active
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-card text-foreground dark:bg-foreground/20"
+                : "text-muted-foreground enabled:hover:text-foreground",
             )}
           >
             {opt.label}

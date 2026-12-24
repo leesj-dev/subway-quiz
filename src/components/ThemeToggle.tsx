@@ -33,9 +33,9 @@ export function ThemeToggle() {
       type="button"
       aria-label="테마 전환"
       onClick={toggleTheme}
-      className="fixed top-2.5 right-2.5 z-30 grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [body:has([data-own-theme])_&]:hidden"
+      className="fixed top-[max(0.625rem,env(safe-area-inset-top))] right-4 z-30 grid size-11 place-items-center rounded-full bg-secondary transition-colors hover:bg-accent [body:has([data-own-theme])_&]:hidden"
     >
-      <ThemeIcon className="size-4" />
+      <ThemeIcon />
     </button>
   );
 }
