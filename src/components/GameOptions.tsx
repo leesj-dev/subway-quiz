@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { NumberField } from "@base-ui/react/number-field";
 import { Minus, Plus } from "lucide-react";
 
 import { LineSymbol } from "@/components/LineSymbol";
@@ -24,7 +24,7 @@ const sameLines = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((line) => b.includes(line));
 
 /** 묶음 단추와 노선 동그라미. 눌러서 켜고 끈다. */
-export function LinePicker({ settings, onChange, readOnly }: OptionProps) {
+export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
   const { lines, groups } = REGIONS[settings.region];
   const choices = [{ label: "전체", lines: lines.map((l) => l.id) }, ...groups];
   const current = choices.find((c) => sameLines(c.lines, settings.lines))?.label ?? null;
@@ -40,29 +40,30 @@ export function LinePicker({ settings, onChange, readOnly }: OptionProps) {
     });
 
   return (
-    <div className="flex flex-col gap-[4.6cqw] lg:gap-[4cqw]">
+    <div className="flex flex-col gap-2.5">
       {!single && !readOnly ? (
         <Segmented
           aria-label="노선 묶음"
           value={current}
           options={choices.map(({ label }) => ({ value: label, label }))}
-          // 고른 묶음을 다시 누르면 모두 끈다.
           onChange={(label) =>
             onChange({
               ...settings,
-              lines:
-                label === current
-                  ? []
-                  : (choices.find((c) => c.label === label)?.lines ?? []),
+              lines: choices.find((c) => c.label === label)?.lines ?? [],
             })
           }
+          // 고른 묶음을 다시 누르면 모두 끈다.
+          onClear={() => onChange({ ...settings, lines: [] })}
           className={cn(groups.length < 2 && "w-fit")}
         />
       ) : null}
 
+      {/* 동그라미 사이의 틈까지 버튼이라 촘촘해도 잘못 누르지 않는다. */}
       <div
-        style={{ "--cols": lines.length > 8 ? 6 : lines.length > 6 ? 4 : lines.length } as React.CSSProperties}
-        className="grid grid-cols-[repeat(var(--cols),14cqw)] gap-[3.2cqw] lg:grid-cols-[repeat(8,10.4cqw)] lg:gap-[2.4cqw]"
+        className={cn(
+          "-mx-1",
+          lines.length > 8 ? "grid grid-cols-8" : "flex flex-wrap",
+        )}
       >
         {lines.map((line) => {
           const on = settings.lines.includes(line.id);
@@ -77,11 +78,14 @@ export function LinePicker({ settings, onChange, readOnly }: OptionProps) {
               disabled={readOnly || single}
               onClick={() => toggle(line.id)}
               className={cn(
-                "aspect-square rounded-full transition-[filter,opacity] duration-200",
-                on ? "enabled:hover:brightness-90" : "opacity-28 grayscale enabled:hover:opacity-45",
+                "touch-manipulation rounded-full p-1 transition-[filter,opacity] duration-150 enabled:active:brightness-90",
+                lines.length <= 8 && "size-12",
+                on
+                  ? "enabled:hover:brightness-90"
+                  : "opacity-28 grayscale enabled:hover:opacity-45",
               )}
             >
-              <LineSymbol line={line} />
+              <LineSymbol line={line} className="aspect-square h-auto" />
             </button>
           );
         })}
@@ -90,7 +94,7 @@ export function LinePicker({ settings, onChange, readOnly }: OptionProps) {
   );
 }
 
-/** 제한시간과 역 눈금. 좁은 화면에서는 두 줄, 넓은 화면에서는 한 줄. */
+/** 제한시간과 역 눈금. */
 export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
   const { maxMinutes } = REGIONS[settings.region];
   // 역이 적은 지역은 몇 분이면 끝나므로 1분씩, 나머지는 5분씩 움직인다.
@@ -101,43 +105,57 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
     onChange({ ...settings, minutes: Math.min(maxMinutes, Math.max(1, value)) });
 
   return (
-    <div className="flex flex-col gap-3 text-xl font-bold tracking-tight lg:flex-row lg:items-center lg:gap-[8cqw] lg:text-[4.1cqw]">
-      <div className="flex items-center justify-between lg:gap-[3.3cqw]">
+    <div className="flex flex-col text-[15px] font-bold tracking-tight">
+      <div className="flex h-12 items-center justify-between">
         <span>제한시간</span>
-        <div className="flex items-center gap-1.5 lg:gap-[1.2cqw]">
-          {!readOnly ? (
-            <RoundButton
-              label={`${step}분 줄이기`}
-              disabled={minutes <= 1}
-              onClick={() => setMinutes((Math.ceil(minutes / step) - 1) * step)}
-            >
-              <Minus />
-            </RoundButton>
-          ) : null}
-          {readOnly ? (
-            <span className="tnum text-[32px] lg:text-[7.4cqw]">{minutes}분</span>
-          ) : (
-            <MinutesInput key={minutes} value={minutes} onCommit={setMinutes} />
-          )}
-          {!readOnly ? (
-            <RoundButton
-              label={`${step}분 늘리기`}
-              disabled={minutes >= maxMinutes}
-              onClick={() => setMinutes((Math.floor(minutes / step) + 1) * step)}
-            >
-              <Plus />
-            </RoundButton>
-          ) : null}
-        </div>
+        {readOnly ? (
+          <span className="tnum">{minutes}분</span>
+        ) : (
+          <NumberField.Root
+            value={minutes}
+            min={1}
+            max={maxMinutes}
+            step={step}
+            onValueChange={(value, { reason }) => {
+              if (value === null) return;
+              // 버튼은 5분 단위에 맞춰 움직인다. 1에서 늘리면 6이 아니라 5가 된다.
+              if (reason === "increment-press") setMinutes((Math.floor(minutes / step) + 1) * step);
+              else if (reason === "decrement-press") setMinutes((Math.ceil(minutes / step) - 1) * step);
+              else setMinutes(Math.round(value));
+            }}
+          >
+            <NumberField.Group className="flex items-center rounded-full bg-secondary p-[3px]">
+              <NumberField.Decrement
+                aria-label={`${step}분 줄이기`}
+                className="grid size-9 touch-manipulation place-items-center rounded-full transition-colors select-none hover:bg-accent active:bg-foreground/15 data-disabled:text-muted-foreground/50"
+              >
+                <Minus className="size-4" />
+              </NumberField.Decrement>
+              <label className="flex cursor-text items-baseline justify-center px-1 text-[17px]">
+                <NumberField.Input
+                  aria-label="제한시간(분)"
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="tnum w-[1.5em] bg-transparent text-right outline-none"
+                />
+                분
+              </label>
+              <NumberField.Increment
+                aria-label={`${step}분 늘리기`}
+                className="grid size-9 touch-manipulation place-items-center rounded-full transition-colors select-none hover:bg-accent active:bg-foreground/15 data-disabled:text-muted-foreground/50"
+              >
+                <Plus className="size-4" />
+              </NumberField.Increment>
+            </NumberField.Group>
+          </NumberField.Root>
+        )}
       </div>
 
-      <div className="flex min-h-[46px] items-center justify-between lg:gap-[2.6cqw]">
+      <div className="flex h-12 items-center justify-between">
         <span>역 눈금</span>
         {readOnly ? (
           <span>{settings.showMarks ? "켬" : "끔"}</span>
         ) : (
           <Switch
-            size="lg"
             checked={settings.showMarks}
             aria-label="역 눈금 표시"
             onCheckedChange={(showMarks) => onChange({ ...settings, showMarks })}
@@ -145,57 +163,5 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
         )}
       </div>
     </div>
-  );
-}
-
-/** 숫자를 눌러 직접 고칠 수도 있다. 다 치고 나서 반영한다. */
-function MinutesInput({
-  value,
-  onCommit,
-}: {
-  value: number;
-  onCommit: (next: number) => void;
-}) {
-  const [draft, setDraft] = useState(String(value));
-  const commit = () => {
-    if (draft && Number(draft) !== value) onCommit(Number(draft));
-    else setDraft(String(value));
-  };
-
-  return (
-    <label className="flex min-w-[88px] cursor-text items-baseline justify-center rounded-2xl text-[32px] leading-none focus-within:bg-secondary lg:min-w-[19cqw] lg:text-[7.4cqw]">
-      <input
-        value={draft}
-        inputMode="numeric"
-        maxLength={2}
-        aria-label="제한시간(분)"
-        onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
-        onFocus={(e) => e.currentTarget.select()}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-        }}
-        style={{ width: `${Math.max(1, draft.length) * 0.66}em` }}
-        className="tnum bg-transparent py-1 text-right outline-none"
-      />
-      분
-    </label>
-  );
-}
-
-function RoundButton({
-  label,
-  children,
-  ...props
-}: { label: string } & React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className="grid size-[46px] place-items-center rounded-full bg-secondary transition-colors enabled:hover:bg-accent disabled:text-muted-foreground/50 lg:size-[8.9cqw] [&_svg]:size-[22px] lg:[&_svg]:size-[4.1cqw]"
-      {...props}
-    >
-      {children}
-    </button>
   );
 }

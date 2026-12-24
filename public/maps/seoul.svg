@@ -10,7 +10,7 @@
             }
             @font-face {
                 font-family: Pretendard;
-                src: url('../fonts/Pretendard-Bold.subset.woff2');
+                src: url('../fonts/Pretendard-Bold.woff2');
                 font-weight: 700;
                 font-style: bold;
             }

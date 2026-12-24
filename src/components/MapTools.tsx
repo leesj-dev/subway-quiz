@@ -34,7 +34,7 @@ export function MapTool({
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-11 place-items-center rounded-full transition-colors hover:bg-accent active:bg-accent",
+        "grid size-10 place-items-center rounded-full transition-colors hover:bg-accent active:bg-accent",
         className,
       )}
       {...props}

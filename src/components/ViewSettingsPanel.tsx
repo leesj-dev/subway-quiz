@@ -17,14 +17,14 @@ export function ViewSettingsPanel({
 }) {
   return (
     <div className="divide-y">
-      <div className="flex items-center gap-3 py-2.5">
-        <div className="w-20 shrink-0 text-sm font-bold">투명도</div>
+      <div className="flex items-center gap-3 py-1">
+        <div className="w-16 shrink-0 text-[15px] font-bold">투명도</div>
         <Slider
           value={value.dim}
           aria-label="선택하지 않은 노선의 투명도"
           onValueChange={(dim) => onChange({ ...value, dim })}
         />
-        <div className="tnum w-9 shrink-0 text-right text-xs text-muted-foreground">
+        <div className="tnum w-9 shrink-0 text-right text-sm text-muted-foreground">
           {value.dim}%
         </div>
       </div>
@@ -55,8 +55,8 @@ export function ViewSettingsPanel({
 
 function SettingRow({ label, control }: { label: string; control: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5">
-      <div className="text-sm font-bold">{label}</div>
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div className="text-[15px] font-bold">{label}</div>
       {control}
     </div>
   );

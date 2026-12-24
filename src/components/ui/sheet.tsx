@@ -1,14 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
+import { Drawer } from "@base-ui/react/drawer";
 
-import { cn } from "@/lib/utils";
-
-/**
- * 모바일에서 좁은 화면에 다 못 넣는 패널(설정 / 호선별 진행도)을 담는 바텀 시트.
- * 데스크톱에서는 같은 내용이 사이드 패널에 그대로 보이므로 시트를 쓰지 않는다.
- */
+/** 휴대폰에서 아래에서 올라오는 창. 끌어내리거나 바깥을 눌러 닫는다. */
 export function Sheet({
   open,
   onOpenChange,
@@ -20,48 +15,36 @@ export function Sheet({
   title: React.ReactNode;
   children: React.ReactNode;
 }) {
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onOpenChange(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button
-        type="button"
-        aria-label="닫기"
-        onClick={() => onOpenChange(false)}
-        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        className={cn(
-          "relative max-h-[82svh] overflow-y-auto overscroll-contain rounded-t-xl border-t",
-          "bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl",
-          "scrollbar-thin animate-rise-in",
-        )}
-      >
-        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-border" />
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold">{title}</h2>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label="닫기"
-            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+    <Drawer.Root open={open} onOpenChange={onOpenChange}>
+      <Drawer.Portal>
+        <Drawer.Backdrop
+          className={
+            "fixed inset-0 z-50 bg-black/40 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-400 ease-sheet " +
+            "data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0"
+          }
+        />
+        <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
+          <Drawer.Popup
+            className={
+              // 끝까지 끌어올려도 아래가 비지 않게 화면 밖으로 3rem 더 이어 둔다.
+              "-mb-12 max-h-[calc(85svh+3rem)] w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-t-3xl bg-popover outline-none " +
+              "px-5 pt-2.5 pb-[calc(3rem+max(1rem,env(safe-area-inset-bottom)))] " +
+              "[transform:translateY(var(--drawer-swipe-movement-y,0px))] transition-transform duration-400 ease-sheet data-swiping:duration-0 " +
+              "data-ending-style:[transform:translateY(calc(100%-3rem))] data-starting-style:[transform:translateY(calc(100%-3rem))] " +
+              "data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*320ms)]"
+            }
           >
-            <X className="size-4" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+            <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/20" />
+            <Drawer.Content>
+              <Drawer.Title className="mb-1 text-[17px] font-bold tracking-tight">
+                {title}
+              </Drawer.Title>
+              {children}
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }

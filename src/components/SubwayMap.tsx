@@ -9,6 +9,9 @@ import type { Region } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
+ * 화면 전체에 깔리는 노선도. 시계와 입력칸은 이 위에 떠 있고, 가려진 자리는
+ * 엔진에 따로 알려 준다(setInsets).
+ *
  * 노선도는 <object>로 따로 문서에 띄운다.
  * 큰 SVG를 페이지 HTML에 인라인하지 않아도 되고, 브라우저 캐시도 그대로 탄다.
  */
@@ -69,7 +72,7 @@ export function SubwayMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [region]);
 
-  // 패널이 열리고 닫히거나 창이 바뀌면 노선도를 다시 맞춘다.
+  // 창이 바뀌면 노선도를 다시 맞춘다.
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -98,15 +101,17 @@ export function SubwayMap({
   return (
     <div
       ref={wrapRef}
-      // 넓은 화면에서는 오른쪽 버튼 자리를 비워 노선 끝이 버튼 밑에 깔리지 않게 한다.
-      className={cn("relative overflow-hidden lg:pr-[72px]", className)}
+      className={cn("overflow-hidden", className)}
     >
       <object
         ref={objectRef}
         data={region.mapUrl}
         type="image/svg+xml"
         aria-label={`${region.label} 도시철도 노선도`}
-        className="block size-full"
+        className={cn(
+          "block size-full transition-opacity duration-300",
+          !loaded && "opacity-0",
+        )}
       />
 
       {!loaded ? (
@@ -116,13 +121,10 @@ export function SubwayMap({
       ) : null}
 
       {/* 테두리 대신 가장자리를 바탕색으로 흐린다. 노선이 뚝 잘려 보이지 않는다. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-linear-to-b from-background to-transparent lg:hidden" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-background to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-4 bg-linear-to-r from-background to-transparent lg:block" />
-      <div className="pointer-events-none absolute inset-y-0 right-[72px] hidden w-4 bg-linear-to-l from-background to-transparent lg:block" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-5 bg-linear-to-r from-background to-transparent lg:block" />
 
       {/* 휴대폰에서는 두 손가락으로 확대한다. */}
-      <MapTools vertical className="absolute right-3.5 bottom-3 hidden lg:flex">
+      <MapTools vertical className="absolute right-3.5 bottom-28 hidden lg:flex">
         <MapTool label="확대" onClick={() => engineRef.current?.zoomIn()}>
           <Plus className="size-5" />
         </MapTool>

@@ -6,6 +6,7 @@ import { ArrowRight, Check, X } from "lucide-react";
 
 import { LineSymbol } from "@/components/LineSymbol";
 import type { LineMeta } from "@/lib/data/generated";
+import { focusWithoutScroll } from "@/lib/focusInput";
 import { cn } from "@/lib/utils";
 
 export type Feedback = {
@@ -18,6 +19,7 @@ export type Feedback = {
 
 export type AnswerPlateHandle = {
   focus: () => void;
+  blur: () => void;
   show: (feedback: Feedback) => void;
 };
 
@@ -32,6 +34,7 @@ export function AnswerPlate({
   solved,
   disabled,
   onSubmit,
+  onPickLine,
   className,
 }: {
   ref: React.Ref<AnswerPlateHandle>;
@@ -39,6 +42,8 @@ export function AnswerPlate({
   solved: number;
   disabled: boolean;
   onSubmit: (value: string) => void;
+  /** 노선을 고르지 않은 채 입력칸을 눌렀을 때. */
+  onPickLine: () => void;
   className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,7 +67,10 @@ export function AnswerPlate({
   );
 
   useImperativeHandle(ref, () => ({
-    focus: () => inputRef.current?.focus({ preventScroll: true }),
+    focus: () => {
+      if (inputRef.current) focusWithoutScroll(inputRef.current);
+    },
+    blur: () => inputRef.current?.blur(),
     show: (next) => {
       setFeedback(next);
       window.clearTimeout(timer.current);
@@ -72,8 +80,8 @@ export function AnswerPlate({
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ) {
         plateRef.current?.animate(
-          [0, -12, 11, -8, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
-          { duration: 380, easing: "ease-out" },
+          [0, -8, 7, -5, 3, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+          { duration: 320, easing: "ease-out" },
         );
       }
     },
@@ -114,15 +122,15 @@ export function AnswerPlate({
   return (
     <div className={cn("relative flex justify-center", className)}>
       <div
-        className="absolute inset-x-0 top-1/2 h-[17px] -translate-y-1/2 transition-colors duration-200 lg:h-[22px]"
+        className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 transition-colors duration-200 lg:h-4"
         style={{ backgroundColor: color }}
       />
       <form
         ref={plateRef}
         style={{ borderColor: color }}
         className={cn(
-          "relative mx-3 flex h-16 w-full max-w-[560px] items-center gap-3 rounded-full border-[7px] bg-card pr-1.5 pl-2.5",
-          "transition-[border-color] duration-200 lg:mx-6 lg:h-20 lg:gap-3.5 lg:border-[9px] lg:pr-2 lg:pl-3",
+          "relative mx-3 flex h-14 w-full max-w-[480px] items-center gap-2.5 rounded-full border-[5px] bg-card pr-1 pl-2",
+          "transition-[border-color] duration-200 lg:mx-6 lg:h-16 lg:gap-3 lg:border-[6px] lg:pr-1.5 lg:pl-2.5",
         )}
         onSubmit={(e) => {
           e.preventDefault();
@@ -130,7 +138,7 @@ export function AnswerPlate({
         }}
       >
         {line ? (
-          <span className="size-9 shrink-0 lg:size-[46px]">
+          <span className="size-8 shrink-0 lg:size-9">
             <LineSymbol line={line} />
           </span>
         ) : null}
@@ -168,13 +176,18 @@ export function AnswerPlate({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="send"
-            placeholder={!line ? "노선을 선택하세요" : word ? "" : "역 이름"}
+            onTouchEnd={(e) => {
+              // 브라우저에 맡기면 iOS가 페이지를 밀어 올린다. 누른 그 순간에 직접 포커스를 준다.
+              if (document.activeElement === e.currentTarget || !line || disabled) return;
+              e.preventDefault();
+              focusWithoutScroll(e.currentTarget);
+            }}
+            placeholder={!line ? "" : word ? "" : "역 이름"}
             aria-label={line ? `${line.id} 역 이름` : "노선을 선택하세요"}
+            // 줄 높이를 글자 크기로 고정한다. 폰트에 없는 글자가 섞여도 글줄이 밀리지 않는다.
             className={cn(
-              "size-full min-w-0 bg-transparent text-[24px] font-bold tracking-tight outline-none lg:text-[34px]",
-              line
-                ? "placeholder:text-muted-foreground/60"
-                : "text-center text-[21px] placeholder:text-foreground placeholder:opacity-100 lg:text-[28px]",
+              "size-full min-w-0 bg-transparent text-[20px] leading-[1.4] font-bold tracking-tight outline-none lg:text-2xl lg:leading-[1.4]",
+              "placeholder:font-bold placeholder:text-muted-foreground/60",
               word && "caret-transparent",
             )}
           />
@@ -182,7 +195,7 @@ export function AnswerPlate({
             <span
               aria-hidden
               className={cn(
-                "pointer-events-none absolute inset-0 flex items-center text-[24px] font-bold tracking-tight lg:text-[34px]",
+                "pointer-events-none absolute inset-0 flex items-center text-[20px] leading-[1.4] font-bold tracking-tight lg:text-2xl lg:leading-[1.4]",
                 shown?.kind === "wrong" && "text-destructive line-through",
                 shown?.kind === "duplicate" && "text-muted-foreground",
               )}
@@ -196,7 +209,7 @@ export function AnswerPlate({
           <>
             <span
               className={cn(
-                "tnum shrink-0 text-[15px] font-bold whitespace-nowrap text-muted-foreground lg:text-xl",
+                "tnum shrink-0 text-sm font-bold whitespace-nowrap text-muted-foreground lg:text-base",
                 shown?.kind === "wrong" && "text-destructive",
               )}
             >
@@ -213,21 +226,30 @@ export function AnswerPlate({
               onPointerDown={(e) => e.preventDefault()}
               onMouseDown={(e) => e.preventDefault()}
               className={cn(
-                "grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition-colors duration-150 lg:size-12",
+                "grid size-[38px] shrink-0 touch-manipulation place-items-center rounded-full bg-foreground text-background transition-colors duration-150 lg:size-11",
                 shown?.kind === "correct" && "bg-[#0b7a43] text-white",
                 shown?.kind === "wrong" && "bg-[#c81e1e] text-white",
               )}
             >
               {shown?.kind === "correct" ? (
-                <Check className="size-6" />
+                <Check className="size-5" />
               ) : shown?.kind === "wrong" ? (
-                <X className="size-6" />
+                <X className="size-5" />
               ) : (
-                <ArrowRight className="size-6" />
+                <ArrowRight className="size-5" />
               )}
             </button>
           </>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={onPickLine}
+            className="absolute inset-0 rounded-full text-[17px] font-bold tracking-tight disabled:text-muted-foreground lg:text-lg"
+          >
+            노선을 선택하세요
+          </button>
+        )}
       </form>
 
       <span role="status" className="sr-only">

@@ -2,9 +2,9 @@
 
 import { Play } from "lucide-react";
 
-import { LinePicker, RuleOptions } from "@/components/GameOptions";
+import { LineOptions, RuleOptions } from "@/components/GameOptions";
 import { MapPreview } from "@/components/MapPreview";
-import { PreviewArea, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
+import { PreviewArea, ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
 import type { GameSettings } from "@/lib/game";
 import { countStations, REGIONS } from "@/lib/regions";
@@ -26,6 +26,9 @@ export function SetupScreen({
 
   return (
     <ScreenFrame
+      title={region.label}
+      meta={`${countStations(region, settings.lines)}역`}
+      asideFirst
       backLabel="처음으로"
       onBack={onBack}
       aside={
@@ -38,7 +41,7 @@ export function SetupScreen({
         </PreviewArea>
       }
       footer={
-        <Button size="xl" className="w-full" disabled={!ready} onClick={onStart}>
+        <Button size="lg" className="w-full" disabled={!ready} onClick={onStart}>
           {ready ? (
             <>
               <Play fill="currentColor" />
@@ -50,16 +53,8 @@ export function SetupScreen({
         </Button>
       }
     >
-      <div className="mt-4 flex flex-col gap-2 lg:mt-[2.6cqw] lg:flex-row lg:items-baseline lg:gap-[3.3cqw]">
-        <ScreenTitle>{region.label}</ScreenTitle>
-        <p className="tnum text-[34px] leading-[1.1] font-bold tracking-tight lg:text-[8.2cqw]">
-          {countStations(region, settings.lines)}역
-        </p>
-      </div>
-      <div className="mt-5 lg:mt-[4.4cqw]">
-        <LinePicker settings={settings} onChange={onChange} />
-      </div>
-      <div className="mt-6 lg:mt-[5.6cqw]">
+      <div className="flex flex-col gap-3">
+        <LineOptions settings={settings} onChange={onChange} />
         <RuleOptions settings={settings} onChange={onChange} />
       </div>
     </ScreenFrame>

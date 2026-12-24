@@ -1,45 +1,25 @@
 "use client";
 
-import * as React from "react";
+import { Switch as Base } from "@base-ui/react/switch";
 
 import { cn } from "@/lib/utils";
 
 export function Switch({
-  checked,
-  onCheckedChange,
-  disabled,
-  size = "default",
   className,
-  "aria-label": ariaLabel,
-}: {
-  checked: boolean;
-  onCheckedChange: (next: boolean) => void;
-  disabled?: boolean;
-  size?: "default" | "lg";
-  className?: string;
-  "aria-label"?: string;
-}) {
+  ...props
+}: Omit<React.ComponentProps<typeof Base.Root>, "className"> & { className?: string }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={ariaLabel}
-      disabled={disabled}
-      onClick={() => onCheckedChange(!checked)}
+    <Base.Root
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed",
-        size === "lg" ? "h-[38px] w-16 p-1 lg:h-[7cqw] lg:w-[11.8cqw] lg:p-[0.75cqw]" : "h-[26px] w-11 p-[3px]",
-        checked ? "bg-foreground" : "bg-foreground/35",
+        "relative inline-flex h-7 w-12 shrink-0 cursor-pointer touch-manipulation items-center rounded-full bg-foreground/25 p-[3px] transition-colors duration-200",
+        // 보이는 것보다 넓게 눌린다.
+        "after:absolute after:-inset-2 after:content-['']",
+        "data-checked:bg-foreground data-disabled:cursor-default data-disabled:opacity-50",
         className,
       )}
+      {...props}
     >
-      <span
-        className={cn(
-          "pointer-events-none block aspect-square h-full rounded-full bg-background transition-transform duration-200",
-          checked && (size === "lg" ? "translate-x-[87%]" : "translate-x-[90%]"),
-        )}
-      />
-    </button>
+      <Base.Thumb className="block size-[22px] rounded-full bg-background transition-transform duration-200 ease-sheet data-checked:translate-x-5" />
+    </Base.Root>
   );
 }

@@ -21,6 +21,7 @@ export function useCountdown(endsAt: number | null, onEnd?: () => void) {
     if (endsAt === null) return;
 
     let fired = false;
+    let id: number | undefined;
     const tick = () => {
       // 화면에는 초 단위로만 보이므로 초가 바뀔 때만 상태를 건드린다.
       // 250ms마다 리렌더하면 노선 버튼·진행도까지 통째로 다시 그려져 클릭이 씹힌다.
@@ -28,12 +29,13 @@ export function useCountdown(endsAt: number | null, onEnd?: () => void) {
       setRemaining((prev) => (prev === left ? prev : left));
       if (left <= 0 && !fired) {
         fired = true;
+        window.clearInterval(id);
         onEndRef.current?.();
       }
     };
 
     tick();
-    const id = window.setInterval(tick, 250);
+    if (!fired) id = window.setInterval(tick, 250);
     const onVisible = () => tick();
     document.addEventListener("visibilitychange", onVisible);
     return () => {

@@ -3,7 +3,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 812 460">
     <defs><style>
       @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Regular.subset.woff2'); font-weight: 400; }
-      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Bold.subset.woff2'); font-weight: 700; }
+      @font-face { font-family: Pretendard; src: url('../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
       .white, .transferFill, .mark { fill: #FFFFFF; }
       .line { fill: none; stroke-width: 4.8; }
       .line .thin { stroke-width: 2.4; }

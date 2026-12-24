@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 
 import { cn } from "@/lib/utils";
 
@@ -9,49 +11,45 @@ export type SegmentedOption<T extends string> = {
   label: React.ReactNode;
 };
 
-/** 알약 모양 선택 줄. 고른 것이 없으면(null) 아무것도 눌리지 않은 상태로 둔다. */
+/**
+ * 알약 모양 선택 줄. 고른 것이 없으면(null) 아무것도 눌리지 않은 상태로 둔다.
+ * onClear를 주면 고른 것을 다시 눌러 끌 수 있다.
+ */
 export function Segmented<T extends string>({
   value,
   options,
   onChange,
-  disabled,
+  onClear,
   className,
   "aria-label": ariaLabel,
 }: {
   value: T | null;
   options: readonly SegmentedOption<T>[];
   onChange: (next: T) => void;
-  disabled?: boolean;
+  onClear?: () => void;
   className?: string;
   "aria-label"?: string;
 }) {
   return (
-    <div
-      role="group"
+    <ToggleGroup
       aria-label={ariaLabel}
-      className={cn("flex w-full justify-between gap-0.5 rounded-full bg-secondary p-1", className)}
+      value={value === null ? [] : [value]}
+      onValueChange={([next]) => (next === undefined ? onClear?.() : onChange(next as T))}
+      className={cn("flex w-full gap-0.5 rounded-full bg-secondary p-[3px]", className)}
     >
-      {options.map((opt) => {
-        const active = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            aria-pressed={active}
-            disabled={disabled}
-            onClick={() => onChange(opt.value)}
-            className={cn(
-              "h-11 grow rounded-full px-[3cqw] text-[clamp(14px,4.7cqw,19px)] font-bold tracking-tight whitespace-nowrap transition-colors",
-              "lg:h-[8.5cqw] lg:px-[4cqw] lg:text-[3.5cqw]",
-              active
-                ? "bg-card text-foreground dark:bg-foreground/20"
-                : "text-muted-foreground enabled:hover:text-foreground",
-            )}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
+      {options.map((opt) => (
+        <Toggle
+          key={opt.value}
+          value={opt.value}
+          className={cn(
+            "h-[38px] grow touch-manipulation rounded-full px-3 text-[15px] font-bold tracking-tight whitespace-nowrap select-none",
+            "text-muted-foreground transition-colors duration-150 hover:text-foreground",
+            "data-pressed:bg-card data-pressed:text-foreground dark:data-pressed:bg-foreground/20",
+          )}
+        >
+          {opt.label}
+        </Toggle>
+      ))}
+    </ToggleGroup>
   );
 }

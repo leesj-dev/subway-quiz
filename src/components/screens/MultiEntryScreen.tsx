@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, Loader2, LogIn, Plus } from "lucide-react";
 
 import { MapPreview } from "@/components/MapPreview";
-import { FieldLabel, PreviewArea, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
+import { FieldLabel, PreviewArea, ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
 import { REGIONS, type RegionId } from "@/lib/regions";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,7 @@ export function MultiEntryScreen({
 
   return (
     <ScreenFrame
+      title="멀티플레이"
       backLabel="처음으로"
       onBack={onBack}
       aside={
@@ -53,34 +54,30 @@ export function MultiEntryScreen({
       footer={
         // 코드를 다 적었으면(초대 링크로 들어온 경우 포함) 할 일은 참가다.
         code.length === CODE_LENGTH ? (
-          <Button size="xl" className="w-full" disabled={!canJoin} onClick={() => onJoin(code)}>
+          <Button size="lg" className="w-full" disabled={!canJoin} onClick={() => onJoin(code)}>
             {busy === "join" ? <Loader2 className="animate-spin" /> : <LogIn />}
             참가
           </Button>
         ) : (
-          <Button size="xl" className="w-full" disabled={!canEnter} onClick={onCreate}>
+          <Button size="lg" className="w-full" disabled={!canEnter} onClick={onCreate}>
             {busy === "create" ? <Loader2 className="animate-spin" /> : <Plus />}방 만들기
           </Button>
         )
       }
     >
-      <ScreenTitle className="mt-5 text-[21.5cqw] lg:mt-[4.5cqw] lg:text-[21cqw]">
-        멀티플레이
-      </ScreenTitle>
-
-      <label className="mt-9 block lg:mt-[8cqw]">
+      <label className="mt-4 block lg:mt-0">
         <FieldLabel>닉네임</FieldLabel>
         <input
           value={name}
           maxLength={12}
           autoComplete="off"
           onChange={(e) => onNameChange(e.target.value)}
-          className="h-16 w-full rounded-full bg-secondary px-6 text-2xl font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-foreground lg:h-[14cqw] lg:px-[5cqw] lg:text-[5.4cqw]"
+          className="h-13 w-full rounded-full bg-secondary px-5 text-[17px] font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-foreground"
         />
       </label>
 
       <form
-        className="mt-7 lg:mt-[6cqw]"
+        className="mt-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (canJoin) onJoin(code);
@@ -89,7 +86,7 @@ export function MultiEntryScreen({
         <label htmlFor="room-code">
           <FieldLabel>방 코드로 참가</FieldLabel>
         </label>
-        <div className="flex h-16 items-center rounded-full bg-secondary pr-2 pl-6 focus-within:ring-[3px] focus-within:ring-foreground lg:h-[14cqw] lg:pr-[1.8cqw] lg:pl-[5cqw]">
+        <div className="flex h-13 items-center rounded-full bg-secondary pr-1.5 pl-5 focus-within:ring-2 focus-within:ring-foreground">
           <input
             id="room-code"
             value={code}
@@ -108,30 +105,30 @@ export function MultiEntryScreen({
                   .slice(0, CODE_LENGTH),
               )
             }
-            className="size-full min-w-0 bg-transparent text-[clamp(24px,8.4cqw,34px)] font-bold tracking-[0.14em] uppercase outline-none placeholder:text-foreground/25 lg:text-[7.4cqw]"
+            className="size-full min-w-0 bg-transparent text-xl font-bold tracking-[0.12em] uppercase outline-none placeholder:text-foreground/25"
           />
           <button
             type="submit"
             aria-label="참가"
             disabled={!canJoin}
             className={cn(
-              "grid aspect-square h-12 shrink-0 place-items-center rounded-full transition-colors lg:h-[10.4cqw]",
+              "grid size-10 shrink-0 touch-manipulation place-items-center rounded-full transition-colors",
               canJoin || busy === "join"
                 ? "bg-foreground text-background"
                 : "text-muted-foreground",
             )}
           >
             {busy === "join" ? (
-              <Loader2 className="size-6 animate-spin lg:size-[4.8cqw]" />
+              <Loader2 className="size-5 animate-spin" />
             ) : (
-              <ArrowRight className="size-6 lg:size-[4.8cqw]" />
+              <ArrowRight className="size-5" />
             )}
           </button>
         </div>
       </form>
 
       {error ? (
-        <p role="alert" className="mt-4 font-bold text-destructive lg:text-[3.5cqw]">
+        <p role="alert" className="mt-4 text-[15px] font-bold text-destructive">
           {error}
         </p>
       ) : null}

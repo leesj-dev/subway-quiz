@@ -74,12 +74,12 @@ export function ResultScreen({
   const actions = (
     <>
       {onReplay ? (
-        <Button size="xl" className="flex-[1.15]" onClick={onReplay}>
+        <Button size="lg" className="flex-[1.15]" onClick={onReplay}>
           <RotateCcw />
           {players ? "한 판 더" : "다시 하기"}
         </Button>
       ) : null}
-      <Button size="xl" variant="secondary" className="flex-1" onClick={onHome}>
+      <Button size="lg" variant="secondary" className="flex-1" onClick={onHome}>
         {players ? <LogOut /> : <House />}
         {players ? "방 나가기" : "처음으로"}
       </Button>
@@ -88,7 +88,7 @@ export function ResultScreen({
 
   const waitingNote =
     players && !onReplay ? (
-      <p className="pb-1 text-center text-muted-foreground lg:text-left lg:text-[3.4cqw]">
+      <p className="pb-1 text-center text-sm text-muted-foreground lg:text-left">
         다음 게임 대기 중
       </p>
     ) : null;
@@ -96,7 +96,7 @@ export function ResultScreen({
   const showMapButton = (line: string | null) => (
     <Button
       variant="secondary"
-      className="h-[46px] shrink-0 pr-5 pl-4"
+      className="shrink-0"
       onClick={() => onShowMap(line)}
     >
       <MapIcon />
@@ -106,26 +106,26 @@ export function ResultScreen({
 
   return (
     <div className="absolute inset-0 z-40 flex animate-fade-in flex-col bg-background">
-      <div className="mx-auto min-h-0 w-full max-w-[560px] flex-1 overflow-y-auto overscroll-contain px-4 pt-[max(1.5rem,env(safe-area-inset-top))] [scrollbar-width:none] lg:flex lg:max-w-[1800px] lg:gap-8 lg:overflow-visible lg:py-[5.5svh] lg:pr-8 lg:pl-14">
-        <section className="@container flex flex-col lg:w-[min(38vw,60svh)] lg:shrink-0">
+      <div className="mx-auto min-h-0 w-full max-w-[560px] flex-1 overflow-y-auto overscroll-contain px-4 pt-[max(1.5rem,env(safe-area-inset-top))] [scrollbar-width:none] lg:flex lg:max-w-[1360px] lg:gap-14 lg:overflow-visible lg:py-[5.5svh] lg:px-12">
+        <section className="flex flex-col lg:w-[340px] lg:shrink-0">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[clamp(30px,10cqw,44px)] leading-none font-bold tracking-[-0.04em] whitespace-nowrap lg:text-[11.6cqw]">
+            <h2 className="text-2xl leading-none font-bold tracking-tight whitespace-nowrap lg:text-[28px]">
               {titleFor(players, total > 0 && solved >= total)}
             </h2>
             <div className="lg:hidden">{showMapButton(picked)}</div>
           </div>
 
-          <p className="mt-[9cqw] -ml-[0.04em] flex items-baseline font-bold whitespace-nowrap lg:mt-[14cqw]">
-            <span className="tnum text-[40.8cqw] leading-[0.8] tracking-[-0.07em] lg:text-[42cqw]">
+          <p className="mt-5 flex items-baseline font-bold whitespace-nowrap lg:mt-8">
+            <span className="tnum -ml-[0.04em] text-[72px] leading-[0.85] tracking-[-0.05em] lg:text-[104px]">
               {solved}
             </span>
-            <span className="tnum ml-[2cqw] text-[11.6cqw] leading-none tracking-tight text-muted-foreground">
+            <span className="tnum ml-1.5 text-2xl leading-none tracking-tight text-muted-foreground lg:text-3xl">
               /{total}
             </span>
           </p>
 
           {record || previousBest ? (
-            <p className="tnum mt-7 flex items-center gap-2.5 text-lg font-bold tracking-tight lg:mt-[9cqw] lg:gap-[2.4cqw] lg:text-[5cqw]">
+            <p className="tnum mt-4 flex items-center gap-2 text-[15px] font-bold tracking-tight lg:mt-6 lg:text-base">
               {record ? (
                 <span className="rounded-full bg-foreground px-[0.7em] py-[0.35em] leading-none text-background">
                   신기록
@@ -140,7 +140,7 @@ export function ResultScreen({
           ) : null}
 
           {ranked ? (
-            <ol className="-mx-2 mt-6 flex min-h-0 flex-col gap-0.5 overflow-y-auto text-lg font-bold tracking-tight lg:mt-[7cqw] lg:text-[4.6cqw]">
+            <ol className="-mx-2 mt-6 flex min-h-0 flex-col gap-0.5 overflow-y-auto text-base font-bold tracking-tight">
               {ranked.map((p) => (
                 <li
                   key={p.id}
@@ -169,7 +169,7 @@ export function ResultScreen({
           </div>
         </section>
 
-        <section className="-mx-2 mt-6 pb-4 lg:mx-0 lg:mt-0 lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-6 lg:pb-0">
+        <section className="-mx-2 mt-5 pb-4 lg:mx-0 lg:mt-0 lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-6 lg:pb-0">
           <ul
             style={{ "--rows": lines.length > 12 ? Math.ceil(lines.length / 2) : lines.length } as React.CSSProperties}
             className="flex flex-col gap-0.5 lg:grid lg:shrink-0 lg:auto-cols-fr lg:grid-flow-col lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-4"
@@ -188,13 +188,13 @@ export function ResultScreen({
                     onClick={() => setPicked(open ? null : line.id)}
                     style={{ "--tint": `${line.color}2e` } as React.CSSProperties}
                     className={cn(
-                      "flex h-[46px] w-full items-center gap-3 rounded-full px-2.5 transition-colors lg:h-[clamp(28px,4.75svh,42px)]",
+                      "flex h-11 w-full touch-manipulation items-center gap-3 rounded-full px-2.5 transition-colors lg:h-[clamp(28px,4.75svh,42px)]",
                       open && "bg-[var(--tint)]",
                       shown.id === line.id && "lg:bg-[var(--tint)]",
                       !open && "hover:bg-secondary",
                     )}
                   >
-                    <span className="size-8 shrink-0 lg:size-[clamp(22px,3.5svh,31px)]">
+                    <span className="size-7 shrink-0 lg:size-[clamp(22px,3.5svh,31px)]">
                       <LineSymbol line={line} />
                     </span>
                     <span className="relative h-5 min-w-0 flex-1">
@@ -226,7 +226,7 @@ export function ResultScreen({
                         </>
                       )}
                     </span>
-                    <span className="tnum w-[62px] shrink-0 text-right text-[17px] font-bold tracking-tight">
+                    <span className="tnum w-[62px] shrink-0 text-right text-[15px] font-bold tracking-tight">
                       {count}
                       <span className="text-muted-foreground">/{line.stationCount}</span>
                     </span>
@@ -308,7 +308,7 @@ function MissedStations({
   return (
     <div className={cn("flex flex-col gap-2 font-bold tracking-tight lg:gap-3", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xl leading-tight lg:text-[28px]">
+        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] leading-tight lg:text-xl">
           <span
             className="rounded-full px-[0.55em] pt-[0.15em] pb-[0.2em]"
             style={{ backgroundColor: line.color, color: ink }}
@@ -319,7 +319,7 @@ function MissedStations({
         </h3>
         {action}
       </div>
-      <ul className="scrollbar-thin flex min-h-0 flex-wrap content-start gap-x-3.5 gap-y-1 overflow-y-auto text-lg leading-snug lg:gap-x-[18px] lg:gap-y-1.5 lg:text-xl">
+      <ul className="scrollbar-thin flex min-h-0 flex-wrap content-start gap-x-3.5 gap-y-1 overflow-y-auto text-base leading-snug lg:gap-x-4 lg:text-[17px]">
         {names.map((name) => (
           <li key={name} className="whitespace-nowrap">
             {name}

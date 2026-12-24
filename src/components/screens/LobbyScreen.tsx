@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Check, Link2, Loader2, Play, Share } from "lucide-react";
 
-import { LinePicker, RuleOptions } from "@/components/GameOptions";
+import { LineOptions, RuleOptions } from "@/components/GameOptions";
 import { LostNotice } from "@/components/LostNotice";
-import { FieldLabel, ScreenFrame, ScreenTitle } from "@/components/screens/ScreenFrame";
+import { ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import {
@@ -82,32 +82,30 @@ export function LobbyScreen({
 
   return (
     <ScreenFrame
+      title="대기실"
       backLabel="방 나가기"
       onBack={onLeave}
       aside={
-        // 왼쪽 단과 같은 너비로 묶어야 안의 부품이 같은 크기로 나온다.
-        <div className="@container lg:mx-auto lg:w-[min(42vw,67svh)]">
-          <section className="mt-9 flex flex-col gap-6 lg:mt-0 lg:gap-[5cqw]">
-            {isHost ? (
-              <Segmented
-                aria-label="지역"
-                value={settings.region}
-                onChange={(next) => changeRules(withRegion(settings, next))}
-                options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
-              />
-            ) : null}
-            <p className="tnum text-[34px] leading-none font-bold tracking-tight lg:text-[8.2cqw]">
-              {isHost ? null : `${region.label} `}
-              {countStations(region, settings.lines)}역
-            </p>
-            <LinePicker settings={settings} onChange={changeRules} readOnly={!isHost} />
-            <RuleOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
-          </section>
-        </div>
+        <section className="mt-6 flex w-full flex-col gap-3 lg:mx-auto lg:mt-0 lg:max-w-[440px]">
+          {isHost ? (
+            <Segmented
+              aria-label="지역"
+              value={settings.region}
+              onChange={(next) => changeRules(withRegion(settings, next))}
+              options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
+            />
+          ) : null}
+          <p className="tnum mt-1 text-[17px] leading-none font-bold tracking-tight">
+            {isHost ? null : `${region.label} `}
+            {countStations(region, settings.lines)}역
+          </p>
+          <LineOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
+          <RuleOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
+        </section>
       }
       footer={
         <Button
-          size="xl"
+          size="lg"
           className="w-full"
           disabled={waitingFor !== null || starting}
           onClick={start}
@@ -123,27 +121,25 @@ export function LobbyScreen({
         </Button>
       }
     >
-      <div className="mt-5 flex items-end justify-between gap-3 lg:mt-[5cqw]">
-        <FieldLabel>방 코드</FieldLabel>
-        <Button
-          variant="secondary"
-          className="-mt-1 mb-1 h-11 pr-5 pl-4 lg:h-[8.5cqw] lg:text-[3.3cqw]"
-          onClick={invite}
+      <div className="mt-3 flex items-center justify-between gap-3 lg:mt-0">
+        <p
+          aria-label={`방 코드 ${code}`}
+          className="text-[32px] leading-none font-bold tracking-[0.04em] lg:text-[40px]"
         >
+          {code}
+        </p>
+        <Button variant="secondary" onClick={invite}>
           {invited ? <Check /> : canShare ? <Share /> : <Link2 />}
-          {invited ? "복사 완료" : canShare ? "초대 링크 공유" : "초대 링크 복사"}
+          {invited ? "복사 완료" : canShare ? "초대" : "링크 복사"}
         </Button>
       </div>
-      <ScreenTitle className="text-[22.5cqw] tracking-[-0.02em] lg:text-[22.5cqw]">
-        {code}
-      </ScreenTitle>
 
-      <ul className="mt-6 flex flex-wrap gap-2 font-bold tracking-tight lg:mt-[5cqw] lg:gap-[1.6cqw] lg:text-[3.7cqw]">
+      <ul className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight">
         {players.map((p) => (
           <li
             key={p.id}
             className={cn(
-              "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-4 py-2.5 leading-tight transition-opacity",
+              "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-3.5 py-2 leading-tight transition-opacity",
               !p.online && "opacity-45",
             )}
           >
@@ -161,7 +157,7 @@ export function LobbyScreen({
         ))}
       </ul>
 
-      <div className="mt-6 lg:mt-[6cqw]">
+      <div className="mt-5">
         {isHost ? (
           <Segmented
             aria-label="방식"
@@ -173,13 +169,13 @@ export function LobbyScreen({
             }))}
           />
         ) : (
-          <p className="text-2xl font-bold tracking-tight lg:text-[5.4cqw]">
+          <p className="text-[17px] font-bold tracking-tight">
             {MULTI_MODE_INFO[mode].label}
           </p>
         )}
         <p
           className={cn(
-            "mt-2.5 leading-relaxed text-muted-foreground lg:text-[3.2cqw]",
+            "mt-2 text-sm leading-normal text-muted-foreground",
             isHost && "px-3",
           )}
         >
@@ -189,7 +185,7 @@ export function LobbyScreen({
 
       {connected ? null : <LostNotice />}
       {error ? (
-        <p role="alert" className="mt-4 font-bold text-destructive lg:text-[3.5cqw]">
+        <p role="alert" className="mt-4 text-[15px] font-bold text-destructive">
           {error}
         </p>
       ) : null}

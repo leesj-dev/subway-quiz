@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Popover } from "@base-ui/react/popover";
 import { ListChecks, LogOut, Settings2, X } from "lucide-react";
 
 import {
@@ -8,7 +10,7 @@ import {
   type AnswerPlateHandle,
   type Feedback,
 } from "@/components/AnswerPlate";
-import { LineCircles } from "@/components/LineCircles";
+import { LineList, LineRail, RAIL_FITS } from "@/components/LinePicker";
 import { LostNotice } from "@/components/LostNotice";
 import { MapTool, MapTools } from "@/components/MapTools";
 import { ResultScreen, type ResultPlayer } from "@/components/ResultScreen";
@@ -16,6 +18,7 @@ import { SubwayMap } from "@/components/SubwayMap";
 import { ThemeIcon, toggleTheme } from "@/components/ThemeToggle";
 import { ViewSettingsPanel } from "@/components/ViewSettingsPanel";
 import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/confirm";
 import { Sheet } from "@/components/ui/sheet";
 import {
   DEFAULT_VIEW,
@@ -24,11 +27,12 @@ import {
   type ViewSettings,
 } from "@/lib/game";
 import type { MapEngineHandle } from "@/lib/mapEngine";
+import { guardBack, stay } from "@/lib/navigation";
 import { countStations, REGIONS, resolveStationIds } from "@/lib/regions";
 import type { MatchSession, MatchView } from "@/lib/matchSession";
 import { readHighScore, writeHighScore } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
-import { useVisibleHeight } from "@/lib/useVisibleHeight";
+import { useKeyboard, type KeyboardState } from "@/lib/useKeyboard";
 import { cn, formatClock } from "@/lib/utils";
 
 export type MultiContext = MatchView & {
@@ -37,8 +41,10 @@ export type MultiContext = MatchView & {
   settle: MatchSession["settle"];
 };
 
-/** 보이는 높이가 이보다 낮으면(대개 키보드가 올라온 상태) 노선 버튼을 한 줄로 줄인다. */
-const COMPACT_HEIGHT = 600;
+/** 키보드와 함께 입력칸이 움직이는 시간. 입력칸의 transition과 같아야 한다. */
+const DOCK_MS = 320;
+/** 키보드 바로 위에 띄울 때 남기는 틈. */
+const DOCK_GAP = 8;
 
 type Answer = { id: string; lines: string[] };
 
@@ -74,11 +80,15 @@ export function GameScreen({
   const [showMap, setShowMap] = useState(false);
   const [showedMap, setShowedMap] = useState(false);
   const [missed, setMissed] = useState<Record<string, string[]>>({});
-  const [panel, setPanel] = useState<"none" | "menu" | "view">("none");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  /** 휴대폰에서 노선 목록을 펼쳤는지. */
+  const [picking, setPicking] = useState(false);
 
   const plateRef = useRef<AnswerPlateHandle>(null);
-  const { height, top } = useVisibleHeight();
-  const compact = height > 0 && height < COMPACT_HEIGHT;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   const isTerritory = multi?.settings.mode === "territory";
 
@@ -116,14 +126,57 @@ export function GameScreen({
   );
 
   const endsAt = multi ? multi.endsAt : soloEndsAt;
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!multi) return;
-    const id = window.setInterval(() => setNow(Date.now()), 200);
-    return () => window.clearInterval(id);
-  }, [multi]);
+  /** 여럿이 할 때 다 같이 출발하기까지 남은 초. */
+  const startsIn = useCountdown(multi ? multi.startsAt : null);
+  const starting = startsIn > 0;
 
-  const starting = Boolean(multi && now < multi.startsAt);
+  // ── 화면 배치 ────────────────────────────────────────────────────────────
+  /*
+    키보드가 올라와도 화면을 다시 짜지 않는다. 입력칸 묶음(dock)만 키보드 위로 밀어 올리고,
+    노선도에는 가려진 폭을 알려 주어 보던 자리를 남은 영역으로 옮기게 한다.
+    transform만 바뀌므로 움직이는 동안 레이아웃 계산도 리액트 렌더도 없다.
+  */
+  const keyboard = useRef<KeyboardState>({ height: 0, offsetTop: 0 });
+  const arrange = useCallback(
+    (duration: number) => {
+      const [root, header, dock] = [rootRef.current, headerRef.current, dockRef.current];
+      if (!root || !header || !dock) return;
+      const { height, offsetTop } = keyboard.current;
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
+
+      // 입력칸 아래에 원래 있던 여백(홈 표시줄 자리 등)은 키보드가 대신 채운다.
+      const below =
+        root.clientHeight -
+        (dock.offsetTop + dock.offsetHeight) +
+        parseFloat(getComputedStyle(dock).paddingBottom);
+      const lift = (height ? Math.max(0, height - below + DOCK_GAP) : 0) - offsetTop;
+      dock.style.transform = lift ? `translateY(${-lift}px)` : "";
+      header.style.transform = offsetTop ? `translateY(${offsetTop}px)` : "";
+
+      const covered = root.clientHeight - dock.offsetTop + Math.max(0, lift);
+      engine?.setInsets(
+        wide
+          ? { top: 12, right: 72, bottom: covered + 8, left: 0 }
+          : { top: header.offsetHeight + offsetTop, right: 0, bottom: covered + 12, left: 0 },
+        duration,
+      );
+    },
+    [engine],
+  );
+
+  useEffect(() => {
+    arrange(0);
+    const observer = new ResizeObserver(() => arrange(0));
+    for (const { current } of [rootRef, headerRef, dockRef]) {
+      if (current) observer.observe(current);
+    }
+    return () => observer.disconnect();
+  }, [arrange]);
+
+  useKeyboard(rootRef, (next) => {
+    keyboard.current = next;
+    arrange(DOCK_MS);
+  });
 
   // ── 지도 반영 ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -226,6 +279,7 @@ export function GameScreen({
         return;
       }
       if (hit.revealed) {
+        engine.locate(hit.id);
         flash({
           kind: "duplicate",
           word: raw,
@@ -293,88 +347,135 @@ export function GameScreen({
   const clock = formatClock(remaining);
   const urgent = !ended && remaining <= 30;
 
+  // 노선을 고르면 바로 칠 수 있게 입력칸으로 넘어간다. 휴대폰 키보드는 손가락이 닿은
+  // 그 순간에 포커스를 줘야만 올라오므로, 화면에 먼저 반영하고 이어서 포커스를 준다.
   const handleSelectLine = useCallback(
-    (line: string | null) => setSelected(line ?? onlyLine),
-    [onlyLine],
+    (line: string | null) => {
+      flushSync(() => {
+        setSelected(line ?? onlyLine);
+        setPicking(false);
+      });
+      if (line && playing) plateRef.current?.focus();
+    },
+    [onlyLine, playing],
   );
 
-  // 컴퓨터에서는 노선을 고르면 바로 칠 수 있게 한다. 휴대폰에서는 키보드가 노선도를
-  // 가리므로, 입력칸을 직접 누를 때까지 올리지 않는다.
+  // 컴퓨터에서는 시작하자마자 칠 수 있게 한다. 휴대폰에서는 누르지 않은 키보드가 올라오지 않는다.
   useEffect(() => {
-    if (!selected || !playing) return;
+    if (!playing || !onlyLine) return;
     if (window.matchMedia("(pointer: fine)").matches) plateRef.current?.focus();
-  }, [selected, playing]);
+  }, [playing, onlyLine]);
+
+  // 노선도를 누르면 휴대폰에서는 펼친 목록과 키보드를 내리고,
+  // 컴퓨터에서는 노선도로 넘어간 포커스를 입력칸에 돌려준다.
+  useEffect(
+    () =>
+      engine?.onTap(() => {
+        setPicking(false);
+        if (window.matchMedia("(pointer: fine)").matches) plateRef.current?.focus();
+        else plateRef.current?.blur();
+      }),
+    [engine],
+  );
 
   const selectedLine = playableLines.find((l) => l.id === selected) ?? null;
   const exitLabel = multi ? "방 나가기" : "나가기";
-  const plateArea = cn(
-    "mt-2.5 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-7 lg:mt-0",
-    compact ? "mb-3" : "mb-[max(0.875rem,env(safe-area-inset-bottom))]",
-    "lg:mb-0",
-  );
+
+  // 하던 게임이 있으면 나가기 전에 한 번 묻는다.
+  const requestExit = () => {
+    setMenuOpen(false);
+    if (ended || (!multi && solved === 0)) onExit();
+    else setLeaving(true);
+  };
+
+  // 브라우저의 뒤로 가기(휴대폰에서 화면을 미는 것 포함). 떠 있는 것이 있으면 그것부터 닫고,
+  // 없으면 나가기 버튼을 누른 것과 같다.
+  const goBack = () => {
+    if (menuOpen || picking || (ended && showMap)) {
+      setMenuOpen(false);
+      setPicking(false);
+      if (ended) setShowMap(false);
+      stay();
+    } else {
+      requestExit();
+    }
+  };
+  const goBackRef = useRef(goBack);
+  useEffect(() => {
+    goBackRef.current = goBack;
+  });
+  useEffect(() => guardBack(() => goBackRef.current()), []);
 
   const opponents = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
 
   return (
     <div
+      ref={rootRef}
       data-own-theme
-      className="fixed inset-x-0 top-0 flex flex-col overflow-hidden bg-background"
-      style={{ height: height || "100svh", transform: top ? `translateY(${top}px)` : undefined }}
+      className="fixed inset-0 overflow-hidden bg-background"
     >
       <h1 className="sr-only">{region.label} 지하철 게임</h1>
 
       {/* 결과 화면이 덮고 있는 동안에는 뒤의 버튼이 눌리지 않게 한다. */}
       <div className="contents" inert={ended && !showMap}>
-        {/* ── 시간·점수·노선 (휴대폰에서는 위쪽 한 줄) ────────────────────── */}
+        <SubwayMap
+          key={`${settings.region}:${settings.lines.join(",")}`}
+          region={region}
+          enabledLines={settings.lines}
+          onReady={handleEngineReady}
+          className="absolute inset-0 lg:left-[272px]"
+        />
+
+        {/* ── 시간·점수 (컴퓨터에서는 노선 목록까지 왼쪽 단에) ─────────────── */}
         <div
+          ref={headerRef}
           className={cn(
-            "z-10 shrink-0 pt-[max(0.875rem,env(safe-area-inset-top))] pr-3.5 pl-4",
-            "lg:absolute lg:top-0 lg:bottom-28 lg:left-0 lg:w-[316px] lg:overflow-y-auto lg:pt-[clamp(18px,4.5vh,36px)] lg:pr-0 lg:pl-[30px] lg:[scrollbar-width:none]",
+            "absolute inset-x-0 top-0 z-10 touch-none bg-linear-to-b from-background from-65% to-transparent px-4 pt-[env(safe-area-inset-top)] pb-3",
+            "lg:right-auto lg:bottom-0 lg:w-[272px] lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-28 lg:[scrollbar-width:none]",
           )}
         >
-          <div className="flex items-center gap-3.5 lg:block lg:pl-2.5">
+          <div className="flex h-13 items-center gap-3 lg:h-auto lg:items-baseline lg:justify-between lg:px-2.5">
             <div
               role="timer"
               className={cn(
-                "tnum text-[clamp(40px,12.8vw,56px)] leading-none font-bold tracking-[-0.05em]",
-                "lg:text-[clamp(64px,12vh,96px)] lg:leading-[0.86]",
+                "tnum text-[26px] leading-none font-bold tracking-[-0.04em] lg:text-[40px]",
                 urgent && "text-destructive",
               )}
             >
               {clock}
             </div>
-            <div className="ml-auto flex items-baseline gap-0.5 lg:mt-3.5 lg:ml-0">
+            <div className="ml-auto flex items-baseline gap-px lg:ml-0">
               {multi && isTerritory ? (
                 // 노선도에 칠해질 내 색.
                 <span
-                  className="mr-1.5 size-3 shrink-0 self-center rounded-full lg:mr-2.5 lg:size-5"
+                  className="mr-1.5 size-2.5 shrink-0 self-center rounded-full"
                   style={{ backgroundColor: multi.me.color }}
                 />
               ) : null}
-              <span className="tnum text-[clamp(24px,7.7vw,32px)] leading-none font-bold tracking-tight lg:text-[44px]">
+              <span className="tnum text-lg leading-none font-bold tracking-tight lg:text-xl">
                 {solved}
               </span>
-              <span className="tnum text-[19px] font-bold text-muted-foreground lg:text-[26px]">
+              <span className="tnum text-sm font-bold text-muted-foreground lg:text-[15px]">
                 /{total}
               </span>
             </div>
             <button
               type="button"
               aria-label="메뉴"
-              onClick={() => setPanel("menu")}
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
+              onClick={() => setMenuOpen(true)}
+              className="-mr-1 grid size-10 shrink-0 touch-manipulation place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
             >
-              <Settings2 className="size-[22px]" />
+              <Settings2 className="size-[18px]" />
             </button>
           </div>
 
           {opponents.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-4 lg:flex-col lg:items-stretch lg:pr-6 lg:pl-2.5">
+            <ul className="flex touch-pan-x items-center gap-x-4 overflow-x-auto [scrollbar-width:none] lg:mt-4 lg:flex-col lg:items-stretch lg:gap-y-1 lg:px-2.5">
               {opponents.map((p) => (
                 <li
                   key={p.id}
                   className={cn(
-                    "flex min-w-0 items-center gap-2 text-sm lg:text-base",
+                    "flex shrink-0 items-center gap-1.5 text-sm lg:min-w-0 lg:gap-2 lg:text-[15px]",
                     !p.online && "opacity-45",
                   )}
                 >
@@ -394,79 +495,92 @@ export function GameScreen({
             </ul>
           ) : null}
 
-          <LineCircles
+          <LineList
             lines={playableLines}
             selected={selected}
             solvedByLine={solvedByLine}
             disabled={!playing && !ended}
             onSelect={handleSelectLine}
-            className="mt-4 hidden sm:hidden lg:flex"
+            className="mt-5 hidden lg:grid"
           />
         </div>
 
-        <SubwayMap
-          key={`${settings.region}:${settings.lines.join(",")}`}
-          region={region}
-          enabledLines={settings.lines}
-          onReady={handleEngineReady}
-          className="min-h-0 flex-1 lg:absolute lg:top-0 lg:right-0 lg:bottom-28 lg:left-[304px]"
-        />
-
-        <LineCircles
-          lines={playableLines}
-          selected={selected}
-          solvedByLine={solvedByLine}
-          disabled={!playing && !ended}
-          compact={compact}
-          onSelect={handleSelectLine}
-          className="shrink-0 px-2.5 lg:hidden"
-        />
-
-        {ended ? (
-          <div className={cn(plateArea, "flex justify-center px-3 lg:h-20 lg:items-center")}>
-            <Button
-              className="h-16 w-full max-w-[560px] text-xl lg:w-auto lg:px-10 [&_svg]:size-[22px]"
-              onClick={() => setShowMap(false)}
-            >
-              <ListChecks />
-              결과 보기
-            </Button>
-          </div>
-        ) : (
-          <AnswerPlate
-            ref={plateRef}
-            line={selectedLine}
-            solved={selected ? (solvedByLine[selected] ?? 0) : 0}
-            disabled={!playing}
-            onSubmit={submit}
-            className={plateArea}
+        {/* ── 노선 줄과 입력칸. 키보드가 올라오면 그 위로 따라 올라간다 ──────── */}
+        <div
+          ref={dockRef}
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-20 touch-none bg-background pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+            "transition-transform duration-[320ms] ease-sheet",
+            "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-background before:to-transparent",
+            "lg:bottom-6 lg:bg-transparent lg:pb-0 lg:before:hidden",
+          )}
+        >
+          <LineRail
+            lines={playableLines}
+            selected={selected}
+            solvedByLine={solvedByLine}
+            disabled={!playing && !ended}
+            onSelect={handleSelectLine}
+            expanded={picking}
+            onExpandedChange={setPicking}
+            className="mb-1.5 lg:hidden"
           />
-        )}
+
+          {ended ? (
+            <div className="flex h-14 items-center justify-center px-3 lg:h-16">
+              <Button
+                size="lg"
+                className="w-full max-w-[480px] lg:w-auto lg:px-8"
+                onClick={() => setShowMap(false)}
+              >
+                <ListChecks />
+                결과 보기
+              </Button>
+            </div>
+          ) : (
+            <AnswerPlate
+              ref={plateRef}
+              line={selectedLine}
+              solved={selected ? (solvedByLine[selected] ?? 0) : 0}
+              disabled={!playing}
+              onSubmit={submit}
+              onPickLine={() => setPicking(playableLines.length > RAIL_FITS)}
+            />
+          )}
+        </div>
 
         {/* ── 화면 설정·테마·나가기 ─────────────────────────────────────────── */}
-        <MapTools className="absolute top-2.5 right-3.5 z-20 hidden lg:flex">
-          <MapTool
-            label="화면 설정"
-            aria-expanded={panel === "view"}
-            onClick={() => setPanel((p) => (p === "view" ? "none" : "view"))}
-          >
-            <Settings2 className="size-5" />
-          </MapTool>
+        <MapTools className="absolute top-3 right-3.5 z-20 hidden lg:flex">
+          <Popover.Root>
+            <Popover.Trigger
+              render={
+                <MapTool label="화면 설정">
+                  <Settings2 className="size-[18px]" />
+                </MapTool>
+              }
+            />
+            <Popover.Portal>
+              {/* 노선도는 따로 떨어진 문서라 그 위의 클릭이 여기까지 올라오지 않는다. 막을 깔아 받는다. */}
+              <Popover.Backdrop className="fixed inset-0 z-40" />
+              <Popover.Positioner className="z-50" align="end" alignOffset={-84} sideOffset={12}>
+                <Popover.Popup
+                  aria-label="화면 설정"
+                  className="w-80 origin-(--transform-origin) rounded-3xl bg-popover px-5 py-2 ring-1 ring-foreground/13 outline-none transition-[opacity,scale] duration-150 ease-sheet data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
+                >
+                  <ViewSettingsPanel value={view} onChange={setView} />
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
           <MapTool label="테마 전환" onClick={toggleTheme}>
-            <ThemeIcon />
+            <ThemeIcon className="size-[18px]" />
           </MapTool>
-          <MapTool label={exitLabel} onClick={onExit}>
-            <X className="size-5" />
+          <MapTool label={exitLabel} onClick={requestExit}>
+            <X className="size-[18px]" />
           </MapTool>
         </MapTools>
 
-        {panel === "view" ? (
-          <ViewPopover onClose={() => setPanel("none")}>
-            <ViewSettingsPanel value={view} onChange={setView} />
-          </ViewPopover>
-        ) : null}
-
-        <Sheet open={panel === "menu"} onOpenChange={() => setPanel("none")} title="메뉴">
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="화면 설정">
           <ViewSettingsPanel value={view} onChange={setView} />
           <div className="mt-3 flex gap-2">
             <Button variant="secondary" className="flex-1" onClick={toggleTheme}>
@@ -474,20 +588,37 @@ export function GameScreen({
               <span className="dark:hidden">다크 모드</span>
               <span className="hidden dark:inline">라이트 모드</span>
             </Button>
-            <Button variant="secondary" className="flex-1" onClick={onExit}>
+            <Button variant="secondary" className="flex-1" onClick={requestExit}>
               <LogOut />
               {exitLabel}
             </Button>
           </div>
         </Sheet>
 
+        <Confirm
+          open={leaving}
+          onOpenChange={(open) => {
+            setLeaving(open);
+            if (!open) stay();
+          }}
+          title={multi ? "방에서 나갈까요?" : "게임을 그만둘까요?"}
+          description={
+            multi
+              ? "진행 중인 게임에서 빠지게 됩니다."
+              : `지금까지 맞힌 ${solved}역은 기록에 남지 않습니다.`
+          }
+          cancelLabel="계속하기"
+          confirmLabel="나가기"
+          onConfirm={onExit}
+        />
+
         {starting && multi ? (
           <div className="fixed inset-0 z-40 grid place-items-center bg-background/95 text-center font-bold">
             <div>
-              <p className="text-2xl tracking-tight lg:text-4xl">
+              <p className="text-lg tracking-tight lg:text-xl">
                 {region.label} {MULTI_MODE_INFO[multi.settings.mode].label}
               </p>
-              <Count value={Math.max(1, Math.ceil((multi.startsAt - now) / 1000))} />
+              <Count value={startsIn} />
             </div>
           </div>
         ) : null}
@@ -525,40 +656,9 @@ function Count({ value }: { value: number }) {
   return (
     <p
       key={value}
-      className="tnum animate-pop-in text-[min(60vw,50svh)] leading-none tracking-[-0.06em]"
+      className="tnum animate-pop-in mt-2 text-[min(32vw,8rem)] leading-none tracking-[-0.06em]"
     >
       {value}
     </p>
-  );
-}
-
-/** 컴퓨터에서 화면 설정을 여는 작은 창. 바깥을 누르거나 Esc로 닫는다. */
-function ViewPopover({
-  onClose,
-  children,
-}: {
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return (
-    <div className="hidden lg:block">
-      {/* 노선도는 따로 떨어진 문서라 그 위의 클릭이 여기까지 올라오지 않는다. 막을 깔아 받는다. */}
-      <div className="fixed inset-0 z-10" onClick={onClose} />
-      <div
-        role="dialog"
-        aria-label="화면 설정"
-        className="absolute top-[70px] right-3.5 z-20 w-80 animate-pop-in rounded-3xl bg-card px-5 py-2 ring-1 ring-foreground/13"
-      >
-        {children}
-      </div>
-    </div>
   );
 }

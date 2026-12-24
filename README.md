@@ -41,6 +41,12 @@ npm run dev
 cp .env.example .env.local
 ```
 
+테스트는 Vitest로 돌립니다. 정답 판정, 멀티플레이 연결, 뒤로 가기, 한글 입력을 확인합니다.
+
+```bash
+npm test
+```
+
 배포는 Vercel. 별도 설정 없이 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 환경변수만 넣으면 됩니다.
 
@@ -70,6 +76,11 @@ cp .env.example .env.local
 클라이언트는 몇 초마다 방 상태를 조회합니다. Realtime은 갱신을 앞당기는 용도로만 사용하므로,
 연결되지 않아도 게임을 진행할 수 있습니다.
 
+### 화면 이동
+
+어느 화면에서든 뒤로 가기를 누르면 처음 화면으로 갑니다. 게임 중이면 나가기 전에 먼저 묻습니다.
+설정 화면은 `/setup?region=busan`처럼 주소로 바로 열 수 있습니다.
+
 ### 설정
 
 판 설정은 시작 전에만 정할 수 있습니다.
@@ -95,24 +106,30 @@ cp .env.example .env.local
 
 - 가운뎃점(·)은 생략하거나 온점(.)으로 대신할 수 있습니다. (`경성대부경대`, `경성대.부경대`)
 - 총신대입구는 `이수`로 입력해도 정답으로 인정합니다.
-- 노선도는 드래그·휠·핀치로 움직이고 확대할 수 있습니다.
+- 맞힌 역이 화면 밖에 있으면 노선도가 그 역으로 움직입니다. 이미 맞힌 역을 다시 입력해도 위치를 보여 줍니다.
+- 노선도는 드래그·휠·핀치로 움직이고 확대할 수 있습니다. 두 번 누르면 그 자리가 확대됩니다.
 
 ## 구조
 
 ```
 src/
-  app/                 단일 페이지. 화면 전환을 담당합니다
+  app/                 화면마다의 주소. 내용은 모두 App이 그립니다
   components/
+    App.tsx            주소와 방 상태에 따라 화면을 고름
     GameScreen.tsx     게임 진행 화면 (노선도 · 노선 버튼 · 입력 · 진행도)
+    LinePicker.tsx     노선 버튼 (데스크톱은 격자, 모바일은 한 줄)
     AnswerPlate.tsx    역 이름 입력칸 (한글 조합 처리 포함)
     ResultScreen.tsx   결과 화면
     GameOptions.tsx    싱글/멀티가 공유하는 판 설정
     screens/           처음 화면 · 설정 · 멀티 입구 · 대기실
-    ui/                shadcn 스타일 프리미티브
+    ui/                버튼 · 시트 · 확인창 · 스위치 등. 동작은 Base UI, 모양은 직접 정함
   lib/
     homeScene.ts       처음 화면 배경 (노선도와 열차를 캔버스에 그림). React에 의존하지 않음
     train.ts           처음 화면 열차의 모양
-    mapEngine.ts       노선도 SVG 조작 (강조 · 확대 · 정답 표시). React에 의존하지 않음
+    mapEngine.ts       노선도 SVG 조작 (강조 · 이동 · 확대 · 정답 표시). 제스처는 d3-zoom. React에 의존하지 않음
+    navigation.ts      화면과 주소 연결, 뒤로 가기 처리. React에 의존하지 않음
+    useKeyboard.ts     모바일 키보드 높이 감지
+    focusInput.ts      화면을 밀지 않고 입력칸에 포커스
     regions.ts         지역별 메타와 입력 해석
     match.ts           멀티플레이 서버 함수 호출
     matchSession.ts    방 연결 관리 (상태 동기화 · 답안 전송). React에 의존하지 않음

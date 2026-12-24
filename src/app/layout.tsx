@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { preload } from "react-dom";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
@@ -17,6 +18,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
+  // 키보드가 올라와도 페이지 크기는 그대로 둔다. 가려진 만큼은 useKeyboard가 직접 피한다.
+  interactiveWidget: "resizes-visual",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
     { media: "(prefers-color-scheme: dark)", color: "#1b1c20" },
@@ -44,6 +47,9 @@ const THEME_BOOTSTRAP = `
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // CSS를 다 읽은 뒤에야 받기 시작하면 시스템 폰트가 보이는 시간이 길어진다.
+  preload("/fonts/Pretendard-Bold.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
+
   return (
     <html lang="ko" suppressHydrationWarning>
       <body className="antialiased">

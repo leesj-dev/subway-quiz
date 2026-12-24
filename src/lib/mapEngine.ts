@@ -1,3 +1,9 @@
+import { easeCubicInOut, easeCubicOut } from "d3-ease";
+import { interpolateZoom } from "d3-interpolate";
+import { select } from "d3-selection";
+import "d3-transition";
+import { zoom, zoomIdentity, type D3ZoomEvent, type ZoomTransform } from "d3-zoom";
+
 import type { Region } from "@/lib/regions";
 
 const FULL = "1";
@@ -12,6 +18,29 @@ const POP_RING = 22;
 const POP_GAP = 9;
 const POP_MS = 1250;
 
+/** 고른 노선으로 옮겨 갈 때와, 방금 맞힌 역을 화면 안으로 데려올 때 걸리는 시간. */
+const FRAME_MS = 480;
+const LOCATE_MS = 420;
+type Path = (from: [number, number, number], to: [number, number, number]) => (
+  t: number,
+) => [number, number, number];
+
+/** 옮겨 가는 길. 기본값은 멀리 갈 때 크게 물러났다 다가와서, 노선도에서는 어지럽다. */
+const glideZoom = (
+  interpolateZoom as unknown as { rho: (rho: number) => Path }
+).rho(0.6);
+/** 배율을 바꾸지 않고 곧게 미끄러지는 길. */
+const straight: Path = (from, to) => (t) => [
+  from[0] + (to[0] - from[0]) * t,
+  from[1] + (to[1] - from[1]) * t,
+  from[2] + (to[2] - from[2]) * t,
+];
+/** 손을 뗀 뒤 미끄러지는 정도(ms). 뗄 때의 속도로 이만큼 더 간다. */
+const GLIDE = 200;
+/** 노선에 맞출 때 역 이름이 놓일 여유(노선도 좌표)와 최대 배율. */
+const LINE_MARGIN = 34;
+const LINE_MAX_SCALE = 3;
+
 /**
  * 노선도 문서 안에 넣는 스타일. 페이지의 CSS는 <object> 안까지 닿지 않는다.
  * 흰 바탕을 걷어 내 화면 바탕색이 그대로 비치게 하고, 글자와 눈금만 테마에 맞춘다.
@@ -22,6 +51,7 @@ const THEME_CSS = `
   svg.dark { --paper: oklch(0.161 0.009 265); --ink: oklch(0.961 0.003 258); }
   rect.white { fill: none; }
   .station:not([fill]) { fill: var(--ink); }
+  svg { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   svg.dark .mark { fill: var(--paper); }
   .pop { pointer-events: none; }
   .pop text { stroke: var(--paper); stroke-width: 3.2px; stroke-linejoin: round; paint-order: stroke; }
@@ -48,6 +78,9 @@ export function sliderToOpacity(sliderValue: number) {
 type Point = { x: number; y: number };
 
 type Box = Point & { width: number; height: number };
+
+/** 노선도 위에 떠 있는 것(시계, 입력칸, 키보드)에 가려진 폭(px). */
+export type Insets = { top: number; right: number; bottom: number; left: number };
 
 const centerOf = (b: Box): Point => ({
   x: b.x + b.width / 2,
@@ -76,9 +109,6 @@ export async function createMapEngine(
   region: Region,
   enabledLines: readonly string[],
 ) {
-  // svg-pan-zoom은 불러오는 순간 window를 만진다. 서버 렌더에 걸리지 않게 여기서 가져온다.
-  const { default: svgPanZoom } = await import("svg-pan-zoom");
-
   const doc = svg.ownerDocument;
   const view = doc.defaultView ?? window;
 
@@ -92,9 +122,7 @@ export async function createMapEngine(
 
   /*
     <object> 안쪽 문서는 바깥 레이아웃보다 한 박자 늦게 자리를 잡는다.
-    크기가 0인 상태로 svg-pan-zoom을 만들면 변환 행렬이 통째로 0이 되는데,
-    fit()·reset()은 전부 '현재 행렬에 곱하는' 방식이라 0에서는 무엇을 곱해도 0이다.
-    나중에 되돌릴 방법이 없으므로, 적당히 타협하지 않고 크기가 잡힐 때까지 기다린다.
+    크기를 모르면 노선도를 어디에 맞출지도 정할 수 없으므로 잡힐 때까지 기다린다.
 
     탭이 백그라운드에 있으면 레이아웃 자체가 일어나지 않아 영영 안 잡힐 수 있다.
     그래도 문제되지 않는다 — 보이지 않는 노선도로는 어차피 게임을 할 수 없고,
@@ -229,186 +257,184 @@ export async function createMapEngine(
     applyTransfers();
   };
 
-  // ── pan & zoom ──────────────────────────────────────────────────────────
-  let pz: SvgPanZoom.Instance | null = null;
-
-  /** 노선도가 화면 밖으로 완전히 빠져나가지 않게 패닝 범위를 묶는다. */
-  const clampPan = (_old: SvgPanZoom.Point, next: SvgPanZoom.Point) => {
-    if (!pz) return next;
-    const sizes = pz.getSizes();
-    const gutterX = sizes.width / 4;
-    const gutterY = sizes.height / 4;
-    const left = gutterX - (sizes.viewBox.x + sizes.viewBox.width) * sizes.realZoom;
-    const right = sizes.width - gutterX - sizes.viewBox.x * sizes.realZoom;
-    const top = gutterY - (sizes.viewBox.y + sizes.viewBox.height) * sizes.realZoom;
-    const bottom = sizes.height - gutterY - sizes.viewBox.y * sizes.realZoom;
-    return {
-      x:
-        left < 0
-          ? Math.max(left, Math.min(right, next.x))
-          : Math.min(left, Math.max(right, next.x)),
-      y:
-        top < 0
-          ? Math.max(top, Math.min(bottom, next.y))
-          : Math.min(top, Math.max(bottom, next.y)),
-    };
+  // ── 카메라 ──────────────────────────────────────────────────────────────
+  /*
+    끌기·휠·핀치·두 번 누르기는 d3-zoom이 맡고, 여기서는 어디를 볼지만 정한다.
+    노선도는 화면 전체에 깔려 있고 그 위에 시계와 입력칸이 떠 있다. 가려진 폭(insets)을
+    뺀 나머지가 '보이는 영역'이고, 맞추기와 옮기기는 모두 이 영역을 기준으로 한다.
+    그래서 키보드가 올라와도 노선도의 크기는 그대로고 보는 자리만 옮겨 간다.
+  */
+  const viewBox = svg.viewBox.baseVal;
+  const sheet: Box = {
+    x: viewBox.x,
+    y: viewBox.y,
+    width: viewBox.width,
+    height: viewBox.height,
   };
+  // viewBox를 떼면 노선도 좌표가 화면 px과 같아져, 카메라 변환 하나만 남는다.
+  svg.removeAttribute("viewBox");
+  const stage = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+  stage.append(...svg.childNodes);
+  svg.append(stage);
 
-  // svg-pan-zoom은 초기화하면서 viewBox 속성을 떼어내 변환 행렬로 옮긴다.
-  // 다시 만들 때 같은 기준을 쓰려면 원본을 들고 있어야 한다.
-  const authoredViewBox = svg.getAttribute("viewBox");
+  const calm = view.matchMedia("(prefers-reduced-motion: reduce)");
+  const root = select<SVGSVGElement, unknown>(svg);
 
-  const startPanZoom = () => {
-    if (authoredViewBox) svg.setAttribute("viewBox", authoredViewBox);
-    return svgPanZoom(svg, {
-      panEnabled: true,
-      zoomEnabled: true,
-      dblClickZoomEnabled: false,
-      mouseWheelZoomEnabled: true,
-      controlIconsEnabled: false,
-      fit: true,
-      center: true,
-      minZoom: 1,
-      maxZoom: 8,
-      zoomScaleSensitivity: 0.25,
-      beforePan: clampPan,
-    });
+  const sizeOf = () => {
+    const { width, height } = svg.getBoundingClientRect();
+    return { width, height };
   };
+  let size = sizeOf();
+  let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  /** 가려지지 않은 영역(화면 px). */
+  const visibleArea = (): Box => ({
+    x: insets.left,
+    y: insets.top,
+    width: Math.max(1, size.width - insets.left - insets.right),
+    height: Math.max(1, size.height - insets.top - insets.bottom),
+  });
 
   /** 지금 보이는 자리를 누가 정했나. auto: 고른 호선에 맞춤, home: 전체 보기, user: 직접 옮김. */
   let framing: "auto" | "home" | "user" = "auto";
 
-  let panZoom = startPanZoom();
-  pz = panZoom;
+  let camera: ZoomTransform = zoomIdentity;
+  /** 옮겨 가는 중이면 도착할 자리, 아니면 지금 자리. */
+  let goal: ZoomTransform = zoomIdentity;
 
-  const refit = () => {
-    /*
-      크기가 0인 상태로 초기화되면(백그라운드 탭에서 시작하면 그렇게 된다)
-      변환 행렬이 통째로 0이 된다. fit()·reset()은 전부 '현재 행렬에 곱하는' 방식이라
-      0에서는 무엇을 곱해도 0이다 — 되살릴 길이 없으니 인스턴스를 새로 만든다.
-      새로 만들 때는 행렬을 절대값으로 세팅하므로 정상 복구된다.
-    */
-    if (!Number.isFinite(panZoom.getSizes().realZoom) || !panZoom.getSizes().realZoom) {
-      try {
-        panZoom.destroy();
-      } catch {
-        /* 이미 망가진 인스턴스라 정리 중 실패해도 무시한다 */
-      }
-      panZoom = startPanZoom();
-      pz = panZoom;
-      if (selected && zoomOnSelect) focusLine(selected);
-      return;
-    }
-
-    // 사용자가 직접 옮기거나 확대해 둔 상태라면 건드리지 않는다. 모바일에서 주소창이
-    // 접혔다 펴질 때마다 보던 자리를 되돌려 놓으면 게임을 할 수가 없다.
-    // 손대지 않았다면 다시 맞춘다 — 키보드가 올라와 지도가 낮아져도 고른 호선이 다 보여야 한다.
-    panZoom.resize();
-    if (framing === "user") return;
-    panZoom.fit();
-    panZoom.center();
-    if (framing === "auto" && selected && zoomOnSelect) focusLine(selected);
-  };
-
-  const onUserMove = (e: Event) => {
-    // 버튼을 누르지 않은 채 커서만 지나간 것은 옮긴 게 아니다.
-    if (e instanceof view.MouseEvent && e.type === "mousemove" && !e.buttons) return;
-    framing = "user";
-  };
-  for (const type of ["mousemove", "wheel", "touchmove"]) {
-    doc.addEventListener(type, onUserMove, { passive: true });
-  }
-
-  // svg-pan-zoom은 한 손가락 패닝과 더블탭까지만 처리한다. 두 손가락 확대는 직접 붙인다.
-  svg.style.touchAction = "none";
-
-  const spread = (touches: TouchList) =>
-    Math.hypot(
-      touches[0].clientX - touches[1].clientX,
-      touches[0].clientY - touches[1].clientY,
+  /** 상자가 보이는 영역 한가운데에 꽉 차는 자리. */
+  const fitting = (box: Box, padding: number, maxScale = Infinity) => {
+    const area = visibleArea();
+    const k = Math.min(
+      maxScale,
+      Math.max(1, area.width - padding * 2) / box.width,
+      Math.max(1, area.height - padding * 2) / box.height,
     );
-
-  /** 화면 좌표 → svg 뷰포트 좌표. 확대 중심을 손가락 사이에 두려면 필요하다. */
-  const toSvgPoint = (clientX: number, clientY: number) => {
-    const ctm = svg.getScreenCTM();
-    const point = svg.createSVGPoint();
-    point.x = clientX;
-    point.y = clientY;
-    return ctm ? point.matrixTransform(ctm.inverse()) : point;
+    const [to, from] = [centerOf(area), centerOf(box)];
+    return zoomIdentity.translate(to.x - from.x * k, to.y - from.y * k).scale(k);
   };
 
-  let pinchStart = 0;
-  let pinchZoom = 1;
-
-  const onTouchStart = (e: TouchEvent) => {
-    if (e.touches.length !== 2) return;
-    pinchStart = spread(e.touches);
-    pinchZoom = panZoom.getZoom();
-    panZoom.disablePan(); // 두 손가락 중 하나로 패닝하려 들어 화면이 튄다
+  /** 노선도가 화면 밖으로 완전히 빠져나가지 않게 묶는다. */
+  const constrain = (t: ZoomTransform) => {
+    const area = visibleArea();
+    const hold = (offset: number, from: number, length: number, start: number, room: number) => {
+      const min = start + room / 4 - (from + length) * t.k;
+      const max = start + (room * 3) / 4 - from * t.k;
+      return Math.min(max, Math.max(min, offset));
+    };
+    const x = hold(t.x, sheet.x, sheet.width, area.x, area.width);
+    const y = hold(t.y, sheet.y, sheet.height, area.y, area.height);
+    return x === t.x && y === t.y ? t : zoomIdentity.translate(x, y).scale(t.k);
   };
 
-  const onTouchMove = (e: TouchEvent) => {
-    if (e.touches.length !== 2 || !pinchStart) return;
-    e.preventDefault();
-    const center = toSvgPoint(
-      (e.touches[0].clientX + e.touches[1].clientX) / 2,
-      (e.touches[0].clientY + e.touches[1].clientY) / 2,
-    );
-    panZoom.zoomAtPoint(pinchZoom * (spread(e.touches) / pinchStart), center);
-  };
+  /** 손을 떼기 직전의 움직임. 뗀 뒤 그 속도로 미끄러지게 한다. */
+  let trail: { at: number; x: number; y: number; k: number }[] = [];
 
-  const onTouchEnd = (e: TouchEvent) => {
-    if (e.touches.length >= 2 || !pinchStart) return;
-    pinchStart = 0;
-    panZoom.enablePan();
-  };
-
-  doc.addEventListener("touchstart", onTouchStart, { passive: true });
-  doc.addEventListener("touchmove", onTouchMove, { passive: false });
-  doc.addEventListener("touchend", onTouchEnd);
-  doc.addEventListener("touchcancel", onTouchEnd);
-
-  /** 선택한 호선이 화면을 꽉 채우도록 이동 + 확대. */
-  const focusLine = (lineId: string) => {
-    const node = doc.getElementsByClassName(`line ${lineId}`)[0] as
-      | SVGGraphicsElement
-      | undefined;
-    if (!node) return;
-
-    let bbox: DOMRect;
-    try {
-      bbox = node.getBBox();
-    } catch {
-      return;
-    }
-    if (!bbox.width || !bbox.height) return;
-
-    // 노선도가 아직 화면에 자리를 잡기 전이면 배율이 0이라 계산이 전부 Infinity가 된다.
-    // 크기가 잡히는 순간 refit()이 다시 불러 주므로 여기서는 그냥 물러난다.
-    const { width, height, realZoom } = panZoom.getSizes();
-    if (!realZoom || !Number.isFinite(realZoom) || !width || !height) return;
-
-    // clampPan이 중간 상태를 막아버리므로 잠시 풀어둔다.
-    // (라이브러리는 null을 받아 해제하지만 타입 선언에 빠져 있다.)
-    panZoom.setBeforePan(null as unknown as typeof clampPan);
-    panZoom.pan({
-      x: -realZoom * (bbox.x - width / (realZoom * 2) + bbox.width / 2),
-      y: -realZoom * (bbox.y - height / (realZoom * 2) + bbox.height / 2),
+  const behavior = zoom<SVGSVGElement, unknown>()
+    // 노선도는 <object> 안의 다른 문서라, d3가 SVG인지 알아보지 못한다. 크기를 직접 알려 준다.
+    .extent(() => [
+      [0, 0],
+      [size.width, size.height],
+    ])
+    .constrain(constrain)
+    .on("start", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
+      trail = [];
+      // 옮겨 가는 도중에 손을 대면 그 자리에서 멈춘다.
+      if (event.sourceEvent) goal = camera;
+    })
+    .on("zoom", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
+      camera = event.transform;
+      stage.setAttribute("transform", camera.toString());
+      if (!event.sourceEvent) return;
+      framing = "user";
+      goal = camera;
+      const at = performance.now();
+      trail = [...trail.filter((p) => at - p.at < 90), { at, x: camera.x, y: camera.y, k: camera.k }];
+    })
+    .on("end", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
+      if (!event.sourceEvent) return;
+      const [first, last] = [trail[0], trail[trail.length - 1]];
+      trail = [];
+      if (!first || calm.matches || first.k !== last.k) return;
+      const time = last.at - first.at;
+      // 멈췄다가 뗀 것은 던진 게 아니다.
+      if (time < 16 || performance.now() - last.at > 50) return;
+      const [vx, vy] = [(last.x - first.x) / time, (last.y - first.y) / time];
+      if (Math.hypot(vx, vy) < 0.15) return;
+      const to = zoomIdentity
+        .translate(camera.x + vx * GLIDE, camera.y + vy * GLIDE)
+        .scale(camera.k);
+      // 속도가 지수로 줄어드는 곡선. 처음 속도가 손을 뗄 때의 속도와 같다.
+      moveTo(constrain(to), GLIDE * 6, (t) => (1 - Math.exp(-6 * t)) / (1 - Math.exp(-6)));
     });
-    const padding = 200; // 노선 양옆 여유
-    panZoom.zoom(
-      panZoom.getZoom() *
-        Math.min(
-          width / ((bbox.width + padding) * realZoom),
-          height / ((bbox.height + padding) * realZoom),
-        ),
-    );
-    panZoom.setBeforePan(clampPan);
+
+  const moveTo = (to: ZoomTransform, duration: number, ease = easeCubicInOut) => {
+    goal = to;
+    behavior.interpolate((to.k === camera.k ? straight : glideZoom) as typeof interpolateZoom);
+    if (!duration || calm.matches) {
+      root.interrupt();
+      behavior.transform(root, to);
+      return;
+    }
+    root.transition().duration(duration).ease(ease).call(behavior.transform, to);
   };
 
-  // 창 크기나 패널이 바뀌면 노선도를 다시 맞춘다.
-  // (refit이 focusLine을 부르므로 반드시 그 뒤에 등록한다.)
-  const sizeObserver = new view.ResizeObserver(refit);
+  root.call(behavior);
+
+  const boxOfLine = (lineId: string): Box | null => {
+    const node = doc.getElementsByClassName(`line ${lineId}`)[0] as SVGGraphicsElement | undefined;
+    const box = node?.getBBox();
+    if (!box?.width || !box.height) return null;
+    return {
+      x: box.x - LINE_MARGIN,
+      y: box.y - LINE_MARGIN,
+      width: box.width + LINE_MARGIN * 2,
+      height: box.height + LINE_MARGIN * 2,
+    };
+  };
+
+  /** 고른 호선(없으면 노선도 전체)이 보이는 영역에 꽉 차는 자리. */
+  const framed = () => {
+    const box = framing === "auto" && selected && zoomOnSelect ? boxOfLine(selected) : null;
+    return box ? fitting(box, 8, LINE_MAX_SCALE) : fitting(sheet, 12);
+  };
+
+  /** 화면 크기나 가려진 폭이 바뀐 뒤에 부른다. before는 바뀌기 전에 보이던 영역. */
+  const settle = (before: Box, duration: number) => {
+    const home = fitting(sheet, 12).k;
+    behavior.scaleExtent([home, Math.max(home * 8, 3.2)]);
+    if (framing !== "user") return moveTo(framed(), duration, easeCubicOut);
+    // 직접 옮겨 둔 자리는 되돌리지 않는다. 가운데에 보이던 곳만 계속 가운데에 둔다.
+    const [from, to] = [centerOf(before), centerOf(visibleArea())];
+    moveTo(
+      zoomIdentity.translate(goal.x + to.x - from.x, goal.y + to.y - from.y).scale(goal.k),
+      duration,
+      easeCubicOut,
+    );
+  };
+
+  const resize = () => {
+    const next = sizeOf();
+    if (!next.width || !next.height) return;
+    if (next.width === size.width && next.height === size.height) return;
+    const before = visibleArea();
+    size = next;
+    settle(before, 0);
+  };
+
+  const zoomBy = (factor: number) => {
+    framing = "user";
+    const { x, y } = centerOf(visibleArea());
+    root.transition().duration(calm.matches ? 0 : 220).call(behavior.scaleBy, factor, [x, y]);
+    const k = Math.min(behavior.scaleExtent()[1], Math.max(behavior.scaleExtent()[0], goal.k * factor));
+    goal = zoomIdentity
+      .translate(x - ((x - goal.x) * k) / goal.k, y - ((y - goal.y) * k) / goal.k)
+      .scale(k);
+  };
+
+  settle(visibleArea(), 0);
+
+  const sizeObserver = new view.ResizeObserver(resize);
   sizeObserver.observe(svg);
 
   // ── 정답 효과 ────────────────────────────────────────────────────────────
@@ -440,15 +466,49 @@ export async function createMapEngine(
     return best;
   };
 
+  /**
+   * 방금 맞힌 역이 가려졌거나 화면 밖이면, 배율은 그대로 두고 그 역을 가운데로 데려온다.
+   * 옮겨 가는 데 걸리는 시간을 돌려준다.
+   */
+  const bringIntoView = (el: SVGElement) => {
+    const label = labelBox(el);
+    const spot = spotOf(el, label);
+    const area = visibleArea();
+    // 노선에 맞춰 두면 끝 역이 가장자리에 놓인다. 그 정도는 보이는 것으로 쳐야
+    // 답을 칠 때마다 노선도가 흔들리지 않는다.
+    const shows = (point: Point, margin: number) => {
+      const [x, y] = goal.apply([point.x, point.y]);
+      return (
+        x >= area.x + margin &&
+        x <= area.x + area.width - margin &&
+        y >= area.y + margin &&
+        y <= area.y + area.height - margin
+      );
+    };
+    if (shows(spot, 12) && shows(centerOf(label), 0)) return 0;
+
+    // 노선 전체에 맞춰 둔 상태였다면 이제부터는 직접 옮긴 자리로 본다.
+    framing = "user";
+    const { x, y } = centerOf(area);
+    moveTo(
+      constrain(zoomIdentity.translate(x - spot.x * goal.k, y - spot.y * goal.k).scale(goal.k)),
+      LOCATE_MS,
+    );
+    return LOCATE_MS;
+  };
+
   let finishPop: (() => void) | null = null;
 
   /** 방금 맞힌 역 이름을 크게 띄웠다가 제자리로 돌려보낸다. */
   const popStation = (el: SVGElement) => {
     finishPop?.();
-    if (view.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 화면을 옮기는 중이면 거의 다 왔을 때 띄운다. 자리는 도착한 뒤를 기준으로 잡는다.
+    const delay = bringIntoView(el) * 0.6;
+    if (calm.matches) return;
     const text = el as unknown as SVGTextElement;
     const layer = text.parentNode as SVGGElement | null;
-    const { width, height, realZoom } = panZoom.getSizes();
+    const { k: realZoom } = goal;
+    const area = visibleArea();
     if (!layer || !realZoom) return;
 
     const box = text.getBBox();
@@ -458,9 +518,9 @@ export async function createMapEngine(
 
     const ring = POP_RING / realZoom;
     const gap = POP_GAP / realZoom;
-    const size = parseFloat(view.getComputedStyle(text).fontSize) || 9.5;
-    const font = width < 640 ? POP_FONT.narrow : POP_FONT.wide;
-    const scale = Math.max(1.15, font / (size * realZoom));
+    const fontSize = parseFloat(view.getComputedStyle(text).fontSize) || 9.5;
+    const font = size.width < 640 ? POP_FONT.narrow : POP_FONT.wide;
+    const scale = Math.max(1.15, font / (fontSize * realZoom));
 
     // 이름은 역 반대쪽으로 자란다. 가운데서 자라면 역과 노선을 덮는다.
     const beside = Math.abs(center.x - spot.x) > box.width / 2;
@@ -474,19 +534,18 @@ export async function createMapEngine(
 
     // 화면 가장자리의 역은 이름이 잘리지 않게 안으로 당긴다. 많이 당겨야 하면
     // 역 위로 겹치므로 위나 아래로 비켜 놓는다.
-    const pan = panZoom.getPan();
-    const inside = (value: number, half: number, offset: number, length: number) => {
-      const min = (10 - offset) / realZoom + half;
-      const max = (length - 10 - offset) / realZoom - half;
+    const inside = (value: number, half: number, offset: number, start: number, room: number) => {
+      const min = (start + 10 - offset) / realZoom + half;
+      const max = (start + room - 10 - offset) / realZoom - half;
       return min > max ? value : Math.min(max, Math.max(min, value));
     };
     const halfHeight = (box.height / 2) * scale;
-    const x = inside(away.x, (box.width / 2) * scale, pan.x, width);
+    const x = inside(away.x, (box.width / 2) * scale, goal.x, area.x, area.width);
     if (Math.abs(x - away.x) > ring * 0.5) {
       away.y = spot.y + (Math.sign(center.y - spot.y) || 1) * (halfHeight + gap * 1.6);
     }
     away.x = x;
-    away.y = inside(away.y, halfHeight, pan.y, height);
+    away.y = inside(away.y, halfHeight, goal.y, area.y, area.height);
 
     const make = (tag: string) => doc.createElementNS("http://www.w3.org/2000/svg", tag);
     const group = make("g") as SVGGElement;
@@ -515,7 +574,7 @@ export async function createMapEngine(
         { transform: place(spot, 1), opacity: 0.45, offset: 0.35 },
         { transform: place(spot, 1.25), opacity: 0 },
       ],
-      { duration: POP_MS * 0.8, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
+      { duration: POP_MS * 0.8, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
     );
     const flight = label.animate(
       [
@@ -528,7 +587,7 @@ export async function createMapEngine(
         },
         { transform: place(center, 1) },
       ],
-      { duration: POP_MS, fill: "both" },
+      { duration: POP_MS, delay, fill: "both" },
     );
 
     const done = () => {
@@ -545,41 +604,37 @@ export async function createMapEngine(
   return {
     destroy() {
       sizeObserver.disconnect();
-      for (const type of ["mousemove", "wheel", "touchmove"]) {
-        doc.removeEventListener(type, onUserMove);
-      }
-      doc.removeEventListener("touchstart", onTouchStart);
-      doc.removeEventListener("touchmove", onTouchMove);
-      doc.removeEventListener("touchend", onTouchEnd);
-      doc.removeEventListener("touchcancel", onTouchEnd);
-      try {
-        panZoom.destroy();
-      } catch {
-        /* 문서가 이미 사라진 경우 */
-      }
+      root.interrupt();
+      root.on(".zoom", null);
     },
 
-    // updateBBox()는 부르지 않는다 — 캐시된 viewBox를 '그려진 내용의 bbox'로 덮어써서
-    // 원본 viewBox 밖에 삐져나온 요소가 있으면 배율이 어긋난다.
-    resize: refit,
+    resize,
+
+    /** 노선도 위에 떠 있는 것들이 가리는 폭. 바뀌면 보던 자리를 보이는 영역으로 옮긴다. */
+    setInsets(next: Insets, duration = 0) {
+      if ((Object.keys(next) as (keyof Insets)[]).every((side) => next[side] === insets[side])) {
+        return;
+      }
+      const before = visibleArea();
+      insets = next;
+      settle(before, duration);
+    },
+
+    /** 노선도를 눌렀을 때(끌거나 확대한 것은 빼고). 바깥 문서로는 클릭이 올라가지 않는다. */
+    onTap(callback: () => void) {
+      doc.addEventListener("click", callback);
+      return () => doc.removeEventListener("click", callback);
+    },
 
     setDark(dark: boolean) {
       svg.classList.toggle("dark", dark);
     },
 
-    zoomIn: () => {
-      framing = "user";
-      panZoom.zoomIn();
-    },
-    zoomOut: () => {
-      framing = "user";
-      panZoom.zoomOut();
-    },
+    zoomIn: () => zoomBy(1.6),
+    zoomOut: () => zoomBy(1 / 1.6),
     resetZoom: () => {
       framing = "home";
-      panZoom.reset();
-      panZoom.fit();
-      panZoom.center();
+      moveTo(framed(), FRAME_MS);
     },
 
     setMarksVisible(visible: boolean) {
@@ -605,7 +660,7 @@ export async function createMapEngine(
       applyLines();
       if (!selected || !zoomOnSelect) return;
       framing = "auto";
-      focusLine(selected);
+      moveTo(framed(), FRAME_MS);
     },
 
     /** 입력 후보들 중 해당 호선에 실제로 존재하고 아직 안 맞힌 역을 찾는다. */
@@ -631,6 +686,12 @@ export async function createMapEngine(
       if (color) el.setAttribute("fill", color);
       else el.removeAttribute("fill");
       if (pop) popStation(el);
+    },
+
+    /** 이미 드러난 역이 어디 있는지 다시 보여 준다. */
+    locate(id: string) {
+      const el = doc.getElementById(id) as SVGElement | null;
+      if (el && isRevealed(el)) popStation(el);
     },
 
     /** 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다. */

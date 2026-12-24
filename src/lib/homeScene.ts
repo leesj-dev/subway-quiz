@@ -404,7 +404,7 @@ export function createHomeScene(
       const below = `#000 ${line - 40}px, ${faint} ${line + 20}px`;
       mask =
         layout === "tall"
-          ? `linear-gradient(to bottom, ${faint} ${bottom - 40}px, #000 ${bottom + 50}px, ${below})`
+          ? `linear-gradient(to bottom, ${faint} ${bottom}px, #000 ${bottom + 80}px, ${below})`
           : `linear-gradient(to right, ${faint} ${right - 20}px, #000 ${right + 80}px), linear-gradient(to bottom, ${below})`;
     }
     stage.style.maskImage = mask;
