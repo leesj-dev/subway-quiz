@@ -2,8 +2,25 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <title>지하철 게임</title>
-    <meta name="description" content="지하철 노선도를 보고 역 이름을 맞히는 게임" />
+    <title>지하철 게임 - 노선도 보고 역 이름 맞히기</title>
+    <meta
+      name="description"
+      content="지하철 노선도의 빈칸에 역 이름을 채우는 게임. 수도권, 부산, 대구, 광주, 대전 노선도로 혼자 하거나 친구와 대결할 수 있습니다."
+    />
+    <!--
+      미리보기 카드. 이미지 주소는 도메인까지 적어야 카카오톡 등에서 보인다.
+      og:url은 넣지 않는다. 초대 링크를 공유했을 때 방 코드가 빠진 주소로 바뀔 수 있다.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="지하철 게임" />
+    <meta property="og:title" content="지하철 게임" />
+    <meta property="og:description" content="노선도를 보고 역 이름을 맞혀 보세요" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://subway.leesj.me/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="지하철 노선도 위에 걸린 '지하철 게임' 역명판" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- 키보드가 올라와도 페이지 크기는 그대로 둔다. 가려진 만큼은 useKeyboard가 직접 피한다. -->
     <meta
       name="viewport"
@@ -11,6 +28,9 @@
     />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1c20" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- CSS를 다 읽은 뒤에야 받기 시작하면 시스템 폰트가 보이는 시간이 길어진다. -->
     <link
       rel="preload"
@@ -38,6 +58,11 @@
   </head>
   <body class="antialiased">
     <div id="root"></div>
+    <noscript>
+      <h1>지하철 게임</h1>
+      <p>수도권, 부산, 대구, 광주, 대전 지하철 노선도를 보고 역 이름을 맞히는 게임입니다.</p>
+      <p>게임을 하려면 브라우저에서 자바스크립트를 켜 주세요.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

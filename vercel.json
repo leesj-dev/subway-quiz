@@ -1,10 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "rewrites": [
+  "rewrites": [{ "source": "/(setup|play|multi|room)", "destination": "/index.html" }],
+  "headers": [
     {
       "source": "/(setup|play|multi|room)",
-      "destination": "/index.html"
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "code" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }

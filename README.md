@@ -117,7 +117,7 @@ npm run build   # 타입 검사 후 dist/에 빌드
 ## 구조
 
 ```
-index.html             제목, 첫 화면 전에 테마 적용
+index.html             제목 · 아이콘 · 미리보기 정보, 첫 화면 전에 테마 적용
 src/
   main.tsx             앱을 시작하는 곳
   index.css            색 · 글꼴 · 움직임
@@ -143,7 +143,8 @@ src/
     data/generated.ts  스크립트가 만드는 정적 데이터 (직접 고치지 않음)
 public/maps/           노선도 SVG
 assets/circles/        노선 심볼 원본
-scripts/               노선도 전처리 (한 번 돌리고 결과를 커밋)
+public/share.png       링크 미리보기 이미지
+scripts/               노선도 전처리와 미리보기 이미지 원본 (한 번 돌리고 결과를 커밋)
 supabase/migrations/   멀티플레이 스키마
 ```
 
@@ -165,6 +166,19 @@ python3 scripts/draw_region_maps.py   # 부산 · 대구 · 광주 · 대전 노
 python3 scripts/gen_map_data.py       # 정적 데이터
 python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가 맞는지 확인
 ```
+
+### 아이콘과 미리보기 이미지
+
+아이콘 원본은 `public/favicon.svg`, 미리보기 이미지 원본은 `scripts/share_image.html`입니다.
+미리보기 이미지는 실제 노선도로 그리므로, 고친 뒤 `npm run dev`를 켠 채로 다시 뽑습니다. (macOS 기준)
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+  --force-prefers-reduced-motion --virtual-time-budget=20000 --window-size=1200,630 \
+  --screenshot=public/share.png http://localhost:3000/scripts/share_image.html
+```
+
+홈 화면 아이콘(`public/apple-touch-icon.png`)은 주소 끝에 `#icon`을 붙이고 크기를 `180,180`으로 해서 뽑습니다.
 
 ## 노선도 출처
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  링크 미리보기 이미지(public/share.png)와 홈 화면 아이콘(public/apple-touch-icon.png)의 원본.
+  노선도와 글꼴을 앱에서 그대로 가져오므로 `npm run dev`를 켠 채로 연다.
+  다시 뽑는 명령은 README의 "아이콘과 미리보기 이미지" 참고.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <style>
+      body { margin: 0; overflow: hidden; }
+      #share { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+      #stage { position: absolute; inset: 0; background: var(--background); color: var(--foreground); mask: none !important; -webkit-mask: none !important; }
+      canvas { position: absolute; max-width: none; }
+      #air { inset: 0; width: 100%; height: 100%; }
+      #title { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+      #controls { position: absolute; left: 600px; bottom: 0; width: 1px; height: 1px; }
+      #track { position: absolute; left: 0; right: 0; top: 282px; height: 52px; background: #14b258; box-shadow: 0 0 0 10px var(--background); }
+      #plate {
+        position: absolute; left: 50%; top: 308px; transform: translate(-50%, -50%);
+        display: flex; align-items: center; height: 204px; padding: 0 76px 0 84px;
+        border: 28px solid #14b258; border-radius: 999px; background: #fff;
+        box-shadow: 0 0 0 10px var(--background);
+        font-size: 104px; font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; color: #17191f;
+      }
+      #plate i { width: 9px; height: 104px; margin-left: 14px; border-radius: 9px; background: #17191f; }
+      #icon { display: none; width: 180px; height: 180px; background: #f6f7f9; }
+      #icon img { display: block; width: 180px; height: 180px; }
+      :root.icon #share { display: none; }
+      :root.icon #icon { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="share">
+      <div id="stage">
+        <canvas id="ground"></canvas>
+        <canvas id="air"></canvas>
+      </div>
+      <span id="title"></span>
+      <span id="controls"></span>
+      <div id="track"></div>
+      <div id="plate">지하철 게임<i></i></div>
+    </div>
+    <div id="icon"><img src="/favicon.svg" alt="" /></div>
+    <script type="module">
+      import { createHomeScene } from "/src/lib/homeScene.ts";
+
+      if (location.hash === "#icon") document.documentElement.classList.add("icon");
+      else {
+        const [stage, ground, air, title, controls] = ["stage", "ground", "air", "title", "controls"].map(
+          (id) => document.getElementById(id),
+        );
+        createHomeScene(stage, ground, air, { title, controls }).show("seoul");
+      }
+    </script>
+  </body>
+</html>
