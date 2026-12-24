@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import {
   defaultSettings,
   randomPlayerName,
+  withRegion,
   type GameSettings,
   type MultiMode,
 } from "@/lib/game";
@@ -120,7 +121,7 @@ export default function Page() {
     try {
       const name = playerName.trim() || randomPlayerName();
       writePlayerName(name);
-      const base = defaultSettings();
+      const base = defaultSettings(soloSettings.region);
       const created = await createRoom({
         playerId,
         playerName: name,
@@ -136,7 +137,7 @@ export default function Page() {
     } finally {
       setBusy(null);
     }
-  }, [playerId, playerName]);
+  }, [playerId, playerName, soloSettings.region]);
 
   const handleJoin = useCallback(
     async (code: string) => {
@@ -291,6 +292,8 @@ export default function Page() {
   return (
     <>
       <HomeScreen
+        region={soloSettings.region}
+        onRegionChange={(next) => setSoloSettings((prev) => withRegion(prev, next))}
         onSingle={() => setStage("setup")}
         onMulti={() => {
           setError(null);

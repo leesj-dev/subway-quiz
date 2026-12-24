@@ -14,9 +14,9 @@ const monoDigits = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "지하철 노선도 퀴즈",
+  title: "지하철 게임",
   description:
-    "수도권·부산 도시철도 노선도를 보고 역 이름을 맞히는 퀴즈. 혼자서도, 둘이서도.",
+    "수도권·부산·대구·광주·대전 도시철도 노선도를 보고 역 이름을 맞히는 퀴즈. 혼자서도, 둘이서도.",
   icons: {
     icon: "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚇</text></svg>",
   },

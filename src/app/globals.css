@@ -179,6 +179,12 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes pop-in {
   0% {
     opacity: 0;
@@ -194,8 +200,22 @@
   }
 }
 
+@keyframes title-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+.animate-title-up {
+  animation: title-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-rise-in {
   animation: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
 }
 
 .animate-pop-in {
