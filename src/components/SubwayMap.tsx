@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
+import { MapTool, MapTools } from "@/components/MapTools";
 import { createMapEngine, type MapEngineHandle } from "@/lib/mapEngine";
 import type { Region } from "@/lib/regions";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ export function SubwayMap({
         return;
       }
       engineRef.current = engine;
+      engine.setDark(document.documentElement.classList.contains("dark"));
       setLoaded(true);
       onReadyRef.current(engine);
     };
@@ -83,67 +85,54 @@ export function SubwayMap({
     };
   }, []);
 
+  // 테마는 html 클래스로만 바뀐다. 노선도는 따로 떨어진 문서라 직접 전해 줘야 한다.
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() =>
+      engineRef.current?.setDark(root.classList.contains("dark")),
+    );
+    observer.observe(root, { attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       ref={wrapRef}
-      className={cn(
-        "relative overflow-hidden rounded-lg border border-paper-border bg-paper",
-        className,
-      )}
+      // 넓은 화면에서는 오른쪽 버튼 자리를 비워 노선 끝이 버튼 밑에 깔리지 않게 한다.
+      className={cn("relative overflow-hidden lg:pr-[72px]", className)}
     >
       <object
         ref={objectRef}
         data={region.mapUrl}
         type="image/svg+xml"
         aria-label={`${region.label} 도시철도 노선도`}
-        // 노선도의 흰 바탕을 종이색에 녹인다. 없으면 지도 가장자리가 네모로 비친다.
-        className="block size-full mix-blend-multiply"
+        className="block size-full"
       />
 
       {!loaded ? (
-        <div className="absolute inset-0 grid place-items-center text-sm text-neutral-500">
+        <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
           노선도를 불러오는 중…
         </div>
       ) : null}
 
-      <div className="absolute right-2 bottom-2 flex flex-col gap-1">
-        <ZoomButton label="확대" onClick={() => engineRef.current?.zoomIn()}>
-          <Plus className="size-4" />
-        </ZoomButton>
-        <ZoomButton label="축소" onClick={() => engineRef.current?.zoomOut()}>
-          <Minus className="size-4" />
-        </ZoomButton>
-        <ZoomButton
-          label="원래 크기"
-          onClick={() => engineRef.current?.resetZoom()}
-        >
-          <Maximize2 className="size-3.5" />
-        </ZoomButton>
-      </div>
-    </div>
-  );
-}
+      {/* 테두리 대신 가장자리를 바탕색으로 흐린다. 노선이 뚝 잘려 보이지 않는다. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-linear-to-b from-background to-transparent lg:hidden" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-background to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-4 bg-linear-to-r from-background to-transparent lg:block" />
+      <div className="pointer-events-none absolute inset-y-0 right-[72px] hidden w-4 bg-linear-to-l from-background to-transparent lg:block" />
 
-function ZoomButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className={cn(
-        "grid size-8 place-items-center rounded-md border border-neutral-300/70 bg-white/85",
-        "text-neutral-700 shadow-xs backdrop-blur transition-colors hover:bg-white active:translate-y-px",
-      )}
-    >
-      {children}
-    </button>
+      {/* 휴대폰에서는 두 손가락으로 확대한다. */}
+      <MapTools vertical className="absolute right-3.5 bottom-3 hidden lg:flex">
+        <MapTool label="확대" onClick={() => engineRef.current?.zoomIn()}>
+          <Plus className="size-5" />
+        </MapTool>
+        <MapTool label="축소" onClick={() => engineRef.current?.zoomOut()}>
+          <Minus className="size-5" />
+        </MapTool>
+        <MapTool label="전체 보기" onClick={() => engineRef.current?.resetZoom()}>
+          <Maximize2 className="size-[18px]" />
+        </MapTool>
+      </MapTools>
+    </div>
   );
 }

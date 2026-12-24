@@ -17,7 +17,8 @@ export function LineSymbol({
       viewBox={line.viewBox}
       role="img"
       aria-label={line.id}
-      className={cn("block size-full", className)}
+      // 원이 그림 영역에 꽉 차 있어서, 넘침을 막으면 가장자리가 납작하게 잘린다.
+      className={cn("block size-full overflow-visible", className)}
       dangerouslySetInnerHTML={{ __html: line.symbol }}
     />
   );

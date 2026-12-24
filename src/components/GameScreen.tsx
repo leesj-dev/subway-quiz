@@ -1,17 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ListOrdered, LogOut, Settings2 } from "lucide-react";
+import { LogOut, Settings2, X } from "lucide-react";
 
+import {
+  AnswerPlate,
+  type AnswerPlateHandle,
+  type Feedback,
+} from "@/components/AnswerPlate";
 import { LineCircles } from "@/components/LineCircles";
-import { LineProgress } from "@/components/LineProgress";
+import { MapTool, MapTools } from "@/components/MapTools";
 import { ResultOverlay, type ResultPlayer } from "@/components/ResultOverlay";
 import { SubwayMap } from "@/components/SubwayMap";
+import { ThemeIcon, toggleTheme } from "@/components/ThemeToggle";
 import { ViewSettingsPanel } from "@/components/ViewSettingsPanel";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
 import {
   DEFAULT_VIEW,
@@ -26,6 +29,7 @@ import type { Claim, Player } from "@/lib/room";
 import { claimStation, endGame, setScore } from "@/lib/room";
 import { readHighScore, writeHighScore } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
+import { useVisibleHeight } from "@/lib/useVisibleHeight";
 import { cn, formatClock } from "@/lib/utils";
 
 export type MultiContext = {
@@ -40,7 +44,8 @@ export type MultiContext = {
   isHost: boolean;
 };
 
-type Toast = { kind: "correct" | "wrong" | "duplicate" | "warning"; text: string };
+/** 보이는 높이가 이보다 낮으면(대개 키보드가 올라온 상태) 노선 버튼을 한 줄로 줄인다. */
+const COMPACT_HEIGHT = 600;
 
 type Answer = { id: string; lines: string[] };
 
@@ -71,12 +76,12 @@ export function GameScreen({
   const [selected, setSelected] = useState<string | null>(onlyLine);
   const [view, setView] = useState<ViewSettings>(DEFAULT_VIEW);
   const [localAnswers, setLocalAnswers] = useState<Answer[]>([]);
-  const [toast, setToast] = useState<Toast | null>(null);
   const [ended, setEnded] = useState(false);
-  const [sheet, setSheet] = useState<"none" | "view" | "progress">("none");
+  const [panel, setPanel] = useState<"none" | "menu" | "view">("none");
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
+  const plateRef = useRef<AnswerPlateHandle>(null);
+  const { height, top } = useVisibleHeight();
+  const compact = height > 0 && height < COMPACT_HEIGHT;
 
   const isTerritory = multi?.mode === "territory";
 
@@ -152,7 +157,9 @@ export function GameScreen({
     for (const claim of multi.claims) {
       if (paintedRef.current.has(claim.station)) continue;
       paintedRef.current.add(claim.station);
-      engine.reveal(claim.station, colorOf.get(claim.player_id) ?? "#525252");
+      engine.reveal(claim.station, {
+        color: colorOf.get(claim.player_id) ?? "#525252",
+      });
     }
   }, [engine, isTerritory, multi]);
 
@@ -198,39 +205,25 @@ export function GameScreen({
   }, [playing, filled, total, finish]);
 
   // ── 정답 처리 ────────────────────────────────────────────────────────────
-  const flash = useCallback((next: Toast) => {
-    window.clearTimeout(toastTimer.current);
-    setToast(null);
-    // 같은 팝업이 연속으로 뜰 때 애니메이션이 다시 돌도록 한 프레임 비운다.
-    requestAnimationFrame(() => {
-      setToast(next);
-      toastTimer.current = window.setTimeout(() => setToast(null), 1800);
-    });
-  }, []);
-
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const flash = useCallback((next: Feedback) => plateRef.current?.show(next), []);
 
   const submit = useCallback(
     async (raw: string) => {
-      if (!engine || !playing) return;
-      if (!raw.trim()) return;
-      if (!selected) {
-        flash({ kind: "warning", text: "노선 선택" });
-        return;
-      }
+      if (!engine || !playing || !selected) return;
 
       const hit = engine.findStation(
         resolveStationIds(region, raw, selected),
         selected,
       );
       if (!hit) {
-        flash({ kind: "wrong", text: "오답" });
+        flash({ kind: "wrong", word: raw, label: "오답" });
         return;
       }
       if (hit.revealed) {
         flash({
           kind: "duplicate",
-          text: isTerritory ? "이미 차지됨" : "이미 제출",
+          word: raw,
+          label: isTerritory ? "이미 차지된 역" : "이미 맞힌 역",
         });
         return;
       }
@@ -244,36 +237,20 @@ export function GameScreen({
         });
         if (result === "won") {
           paintedRef.current.add(hit.id);
-          engine.reveal(hit.id, multi.me.color);
-          flash({ kind: "correct", text: "차지!" });
+          engine.reveal(hit.id, { color: multi.me.color, pop: true });
+          flash({ kind: "correct", word: raw });
         } else {
-          flash({ kind: "duplicate", text: "한발 늦음" });
+          flash({ kind: "duplicate", word: raw, label: "한발 늦음" });
         }
         return;
       }
 
-      engine.reveal(hit.id);
+      engine.reveal(hit.id, { pop: true });
       setLocalAnswers((prev) => [...prev, { id: hit.id, lines: hit.lines }]);
-      flash({ kind: "correct", text: "정답" });
+      flash({ kind: "correct", word: raw });
     },
     [engine, playing, selected, region, flash, isTerritory, multi],
   );
-
-  /** 입력칸을 읽고 비운 뒤 채점한다. */
-  const commit = useCallback(() => {
-    const input = inputRef.current;
-    if (!input) return;
-    const value = input.value;
-    input.value = "";
-    // Enter가 한글 조합을 끝내면서 input 이벤트를 한 번 더 흘린다.
-    // 그 이벤트가 방금 지운 글자를 되돌려 놓으므로 다음 틱에 한 번 더 비운다.
-    setTimeout(() => {
-      if (inputRef.current) inputRef.current.value = "";
-    }, 0);
-    // 계속 이어서 치는 게 기본이다. 모바일에서 키보드가 내려가면 매번 다시 눌러야 한다.
-    input.focus();
-    void submit(value);
-  }, [submit]);
 
   const resultPlayers: ResultPlayer[] | undefined = multi
     ? multi.players.map((p) => ({
@@ -297,12 +274,15 @@ export function GameScreen({
     [onlyLine],
   );
 
-  const scoreBlock = (
-    <div className="flex items-baseline gap-1">
-      <span className="tnum text-2xl leading-none font-bold lg:text-3xl">{solved}</span>
-      <span className="tnum text-sm text-muted-foreground">/ {total}</span>
-    </div>
-  );
+  // 컴퓨터에서는 노선을 고르면 바로 칠 수 있게 한다. 휴대폰에서는 키보드가 노선도를
+  // 가리므로, 입력칸을 직접 누를 때까지 올리지 않는다.
+  useEffect(() => {
+    if (!selected || !playing) return;
+    if (window.matchMedia("(pointer: fine)").matches) plateRef.current?.focus();
+  }, [selected, playing]);
+
+  const selectedLine = playableLines.find((l) => l.id === selected) ?? null;
+  const exitLabel = multi ? "방 나가기" : "그만두기";
 
   const opponents = (multi?.players ?? [])
     .filter((p) => p.id !== multi?.me.id)
@@ -315,219 +295,143 @@ export function GameScreen({
     }));
 
   return (
-    <div className="flex h-[100svh] flex-col gap-2 overflow-hidden p-2 lg:flex-row lg:gap-3 lg:p-3">
-      {/* ── 왼쪽 패널 (모바일에서는 상단 바) ───────────────────────────── */}
-      <aside className="flex shrink-0 items-center gap-2 lg:w-[286px] lg:flex-col lg:items-stretch lg:gap-3 lg:overflow-y-auto lg:pr-0.5 lg:scrollbar-thin">
-        <Card className="min-w-0 flex-1 p-2.5 lg:flex-none lg:p-4">
-          <div className="flex items-center gap-3 lg:flex-col lg:items-stretch lg:gap-2">
-            <div className="hidden items-center justify-between lg:flex">
-              <h1 className="text-sm font-bold tracking-tight">
-                {region.label} 도시철도 QUIZ
-              </h1>
-              {multi ? (
-                <Badge variant="secondary">{MULTI_MODE_INFO[multi.mode].label}</Badge>
-              ) : null}
-            </div>
+    <div
+      data-own-theme
+      className="fixed inset-x-0 top-0 flex flex-col overflow-hidden bg-background"
+      style={{ height: height || "100svh", transform: top ? `translateY(${top}px)` : undefined }}
+    >
+      <h1 className="sr-only">{region.label} 지하철 게임</h1>
 
-            <div
-              className={cn(
-                "tnum text-3xl leading-none font-bold tracking-tight tabular-nums lg:text-center lg:text-[3.25rem]",
-                urgent && "text-destructive",
-              )}
-            >
-              {clock}
-            </div>
-
-            <div className="ml-auto flex items-center gap-3 lg:ml-0 lg:justify-center">
-              <span className="hidden text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase lg:inline">
-                Score
-              </span>
-              {scoreBlock}
-            </div>
+      {/* ── 시간·점수·노선 (휴대폰에서는 위쪽 한 줄) ────────────────────── */}
+      <div
+        className={cn(
+          "z-10 shrink-0 pt-[max(0.875rem,env(safe-area-inset-top))] pr-3.5 pl-4",
+          "lg:absolute lg:top-0 lg:bottom-28 lg:left-0 lg:w-[316px] lg:overflow-y-auto lg:pt-[clamp(18px,4.5vh,36px)] lg:pr-0 lg:pl-[30px] lg:[scrollbar-width:none]",
+        )}
+      >
+        <div className="flex items-center gap-3.5 lg:block lg:pl-2.5">
+          <div
+            role="timer"
+            className={cn(
+              "tnum text-[clamp(40px,12.8vw,56px)] leading-none font-bold tracking-[-0.05em]",
+              "lg:text-[clamp(64px,12vh,96px)] lg:leading-[0.86]",
+              urgent && "text-destructive",
+            )}
+          >
+            {clock}
           </div>
-
-          {/* 상대 점수 — 모바일에서는 같은 카드 아랫줄에 붙인다. */}
-          {opponents.length > 0 ? (
-            <ul className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 border-t pt-1.5 lg:hidden">
-              {opponents.map((p) => (
-                <li key={p.id} className="flex min-w-0 items-center gap-1.5">
-                  <span
-                    className="size-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: p.color }}
-                  />
-                  <span className="min-w-0 max-w-20 truncate text-[11px] text-muted-foreground">
-                    {p.name}
-                  </span>
-                  <span className="tnum text-[13px] leading-none font-bold">
-                    {p.points}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </Card>
+          <div className="ml-auto flex items-baseline gap-0.5 lg:mt-3.5 lg:ml-0">
+            <span className="tnum text-[clamp(24px,7.7vw,32px)] leading-none font-bold tracking-tight lg:text-[44px]">
+              {solved}
+            </span>
+            <span className="tnum text-[19px] font-bold text-muted-foreground lg:text-[26px]">
+              /{total}
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="메뉴"
+            onClick={() => setPanel("menu")}
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
+          >
+            <Settings2 className="size-[22px]" />
+          </button>
+        </div>
 
         {opponents.length > 0 ? (
-          <Card className="hidden p-3 lg:block">
-            <p className="mb-2 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-              상대
-            </p>
-            <ul className="flex flex-col gap-1.5">
-              {opponents.map((p) => (
-                <li key={p.id} className="flex items-center gap-2 text-sm">
-                  <span
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: p.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate font-bold">{p.name}</span>
-                  <span className="tnum font-bold">{p.points}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <ul className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-4 lg:flex-col lg:items-stretch lg:pr-6 lg:pl-2.5">
+            {opponents.map((p) => (
+              <li key={p.id} className="flex min-w-0 items-center gap-2 text-sm lg:text-base">
+                <span
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: p.color }}
+                />
+                <span className="max-w-24 min-w-0 truncate lg:max-w-none lg:flex-1">
+                  {p.name}
+                </span>
+                <span className="tnum font-bold">{p.points}</span>
+              </li>
+            ))}
+          </ul>
         ) : null}
-
-        <Card className="hidden p-4 lg:block">
-          <ViewSettingsPanel value={view} onChange={setView} />
-        </Card>
-
-        <div className="hidden lg:mt-auto lg:block">
-          <Button variant="outline" className="w-full" onClick={onExit}>
-            <LogOut className="size-4" />
-            {multi ? "방 나가기" : "그만두기"}
-          </Button>
-        </div>
-
-        {/* 모바일 전용 액션 */}
-        <div className="flex gap-1 lg:hidden">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="보기 설정"
-            onClick={() => setSheet("view")}
-          >
-            <Settings2 className="size-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="호선별 진행도"
-            onClick={() => setSheet("progress")}
-          >
-            <ListOrdered className="size-4" />
-          </Button>
-          <Button variant="outline" size="icon" aria-label="나가기" onClick={onExit}>
-            <LogOut className="size-4" />
-          </Button>
-        </div>
-      </aside>
-
-      {/* ── 노선도 + 입력 ────────────────────────────────────────────────── */}
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        <SubwayMap
-          key={`${settings.region}:${settings.lines.join(",")}`}
-          region={region}
-          enabledLines={settings.lines}
-          onReady={handleEngineReady}
-          className="min-h-0 flex-1"
-        />
 
         <LineCircles
           lines={playableLines}
           selected={selected}
+          solvedByLine={solvedByLine}
           disabled={!playing}
           onSelect={handleSelectLine}
+          className="mt-4 hidden sm:hidden lg:flex"
         />
+      </div>
 
-        {/*
-          입력 줄은 3칸 그리드다. 맨 오른쪽 칸은 정답/오답 팝업 자리로 늘 비워 둔다 —
-          띄울 때만 자리를 만들면 입력칸이 들썩이고, 위로 띄우면 노선 버튼을 가린다.
-        */}
-        <form
-          className="mx-auto grid w-full max-w-lg grid-cols-[minmax(0,1fr)_auto_4.75rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_6.5rem]"
-          onSubmit={(e) => {
-            e.preventDefault();
-            commit();
-          }}
+      <SubwayMap
+        key={`${settings.region}:${settings.lines.join(",")}`}
+        region={region}
+        enabledLines={settings.lines}
+        onReady={handleEngineReady}
+        className="min-h-0 flex-1 lg:absolute lg:top-0 lg:right-0 lg:bottom-28 lg:left-[304px]"
+      />
+
+      <LineCircles
+        lines={playableLines}
+        selected={selected}
+        solvedByLine={solvedByLine}
+        disabled={!playing}
+        compact={compact}
+        onSelect={handleSelectLine}
+        className="shrink-0 px-2.5 lg:hidden"
+      />
+
+      <AnswerPlate
+        ref={plateRef}
+        line={selectedLine}
+        solved={selected ? (solvedByLine[selected] ?? 0) : 0}
+        disabled={!playing}
+        onSubmit={submit}
+        className={cn(
+          "mt-2.5 shrink-0 lg:absolute lg:inset-x-0 lg:bottom-7 lg:mt-0",
+          compact ? "mb-3" : "mb-[max(0.875rem,env(safe-area-inset-bottom))]",
+          "lg:mb-0",
+        )}
+      />
+
+      {/* ── 보기 설정·테마·나가기 ─────────────────────────────────────────── */}
+      <MapTools className="absolute top-2.5 right-3.5 z-20 hidden lg:flex">
+        <MapTool
+          label="보기 설정"
+          aria-expanded={panel === "view"}
+          onClick={() => setPanel((p) => (p === "view" ? "none" : "view"))}
         >
-          {/*
-            값을 리액트가 들고 있지 않는 이유: 한글 조합 중에 value를 되돌려 쓰면
-            IME가 글자를 다시 밀어 넣어 입력칸이 비워지지 않는다. ref로 읽고 지운다.
-          */}
-          <Input
-            ref={inputRef}
-            defaultValue=""
-            onKeyDown={(e) => {
-              // 조합 중(마지막 글자가 아직 완성 전)인 Enter는 브라우저가 폼 제출로
-              // 넘기지 않는다. 한글로 치면 늘 그 상태라 직접 처리해야 한다.
-              if (e.key !== "Enter") return;
-              e.preventDefault();
-              commit();
-            }}
-            disabled={!playing}
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            placeholder={selected ? `${selected}의 역명` : "노선을 먼저 선택하세요"}
-            aria-label="역명 입력"
-          />
-          {/*
-            pointerdown을 막아 포커스가 입력칸에 그대로 남게 한다.
-            버튼으로 포커스가 옮겨가면 모바일 키보드가 내려갔다 올라오길 반복한다.
-          */}
-          <Button
-            type="submit"
-            disabled={!playing}
-            className="px-5"
-            onPointerDown={(e) => e.preventDefault()}
-          >
-            제출
-          </Button>
+          <Settings2 className="size-5" />
+        </MapTool>
+        <MapTool label="테마 전환" onClick={toggleTheme}>
+          <ThemeIcon />
+        </MapTool>
+        <MapTool label={exitLabel} onClick={onExit}>
+          <X className="size-5" />
+        </MapTool>
+      </MapTools>
 
-          <div aria-live="polite" className="min-w-0">
-            {toast ? (
-              <span
-                className={cn(
-                  "block animate-pop-in truncate rounded-full px-2 py-1 text-center",
-                  "text-[12px] font-bold sm:text-[13px]",
-                  toast.kind === "correct" &&
-                    "bg-[var(--success)]/15 text-[var(--success)]",
-                  toast.kind === "wrong" && "bg-destructive/15 text-destructive",
-                  (toast.kind === "duplicate" || toast.kind === "warning") &&
-                    "bg-[var(--warning)]/18 text-[var(--warning)]",
-                )}
-              >
-                {toast.text}
-              </span>
-            ) : null}
-          </div>
-        </form>
-      </main>
+      {panel === "view" ? (
+        <ViewPopover onClose={() => setPanel("none")}>
+          <ViewSettingsPanel value={view} onChange={setView} />
+        </ViewPopover>
+      ) : null}
 
-      {/* ── 호선별 진행도 ────────────────────────────────────────────────── */}
-      <aside className="hidden w-[218px] shrink-0 xl:block">
-        <Card className="h-full overflow-y-auto p-3 scrollbar-thin">
-          <p className="mb-2.5 text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            호선별
-          </p>
-          <LineProgress lines={playableLines} solvedByLine={solvedByLine} />
-        </Card>
-      </aside>
-
-      <Sheet
-        open={sheet === "view"}
-        onOpenChange={() => setSheet("none")}
-        title="보기 설정"
-      >
+      <Sheet open={panel === "menu"} onOpenChange={() => setPanel("none")} title="메뉴">
         <ViewSettingsPanel value={view} onChange={setView} />
-      </Sheet>
-
-      <Sheet
-        open={sheet === "progress"}
-        onOpenChange={() => setSheet("none")}
-        title="호선별 진행도"
-      >
-        <LineProgress lines={playableLines} solvedByLine={solvedByLine} compact />
+        <div className="mt-3 flex gap-2">
+          <Button variant="secondary" size="lg" className="flex-1" onClick={toggleTheme}>
+            <ThemeIcon className="size-[18px]" />
+            <span className="dark:hidden">어둡게</span>
+            <span className="hidden dark:inline">밝게</span>
+          </Button>
+          <Button variant="secondary" size="lg" className="flex-1" onClick={onExit}>
+            <LogOut className="size-[18px]" />
+            {exitLabel}
+          </Button>
+        </div>
       </Sheet>
 
       {starting && multi ? (
@@ -554,6 +458,37 @@ export function GameScreen({
           onHome={onExit}
         />
       ) : null}
+    </div>
+  );
+}
+
+/** 컴퓨터에서 보기 설정을 여는 작은 창. 바깥을 누르거나 Esc로 닫는다. */
+function ViewPopover({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="hidden lg:block">
+      {/* 노선도는 따로 떨어진 문서라 그 위의 클릭이 여기까지 올라오지 않는다. 막을 깔아 받는다. */}
+      <div className="fixed inset-0 z-10" onClick={onClose} />
+      <div
+        role="dialog"
+        aria-label="보기 설정"
+        className="absolute top-[70px] right-3.5 z-20 w-80 animate-pop-in rounded-3xl bg-card px-5 py-2 ring-1 ring-foreground/13"
+      >
+        {children}
+      </div>
     </div>
   );
 }

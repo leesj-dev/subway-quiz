@@ -5,6 +5,29 @@ const FULL = "1";
 const EXCLUDED_OPACITY = "0.07";
 const GIVE_UP_FILL = "#dc2626";
 
+/** 맞힌 역 이름이 떠오를 때의 글자 크기와, 역 자리에 번지는 고리의 반지름(화면 px). */
+const POP_FONT = { wide: 28, narrow: 23 };
+const POP_RING = 22;
+/** 커진 이름을 원래 자리보다 역에서 얼마나 더 띄울지. */
+const POP_GAP = 9;
+const POP_MS = 1250;
+
+/**
+ * 노선도 문서 안에 넣는 스타일. 페이지의 CSS는 <object> 안까지 닿지 않는다.
+ * 흰 바탕을 걷어 내 화면 바탕색이 그대로 비치게 하고, 글자와 눈금만 테마에 맞춘다.
+ * 색을 직접 칠한 역명(땅따먹기, 못 맞힌 역)은 fill 속성이 있으므로 건드리지 않는다.
+ */
+const THEME_CSS = `
+  svg { --paper: oklch(0.983 0.002 255); --ink: oklch(0.205 0.012 262); }
+  svg.dark { --paper: oklch(0.161 0.009 265); --ink: oklch(0.961 0.003 258); }
+  rect.white { fill: none; }
+  .station:not([fill]) { fill: var(--ink); }
+  svg.dark .mark { fill: var(--paper); }
+  .pop { pointer-events: none; }
+  .pop text { stroke: var(--paper); stroke-width: 3.2px; stroke-linejoin: round; paint-order: stroke; }
+  .pop circle { fill: none; stroke: var(--ink); }
+`;
+
 export type MapEngineHandle = Awaited<ReturnType<typeof createMapEngine>>;
 
 export type StationHit = {
@@ -21,6 +44,13 @@ export type StationHit = {
 export function sliderToOpacity(sliderValue: number) {
   return Math.min(1, sliderValue ** 1.5 / 1000);
 }
+
+type Point = { x: number; y: number };
+
+const centerOf = (b: DOMRect): Point => ({
+  x: b.x + b.width / 2,
+  y: b.y + b.height / 2,
+});
 
 function isRevealed(el: Element) {
   return el.getAttribute("visibility") === "visible";
@@ -46,6 +76,10 @@ export async function createMapEngine(
   svg.setAttribute("width", "100%");
   svg.setAttribute("height", "100%");
   svg.style.maxWidth = "100%";
+
+  const themeStyle = doc.createElementNS("http://www.w3.org/2000/svg", "style");
+  themeStyle.textContent = THEME_CSS;
+  svg.appendChild(themeStyle);
 
   /*
     <object> 안쪽 문서는 바깥 레이아웃보다 한 박자 늦게 자리를 잡는다.
@@ -87,6 +121,9 @@ export async function createMapEngine(
   const transfers = Array.from(
     doc.getElementsByClassName("transfer"),
   ) as SVGElement[];
+
+  // 눈금은 숨길 수 있고, 숨긴 뒤에는 자리를 잴 수 없다. 처음에 한 번 재 둔다.
+  const markSpots = marks.map((m) => centerOf((m as SVGGraphicsElement).getBBox()));
 
   const linesOf = (el: Element) =>
     Array.from(el.classList).filter((c) => c !== "station");
@@ -229,6 +266,9 @@ export async function createMapEngine(
     });
   };
 
+  /** 지금 보이는 자리를 누가 정했나. auto: 고른 호선에 맞춤, home: 전체 보기, user: 직접 옮김. */
+  let framing: "auto" | "home" | "user" = "auto";
+
   let panZoom = startPanZoom();
   pz = panZoom;
 
@@ -251,20 +291,24 @@ export async function createMapEngine(
       return;
     }
 
-    // 사용자가 확대해 둔 상태라면 건드리지 않는다. 모바일에서 주소창이 접혔다 펴질 때마다
-    // 보고 있던 자리로 되돌려 놓으면 게임을 할 수가 없다.
-    //
-    // 반드시 resize() 전에 읽어야 한다 — resize()가 기준 배율을 새로 잡아서
-    // 그 뒤에 읽으면 손대지 않은 지도도 '확대해 둔 상태'로 보인다.
-    const untouched = Math.abs(panZoom.getZoom() - 1) < 0.01;
+    // 사용자가 직접 옮기거나 확대해 둔 상태라면 건드리지 않는다. 모바일에서 주소창이
+    // 접혔다 펴질 때마다 보던 자리를 되돌려 놓으면 게임을 할 수가 없다.
+    // 손대지 않았다면 다시 맞춘다 — 키보드가 올라와 지도가 낮아져도 고른 호선이 다 보여야 한다.
     panZoom.resize();
-    if (untouched) {
-      panZoom.fit();
-      panZoom.center();
-      // 크기가 이제야 잡힌 경우라면, 미리 골라 둔 호선 확대도 여기서 처음 적용된다.
-      if (selected && zoomOnSelect) focusLine(selected);
-    }
+    if (framing === "user") return;
+    panZoom.fit();
+    panZoom.center();
+    if (framing === "auto" && selected && zoomOnSelect) focusLine(selected);
   };
+
+  const onUserMove = (e: Event) => {
+    // 버튼을 누르지 않은 채 커서만 지나간 것은 옮긴 게 아니다.
+    if (e instanceof view.MouseEvent && e.type === "mousemove" && !e.buttons) return;
+    framing = "user";
+  };
+  for (const type of ["mousemove", "wheel", "touchmove"]) {
+    doc.addEventListener(type, onUserMove, { passive: true });
+  }
 
   // svg-pan-zoom은 한 손가락 패닝과 더블탭까지만 처리한다. 두 손가락 확대는 직접 붙인다.
   svg.style.touchAction = "none";
@@ -358,11 +402,137 @@ export async function createMapEngine(
   const sizeObserver = new view.ResizeObserver(refit);
   sizeObserver.observe(svg);
 
+  // ── 정답 효과 ────────────────────────────────────────────────────────────
+  /** 역명이 가리키는 자리. 환승역은 심볼, 나머지는 가장 가까운 눈금. */
+  const spotOf = (el: SVGElement, box: DOMRect, at: Point): Point => {
+    const name = el.id.split("_")[0];
+    const transfer =
+      doc.getElementById(`${name}_환승`) ?? doc.getElementById(`환승역_${name}`);
+    if (transfer) return centerOf((transfer as unknown as SVGGraphicsElement).getBBox());
+
+    const gap = (p: Point) =>
+      Math.hypot(
+        Math.max(at.x + box.x - p.x, 0, p.x - (at.x + box.x + box.width)),
+        Math.max(at.y + box.y - p.y, 0, p.y - (at.y + box.y + box.height)),
+      );
+    let best: Point = { x: at.x + box.x, y: at.y + box.y + box.height / 2 };
+    let bestGap = 30; // 이보다 멀면 그 역의 눈금이 아니다
+    for (const spot of markSpots) {
+      const d = gap(spot);
+      if (d < bestGap) [best, bestGap] = [spot, d];
+    }
+    return best;
+  };
+
+  let finishPop: (() => void) | null = null;
+
+  /** 방금 맞힌 역 이름을 크게 띄웠다가 제자리로 돌려보낸다. */
+  const popStation = (el: SVGElement) => {
+    finishPop?.();
+    if (view.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const text = el as unknown as SVGTextElement;
+    const layer = text.parentNode as SVGGElement | null;
+    const matrix = text.transform.baseVal.consolidate()?.matrix;
+    const { width, height, realZoom } = panZoom.getSizes();
+    if (!layer || !matrix || !realZoom) return;
+
+    const box = text.getBBox();
+    const at = { x: matrix.e, y: matrix.f };
+    const spot = spotOf(el, box, at);
+    const center = { x: at.x + box.x + box.width / 2, y: at.y + box.y + box.height / 2 };
+
+    const ring = POP_RING / realZoom;
+    const gap = POP_GAP / realZoom;
+    const size = parseFloat(view.getComputedStyle(text).fontSize) || 9.5;
+    const font = width < 640 ? POP_FONT.narrow : POP_FONT.wide;
+    const scale = Math.max(1.15, font / (size * realZoom));
+
+    // 이름은 역 반대쪽으로 자란다. 가운데서 자라면 역과 노선을 덮는다.
+    const beside = Math.abs(center.x - spot.x) > box.width / 2;
+    const side = beside
+      ? { x: Math.sign(center.x - spot.x), y: 0 }
+      : { x: 0, y: Math.sign(center.y - spot.y) || 1 };
+    const away = {
+      x: center.x + side.x * ((box.width / 2) * (scale - 1) + gap),
+      y: center.y + side.y * ((box.height / 2) * (scale - 1) + gap),
+    };
+
+    // 화면 가장자리의 역은 이름이 잘리지 않게 안으로 당긴다. 많이 당겨야 하면
+    // 역 위로 겹치므로 위나 아래로 비켜 놓는다.
+    const pan = panZoom.getPan();
+    const inside = (value: number, half: number, offset: number, length: number) => {
+      const min = (10 - offset) / realZoom + half;
+      const max = (length - 10 - offset) / realZoom - half;
+      return min > max ? value : Math.min(max, Math.max(min, value));
+    };
+    const halfHeight = (box.height / 2) * scale;
+    const x = inside(away.x, (box.width / 2) * scale, pan.x, width);
+    if (Math.abs(x - away.x) > ring * 0.5) {
+      away.y = spot.y + (Math.sign(center.y - spot.y) || 1) * (halfHeight + gap * 1.6);
+    }
+    away.x = x;
+    away.y = inside(away.y, halfHeight, pan.y, height);
+
+    const make = (tag: string) => doc.createElementNS("http://www.w3.org/2000/svg", tag);
+    const group = make("g") as SVGGElement;
+    group.setAttribute("class", "pop");
+
+    const circle = make("circle") as SVGCircleElement;
+    circle.setAttribute("r", String(ring));
+    circle.setAttribute("stroke-width", String(3.5 / realZoom));
+
+    const label = make("g") as SVGGElement;
+    const copy = text.cloneNode(true) as SVGTextElement;
+    copy.removeAttribute("id");
+    copy.setAttribute(
+      "transform",
+      `translate(${-(box.x + box.width / 2)} ${-(box.y + box.height / 2)})`,
+    );
+    label.append(copy);
+    group.append(circle, label);
+    layer.append(group);
+    text.style.opacity = "0";
+
+    const place = (p: Point, k: number) => `translate(${p.x}px, ${p.y}px) scale(${k})`;
+    circle.animate(
+      [
+        { transform: place(spot, 0.3), opacity: 0.6 },
+        { transform: place(spot, 1), opacity: 0.45, offset: 0.35 },
+        { transform: place(spot, 1.25), opacity: 0 },
+      ],
+      { duration: POP_MS * 0.8, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" },
+    );
+    const flight = label.animate(
+      [
+        { transform: place(center, 0.8), easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        { transform: place(away, scale), offset: 0.24 },
+        {
+          transform: place(away, scale),
+          offset: 0.72,
+          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+        },
+        { transform: place(center, 1) },
+      ],
+      { duration: POP_MS, fill: "both" },
+    );
+
+    const done = () => {
+      if (finishPop === done) finishPop = null;
+      group.remove();
+      text.style.opacity = FULL;
+    };
+    finishPop = done;
+    flight.onfinish = done;
+  };
+
   applyLines();
 
   return {
     destroy() {
       sizeObserver.disconnect();
+      for (const type of ["mousemove", "wheel", "touchmove"]) {
+        doc.removeEventListener(type, onUserMove);
+      }
       doc.removeEventListener("touchstart", onTouchStart);
       doc.removeEventListener("touchmove", onTouchMove);
       doc.removeEventListener("touchend", onTouchEnd);
@@ -378,9 +548,20 @@ export async function createMapEngine(
     // 원본 viewBox 밖에 삐져나온 요소가 있으면 배율이 어긋난다.
     resize: refit,
 
-    zoomIn: () => panZoom.zoomIn(),
-    zoomOut: () => panZoom.zoomOut(),
+    setDark(dark: boolean) {
+      svg.classList.toggle("dark", dark);
+    },
+
+    zoomIn: () => {
+      framing = "user";
+      panZoom.zoomIn();
+    },
+    zoomOut: () => {
+      framing = "user";
+      panZoom.zoomOut();
+    },
     resetZoom: () => {
+      framing = "home";
       panZoom.reset();
       panZoom.fit();
       panZoom.center();
@@ -407,11 +588,9 @@ export async function createMapEngine(
     selectLine(lineId: string | null) {
       selected = lineId && enabled.has(lineId) ? lineId : null;
       applyLines();
-      if (selected && zoomOnSelect) focusLine(selected);
-    },
-
-    focusSelected() {
-      if (selected && zoomOnSelect) focusLine(selected);
+      if (!selected || !zoomOnSelect) return;
+      framing = "auto";
+      focusLine(selected);
     },
 
     /** 입력 후보들 중 해당 호선에 실제로 존재하고 아직 안 맞힌 역을 찾는다. */
@@ -425,14 +604,18 @@ export async function createMapEngine(
       return null;
     },
 
-    /** 정답 처리. color를 주면 그 색으로 칠한다(땅따먹기에서 차지한 사람 색). */
-    reveal(id: string, color?: string) {
+    /**
+     * 정답 처리. color를 주면 그 색으로 칠한다(땅따먹기에서 차지한 사람 색).
+     * pop은 내가 방금 맞힌 역에만 준다.
+     */
+    reveal(id: string, { color, pop }: { color?: string; pop?: boolean } = {}) {
       const el = doc.getElementById(id) as SVGElement | null;
       if (!el) return;
       el.setAttribute("visibility", "visible");
       el.style.opacity = FULL;
       if (color) el.setAttribute("fill", color);
       else el.removeAttribute("fill");
+      if (pop) popStation(el);
     },
 
     /** 게임 종료 — 못 맞힌 역을 빨갛게 드러낸다. 빠진 호선의 역은 건드리지 않는다. */
