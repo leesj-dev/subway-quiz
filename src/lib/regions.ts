@@ -70,7 +70,7 @@ export const REGIONS: Record<RegionId, Region> = {
     groups: [
       numbered(9),
       {
-        label: "광역·인천1",
+        label: "광역",
         lines: [
           "경강선",
           "경의·중앙선",
@@ -79,7 +79,6 @@ export const REGIONS: Record<RegionId, Region> = {
           "서해선",
           "수인·분당선",
           "신분당선",
-          "인천1호선",
           "GTX-A",
         ],
       },
