@@ -21,20 +21,17 @@ const guards: (() => void)[] = [];
 export const toPath = (pathname: string): Path =>
   PATHS.find((path) => path === pathname) ?? "/";
 
-/** 주소에 적힌 방 코드. 내 기록 화면의 ?code=는 구글 로그인에서 돌아온 것이라 읽지 않는다. */
+/** 방 주소에 적힌 코드. 내 기록 화면의 ?code=는 구글 로그인에서 돌아온 것이라 읽지 않는다. */
 export const getRoomCode = () =>
-  window.location.pathname === "/records"
-    ? ""
-    : (new URLSearchParams(window.location.search).get("code") ?? "")
+  window.location.pathname === "/room"
+    ? (new URLSearchParams(window.location.search).get("code") ?? "")
         .toUpperCase()
         .replace(/[^A-Z]/g, "")
-        .slice(0, 6);
+        .slice(0, 6)
+    : "";
 
-/** 주소가 가리키는 화면. 예전 초대 링크는 `/?code=ABCDEF` 꼴이다. */
-const located = (): Path => {
-  const path = toPath(window.location.pathname);
-  return path === "/" && getRoomCode() ? "/room" : path;
-};
+/** 주소가 가리키는 화면. */
+const located = () => toPath(window.location.pathname);
 
 const homeBehind = () =>
   Boolean((window.history.state as Record<string, unknown> | null)?.[HOME_BEHIND]);

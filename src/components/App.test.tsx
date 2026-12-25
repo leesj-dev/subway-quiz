@@ -83,7 +83,7 @@ test("설정 화면의 주소를 열면 적힌 지역으로 시작한다", async
 });
 
 test("초대 링크를 열면 방 코드가 적힌 참가 화면이 나온다", async () => {
-  await openApp("/?code=abcdef");
+  await openApp("/room?code=abcdef");
   expect(screen.getByDisplayValue("ABCDEF")).toBeTruthy();
   expect(server.syncMatch).not.toHaveBeenCalled();
 });
