@@ -3,13 +3,13 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/(setup|play|multi|room)",
+      "source": "/(setup|play|multi|room|records)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/(setup|play|multi|room)",
+      "source": "/(setup|play|multi|room|records)",
       "headers": [
         {
           "key": "X-Robots-Tag",

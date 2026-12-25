@@ -1,11 +1,18 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { defaultSettings } from "@/lib/game";
 import type { MatchSnapshot } from "@/lib/match";
 
 /* 주소와 저장해 둔 방으로 앱을 열었을 때 맞는 화면이 나오는지 본다. 서버만 가짜다. */
-const server = vi.hoisted(() => ({ syncMatch: vi.fn(), leaveMatch: vi.fn() }));
+const server = vi.hoisted(() => ({
+  syncMatch: vi.fn(),
+  leaveMatch: vi.fn(),
+  joinMatch: vi.fn(),
+  kickPlayer: vi.fn(),
+  setMatchPublic: vi.fn(),
+  listMatches: vi.fn(),
+}));
 vi.mock("@/lib/match", async (original) => ({ ...(await original<object>()), ...server }));
 // jsdom에는 캔버스가 없다.
 vi.mock("@/components/HomeScene", () => ({ HomeScene: () => null }));
@@ -13,6 +20,7 @@ vi.mock("@/lib/supabase", () => {
   const channel = { on: () => channel, subscribe: () => channel, send: async () => {} };
   return {
     isMultiplayerConfigured: true,
+    ACCOUNT_KEY: "sq:auth",
     getSupabase: () => ({ channel: () => channel, removeChannel: async () => {} }),
   };
 });
@@ -21,6 +29,7 @@ const lobby = (): MatchSnapshot => ({
   now: Date.now(),
   code: "ABCDEF",
   hostId: "me",
+  isPublic: false,
   settings: { ...defaultSettings("daejeon"), mode: "versus" },
   status: "lobby",
   round: 1,
@@ -56,6 +65,10 @@ beforeEach(() => {
   localStorage.clear();
   server.syncMatch.mockReset().mockImplementation(async () => lobby());
   server.leaveMatch.mockReset().mockResolvedValue(null);
+  server.joinMatch.mockReset().mockImplementation(async () => lobby());
+  server.kickPlayer.mockReset().mockImplementation(async () => lobby());
+  server.setMatchPublic.mockReset().mockImplementation(async () => ({ ...lobby(), isPublic: true }));
+  server.listMatches.mockReset().mockResolvedValue([]);
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
 });
@@ -94,4 +107,34 @@ test("다른 방의 초대 링크를 열면 하던 방으로 돌아가지 않는
   await openApp("/room?code=ZZZZZZ", "ABCDEF");
   expect(screen.getByDisplayValue("ZZZZZZ")).toBeTruthy();
   expect(server.syncMatch).not.toHaveBeenCalled();
+});
+
+test("공개방 목록에서 누른 방에 들어간다", async () => {
+  server.listMatches.mockResolvedValue([
+    { code: "QWERTY", mode: "versus", region: "daejeon", lines: ["1호선"], minutes: 3, host: "철수", players: 2 },
+  ]);
+  await openApp("/multi");
+  await act(async () => void fireEvent.click(await screen.findByText("철수")));
+  expect(server.joinMatch.mock.calls[0][0]).toBe("QWERTY");
+  expect(await screen.findByText("대기실")).toBeTruthy();
+});
+
+test("방장은 물어본 뒤에 참가자를 내보낸다", async () => {
+  await openApp("/room?code=ABCDEF", "ABCDEF");
+  await screen.findByText("대기실");
+  expect(screen.queryByLabelText("나 내보내기")).toBeNull();
+  await act(async () => void fireEvent.click(screen.getByLabelText("너 내보내기")));
+  expect(server.kickPlayer).not.toHaveBeenCalled();
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "내보내기" })));
+  expect(server.kickPlayer.mock.calls[0][2]).toBe("you");
+});
+
+test("방장이 공개방으로 바꾸면 한 번만 보내고 켜진다", async () => {
+  server.syncMatch.mockImplementation(async () => lobby());
+  await openApp("/room?code=ABCDEF", "ABCDEF");
+  const toggle = await screen.findByRole("switch", { name: "공개방" });
+  await act(async () => void fireEvent.click(toggle));
+  expect(server.setMatchPublic).toHaveBeenCalledOnce();
+  expect(server.setMatchPublic.mock.calls[0][2]).toBe(true);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
 });

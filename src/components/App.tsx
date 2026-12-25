@@ -5,8 +5,10 @@ import { GameScreen } from "@/components/GameScreen";
 import { HomeScreen } from "@/components/screens/HomeScreen";
 import { LobbyScreen } from "@/components/screens/LobbyScreen";
 import { MultiEntryScreen } from "@/components/screens/MultiEntryScreen";
+import { RecordsScreen } from "@/components/screens/RecordsScreen";
 import { SetupScreen } from "@/components/screens/SetupScreen";
 import { Button } from "@/components/ui/button";
+import { startAccount } from "@/lib/account";
 import {
   defaultSettings,
   randomPlayerName,
@@ -45,7 +47,13 @@ function resumeMatch(name: string) {
 }
 
 const noSubscribe = () => () => {};
-const NO_MATCH: MatchState = { match: null, closed: false, connected: true, error: null };
+const NO_MATCH: MatchState = {
+  match: null,
+  closed: false,
+  kicked: false,
+  connected: true,
+  error: null,
+};
 
 export function App() {
   const path = useSyncExternalStore(subscribe, getPath);
@@ -63,10 +71,12 @@ export function App() {
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { match, closed, connected, error: matchError } = useSyncExternalStore(
+  const { match, closed, kicked, connected, error: matchError } = useSyncExternalStore(
     session?.subscribe ?? noSubscribe,
     session?.getState ?? (() => NO_MATCH),
   );
+
+  useEffect(() => void startAccount(), []);
 
   // 주소에도 방 코드를 남긴다. 주소창을 그대로 복사해 보내도 초대가 된다.
   useEffect(() => {
@@ -116,7 +126,7 @@ export function App() {
   if (session) {
     if (closed) {
       return (
-        <Notice title="종료된 방입니다" onHome={exit} />
+        <Notice title={kicked ? "방장이 내보냈습니다" : "종료된 방입니다"} onHome={exit} />
       );
     }
     if (!match) return <Waiting />;
@@ -128,6 +138,8 @@ export function App() {
           connected={connected}
           error={matchError}
           onChange={session.configure}
+          onPublicChange={session.setPublic}
+          onKick={(player) => void session.kick(player)}
           onStart={session.begin}
           onLeave={leave}
         />
@@ -208,6 +220,8 @@ export function App() {
     );
   }
 
+  if (path === "/records") return <RecordsScreen onBack={exit} />;
+
   return (
     <HomeScreen
       region={soloSettings.region}
@@ -221,6 +235,7 @@ export function App() {
         setError(null);
         open("/multi");
       }}
+      onRecords={() => open("/records")}
       multiDisabled={!isMultiplayerConfigured}
     />
   );

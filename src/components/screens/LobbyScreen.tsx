@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check, Link2, Loader2, Play, Share } from "lucide-react";
+import { Check, Link2, Loader2, Play, Share, X } from "lucide-react";
 
 import { LineOptions, RuleOptions } from "@/components/GameOptions";
 import { LostNotice } from "@/components/LostNotice";
 import { ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/confirm";
 import { Segmented } from "@/components/ui/segmented";
+import { Switch } from "@/components/ui/switch";
 import {
   MULTI_MODE_INFO,
   withRegion,
@@ -25,6 +27,8 @@ export function LobbyScreen({
   connected,
   error,
   onChange,
+  onPublicChange,
+  onKick,
   onStart,
   onLeave,
 }: {
@@ -32,10 +36,12 @@ export function LobbyScreen({
   connected: boolean;
   error: string | null;
   onChange: (next: MatchSettings) => void;
+  onPublicChange: (next: boolean) => Promise<unknown>;
+  onKick: (player: string) => void;
   onStart: () => Promise<void>;
   onLeave: () => void;
 }) {
-  const { code, players, isHost, settings } = match;
+  const { code, players, isHost, isPublic, settings } = match;
   const { mode } = settings;
   const region = REGIONS[settings.region];
 
@@ -58,6 +64,14 @@ export function LobbyScreen({
     } catch {
       /* 공유 창을 그냥 닫았거나 클립보드가 막힌 브라우저 — 코드는 화면에 그대로 보인다 */
     }
+  };
+
+  // 스위치는 누르자마자 움직이고, 서버가 답하면 서버의 값을 따른다.
+  const [turning, setTurning] = useState<boolean | null>(null);
+  const changePublic = async (next: boolean) => {
+    setTurning(next);
+    await onPublicChange(next);
+    setTurning(null);
   };
 
   const start = async () => {
@@ -132,7 +146,24 @@ export function LobbyScreen({
         </Button>
       </div>
 
-      <PlayerList players={players} />
+      <PlayerList players={players} me={match.me.id} onKick={isHost ? onKick : undefined} />
+
+      {isHost ? (
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <p className="text-[17px] leading-snug font-bold tracking-tight">
+            공개방
+            <span className="block text-sm font-normal tracking-normal text-muted-foreground">
+              코드를 몰라도 목록에서 들어올 수 있습니다.
+            </span>
+          </p>
+          <Switch
+            aria-label="공개방"
+            checked={turning ?? isPublic}
+            disabled={turning !== null}
+            onCheckedChange={(next) => void changePublic(next)}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-5">
         {isHost ? (
@@ -175,7 +206,18 @@ type Players = MatchView["players"];
 const LEAVE_MS = 180;
 
 /** 방에 있는 사람들. 들어오면 튀어나오고, 나가면 사라진 뒤 옆 이름이 그 자리로 당겨진다. */
-function PlayerList({ players }: { players: Players }) {
+function PlayerList({
+  players,
+  me,
+  onKick,
+}: {
+  players: Players;
+  me: string;
+  /** 방장에게만 있다. */
+  onKick?: (player: string) => void;
+}) {
+  const [kicking, setKicking] = useState<Players[number] | null>(null);
+  const [asking, setAsking] = useState(false);
   const [shown, setShown] = useState(players);
   const [latest, setLatest] = useState(players);
   if (latest !== players) {
@@ -223,30 +265,59 @@ function PlayerList({ players }: { players: Players }) {
   }, [shown]);
 
   return (
-    <ul
-      ref={listRef}
-      className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight"
-    >
-      {shown.map((p) => (
-        <li
-          key={p.id}
-          data-player={p.id}
-          aria-hidden={!here.has(p.id)}
-          className={cn(
-            "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-3.5 py-2 leading-tight transition-opacity",
-            !p.online && "opacity-45",
-            !here.has(p.id) ? "animate-pop-out" : !first.has(p.id) && "animate-join",
-          )}
-        >
-          <span className="size-[0.75em] shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
-          <span className="truncate">{p.name}</span>
-          <span className="shrink-0 text-muted-foreground empty:hidden">
-            {[p.isHost && "방장", !p.online && "연결 끊김"]
-              .filter(Boolean)
-              .join(", ")}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul
+        ref={listRef}
+        className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight"
+      >
+        {shown.map((p) => (
+          <li
+            key={p.id}
+            data-player={p.id}
+            aria-hidden={!here.has(p.id)}
+            className={cn(
+              "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-3.5 py-2 leading-tight transition-opacity",
+              !p.online && "opacity-45",
+              !here.has(p.id) ? "animate-pop-out" : !first.has(p.id) && "animate-join",
+            )}
+          >
+            <span className="size-[0.75em] shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+            <span className="truncate">{p.name}</span>
+            <span className="shrink-0 text-muted-foreground empty:hidden">
+              {[p.isHost && "방장", !p.online && "연결 끊김"]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
+            {onKick && p.id !== me && here.has(p.id) ? (
+              <button
+                type="button"
+                aria-label={`${p.name} 내보내기`}
+                title="내보내기"
+                onClick={() => {
+                  setKicking(p);
+                  setAsking(true);
+                }}
+                // 보이는 것보다 넓게 눌린다.
+                className="relative -mr-1 grid size-5 shrink-0 touch-manipulation place-items-center rounded-full text-muted-foreground after:absolute after:-inset-2 hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <Confirm
+        open={asking}
+        onOpenChange={setAsking}
+        title={`${kicking?.name ?? ""} 님을 내보낼까요?`}
+        description="이 방에 다시 들어올 수 없습니다."
+        confirmLabel="내보내기"
+        cancelLabel="취소"
+        onConfirm={() => {
+          setAsking(false);
+          if (kicking) onKick?.(kicking.id);
+        }}
+      />
+    </>
   );
 }

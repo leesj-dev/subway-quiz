@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, Loader2, LogIn, Plus } from "lucide-react";
 
 import { MapPreview } from "@/components/MapPreview";
+import { OpenMatches, useOpenMatches } from "@/components/OpenMatches";
 import { FieldLabel, PreviewArea, ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
 import { REGIONS, type RegionId } from "@/lib/regions";
@@ -32,6 +33,9 @@ export function MultiEntryScreen({
   onBack: () => void;
 }) {
   const [code, setCode] = useState(initialCode);
+  /** 목록에서 누른 방. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const matches = useOpenMatches();
   const canEnter = busy === null && name.trim() !== "";
   const canJoin = canEnter && code.length === CODE_LENGTH;
 
@@ -41,13 +45,39 @@ export function MultiEntryScreen({
       backLabel="처음으로"
       onBack={onBack}
       aside={
-        <PreviewArea>
-          <MapPreview
-            region={region}
-            lines={REGIONS[region].lines.map((l) => l.id)}
-            className="size-full"
-          />
-        </PreviewArea>
+        <section className="mt-7 flex flex-1 flex-col lg:mt-0">
+          {matches ? (
+            <h2 className="mb-1.5 text-[15px] leading-tight font-bold tracking-tight lg:mb-3 lg:text-xl">
+              공개방
+            </h2>
+          ) : null}
+          {matches?.length ? (
+            <div className="lg:scrollbar-thin lg:max-h-[76svh] lg:max-w-[560px] lg:overflow-y-auto">
+              <OpenMatches
+                matches={matches}
+                joining={busy === "join" ? picked : null}
+                disabled={!canEnter}
+                onJoin={(next) => {
+                  setPicked(next);
+                  onJoin(next);
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              {matches ? (
+                <p className="text-[15px] text-muted-foreground">지금 열린 방이 없습니다.</p>
+              ) : null}
+              <PreviewArea>
+                <MapPreview
+                  region={region}
+                  lines={REGIONS[region].lines.map((l) => l.id)}
+                  className="size-full"
+                />
+              </PreviewArea>
+            </>
+          )}
+        </section>
       }
       footer={
         // 코드를 다 적었으면(초대 링크로 들어온 경우 포함) 할 일은 참가다.

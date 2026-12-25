@@ -53,6 +53,13 @@ npm run build   # 타입 검사 후 dist/에 빌드
 배포는 Vercel. 주소 처리는 `vercel.json`에 있고, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 환경변수만 넣으면 됩니다. 이름은 Next.js를 쓰던 때 등록한 것을 그대로 씁니다.
 
+DB는 `supabase/migrations/`를 번호 순서대로 적용합니다. 새 앱보다 먼저 적용해야 합니다.
+
+구글 로그인을 쓰려면 아래 두 가지를 설정합니다. 하지 않으면 로그인 버튼이 뜨지 않을 뿐 나머지는 그대로 동작합니다.
+
+1. Google Cloud에서 OAuth 클라이언트(웹)를 만들고, 승인된 리디렉션 URI에 `https://<프로젝트>.supabase.co/auth/v1/callback`을 넣습니다.
+2. Supabase 대시보드의 Authentication에서 Google을 켜 클라이언트 ID와 비밀번호를 넣고, Redirect URLs에 `https://subway.leesj.me/records`를 추가합니다.
+
 화면을 새로 추가하면 `src/lib/navigation.ts`와 `vercel.json`의 주소 목록에 함께 넣어야 합니다.
 
 ## 게임 방식
@@ -71,9 +78,27 @@ npm run build   # 타입 검사 후 dist/에 빌드
 
 결과 화면에서 점수와 노선별 진행도를 이미지로 만들어 공유하거나 저장합니다. 역 이름은 담지 않습니다.
 
+### 내 기록
+
+판을 끝까지 하면 시각, 설정, 점수, 걸린 시간, 못 맞힌 역, 멀티플레이 등수를 남깁니다. 도중에 나간 판과 틀린 역만
+다시 푼 판은 남기지 않습니다. 이것으로 요약, 최고기록 그래프, 최근 플레이, 자주 못 맞힌 역을 보여 줍니다.
+최근 3,000판까지 두며, 저장하는 모양은 `src/lib/plays.ts`에 있습니다.
+
+### 배지
+
+한 판에 노선이나 지역의 모든 역을 맞히거나, 위치 맞히기에서 10·30·50역을 넘기지 않고 이어서 맞히거나,
+멀티플레이에서 단독 1등을 하면 얻습니다. 배지의 종류와 조건은 `src/lib/badges.ts`에 있습니다.
+
+### 로그인
+
+구글 로그인은 선택입니다. 기록은 늘 브라우저에 먼저 저장되고, 로그인하면 서버의 기록과 합칩니다.
+점수는 높은 쪽, 배지는 먼저 얻은 쪽을 남기고, 판 기록은 서로 없는 것만 주고받습니다. 로그아웃하면 다른 사람의 기록과 섞이지 않게 그 기기의 기록을 지웁니다.
+
 ### 멀티플레이
 
 로그인 없이 방을 만들고, 초대 링크나 6자리 코드로 참가합니다. 최대 6명까지 참가할 수 있습니다.
+방장이 공개방으로 바꾸면 멀티플레이 화면의 목록에도 뜹니다. 시작한 방, 꽉 찬 방, 방장이 자리를 비운 방은 목록에서 빠집니다.
+방장은 대기실에서 참가자를 내보낼 수 있고, 내보낸 사람은 그 방에 다시 들어오지 못합니다.
 
 - **땅따먹기**: 역 이름을 먼저 입력한 사람이 그 역을 차지합니다.
   차지한 역은 해당 참가자의 색으로 표시됩니다.
@@ -137,10 +162,11 @@ src/
     AnswerPlate.tsx    역 이름 입력칸 (한글 조합 처리 포함)
     ResultScreen.tsx   결과 화면
     ShareSheet.tsx     결과 이미지 미리보기 · 공유 · 저장 · 복사
+    ScoreChart.tsx     내 기록의 점수 그래프
     ErrorScreen.tsx    예상 못 한 오류가 났을 때
     TitleMark.tsx      처음 화면 제목 (리틱체 Wide Bold의 외곽선)
     GameOptions.tsx    싱글/멀티가 공유하는 판 설정
-    screens/           처음 화면 · 설정 · 멀티 입구 · 대기실
+    screens/           처음 화면 · 설정 · 멀티 입구 · 대기실 · 내 기록
     ui/                버튼 · 시트 · 확인창 · 스위치 등. 동작은 Base UI, 모양은 직접 정함
   lib/
     homeScene.ts       처음 화면 배경 (노선도와 열차를 캔버스에 그림). React에 의존하지 않음
@@ -152,16 +178,21 @@ src/
     regions.ts         지역별 메타와 입력 해석
     quiz.ts            위치 맞히기의 출제와 채점
     shareImage.ts      결과 이미지 그리기 (캔버스). React에 의존하지 않음
+    badges.ts          배지의 종류와 얻는 조건
+    progress.ts        브라우저에 저장된 최고기록과 배지
+    plays.ts           판마다의 기록과 통계. React에 의존하지 않음
+    account.ts         구글 로그인과 기록 동기화. React에 의존하지 않음
     match.ts           멀티플레이 서버 함수 호출
     matchSession.ts    방 연결 관리 (상태 동기화 · 답안 전송). React에 의존하지 않음
     data/generated.ts  스크립트가 만드는 정적 데이터 (직접 고치지 않음)
 public/maps/           노선도 SVG
 assets/circles/        노선 심볼 원본
 public/share.png       링크 미리보기 이미지
+public/privacy.html    개인정보처리방침 (앱과 따로 뜸)
 public/404.html        없는 주소로 들어왔을 때 (앱과 따로 뜸)
 public/manifest.webmanifest  홈 화면에 추가할 때 쓰는 이름과 아이콘
 scripts/               노선도 전처리와 미리보기 이미지 원본 (한 번 돌리고 결과를 커밋)
-supabase/migrations/   멀티플레이 스키마
+supabase/migrations/   멀티플레이와 로그인한 사람의 기록 스키마
 ```
 
 모든 노선도는 같은 class 규약을 씁니다.

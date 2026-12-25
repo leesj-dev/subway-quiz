@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { House, ListRestart, LogOut, Map as MapIcon, RotateCcw, Share2 } from "lucide-react";
 
+import { BadgeIcon } from "@/components/BadgeIcon";
 import { LineSymbol } from "@/components/LineSymbol";
 import { MiniTrain } from "@/components/MiniTrain";
 import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
+import { badgeOf } from "@/lib/badges";
 import type { LineMeta } from "@/lib/data/generated";
 import { guardBack, stay } from "@/lib/navigation";
 import type { ShareCard } from "@/lib/shareImage";
@@ -41,6 +43,7 @@ export function ResultScreen({
   solved,
   total,
   previousBest,
+  newBadges = [],
   players,
   shares,
   initialLine,
@@ -64,6 +67,8 @@ export function ResultScreen({
   total: number;
   /** 같은 설정으로 세운 이전 최고 기록. 멀티플레이면 null. */
   previousBest: number | null;
+  /** 이 판에서 처음 얻은 배지. */
+  newBadges?: string[];
   players?: ResultPlayer[];
   /** 땅따먹기: 노선마다 누가 몇 역을 차지했는지. 막대를 그 사람들 색으로 나눠 칠한다. */
   shares?: Record<string, { color: string; count: number }[]>;
@@ -128,7 +133,7 @@ export function ResultScreen({
     retryCount > 0 && onRetryMissed ? (
       <Button size="lg" variant="secondary" className="w-full" onClick={onRetryMissed}>
         <ListRestart />
-        틀린 역만 다시 ({retryCount})
+        틀린 역만 다시 풀기 ({retryCount})
       </Button>
     ) : null;
 
@@ -202,6 +207,8 @@ export function ResultScreen({
               ) : null}
             </p>
           ) : null}
+
+          {newBadges.length > 0 ? <NewBadges ids={newBadges} /> : null}
 
           {ranked ? (
             <ol className="-mx-2 mt-6 flex min-h-0 flex-col gap-0.5 overflow-y-auto text-base font-bold tracking-tight">
@@ -332,6 +339,33 @@ export function ResultScreen({
         onOpenChange={(open) => (open ? setSharing(true) : closeShare())}
       />
     </div>
+  );
+}
+
+/** 많이 얻었을 때 이만큼만 펴 보이고 나머지는 수로 적는다. */
+const BADGES_SHOWN = 4;
+
+function NewBadges({ ids }: { ids: string[] }) {
+  const rest = ids.length - BADGES_SHOWN;
+  return (
+    <section className="mt-5">
+      <h3 className="text-[15px] leading-tight font-bold tracking-tight">새 배지</h3>
+      <ul className="mt-2 flex flex-wrap items-center gap-1.5 text-[15px] font-bold tracking-tight">
+        {ids.slice(0, BADGES_SHOWN).map((id) => {
+          const badge = badgeOf(id);
+          return badge ? (
+            <li
+              key={id}
+              className="flex animate-pop-in items-center gap-2 rounded-full bg-secondary py-1.5 pr-3.5 pl-1.5 leading-tight"
+            >
+              <BadgeIcon badge={badge} className="size-7" />
+              {badge.label}
+            </li>
+          ) : null;
+        })}
+        {rest > 0 ? <li className="px-1 text-muted-foreground">외 {rest}개</li> : null}
+      </ul>
+    </section>
   );
 }
 

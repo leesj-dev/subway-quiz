@@ -8,6 +8,7 @@ import {
   type AnswerPlateHandle,
   type Feedback,
 } from "@/components/AnswerPlate";
+import { Crumbs } from "@/components/Crumbs";
 import { LineList, LineRail, RAIL_FITS } from "@/components/LinePicker";
 import { LostNotice } from "@/components/LostNotice";
 import { MapTool, MapTools } from "@/components/MapTools";
@@ -19,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { RollingCount } from "@/components/ui/rolling-number";
 import { Sheet } from "@/components/ui/sheet";
+import { syncAccount } from "@/lib/account";
+import { solvedBadges, streakBadges, winBadges } from "@/lib/badges";
 import {
   DEFAULT_VIEW,
   MULTI_MODE_INFO,
@@ -29,6 +32,8 @@ import {
 } from "@/lib/game";
 import type { MapEngineHandle } from "@/lib/mapEngine";
 import { guardBack, stay } from "@/lib/navigation";
+import { addPlay } from "@/lib/plays";
+import { addBadges } from "@/lib/progress";
 import { askedLines, isAnswer, shuffle, type Question } from "@/lib/quiz";
 import { countStations, REGIONS, resolveStationIds } from "@/lib/regions";
 import type { MatchSession, MatchView } from "@/lib/matchSession";
@@ -242,6 +247,20 @@ export function GameScreen({
     }
   }, [engine, isTerritory, multi]);
 
+  // ── 배지 ─────────────────────────────────────────────────────────────────
+  // 노선을 다 맞힌 순간에 준다. 그 뒤에 판을 그만두어도 남는다. 틀린 역만 다시 푸는 판에서는 주지 않는다.
+  const earned = useRef<string[]>([]);
+  /** 결과 화면에 보여 줄, 이 판에서 처음 얻은 배지. */
+  const [newBadges, setNewBadges] = useState<string[]>([]);
+  const award = useCallback((ids: string[]) => {
+    earned.current.push(...addBadges(ids));
+  }, []);
+  /** 위치 맞히기에서 넘기지 않고 이어서 맞힌 수. */
+  const streak = useRef(0);
+  useEffect(() => {
+    if (solved > 0 && !only) award(solvedBadges(settings.region, solvedByLine, solved));
+  }, [award, only, settings.region, solvedByLine, solved]);
+
   // ── 종료 처리 ────────────────────────────────────────────────────────────
   const [previousBest] = useState(() =>
     multi || only ? null : readHighScore(settings, soloMode),
@@ -267,19 +286,83 @@ export function GameScreen({
     if (!engine) return;
     setEnded(true);
     setSelected(null);
+    let missedIds: string[];
     if (isLocate) {
       // 묻는 도중에 시간이 다 됐으면 그 역도 못 맞힌 것이다. 묻지 않은 역은 드러내지 않는다.
       const left = question && !between ? [...skipped, question] : skipped;
       engine.ask(null);
       if (question && !between) engine.reveal(question.id, { missed: true });
       setSkipped(left);
-      setMissed(engine.missedByLine(new Set(left.map(({ id }) => id))));
+      missedIds = left.map(({ id }) => id);
+      setMissed(engine.missedByLine(new Set(missedIds)));
     } else {
+      const found = new Set(
+        isTerritory ? multi.answers.map((a) => a.station) : myAnswers.map(({ id }) => id),
+      );
+      missedIds = engine
+        .stationsInPlay()
+        .filter(({ id }) => !found.has(id))
+        .map(({ id }) => id);
       setMissed(engine.missedByLine());
       engine.revealMissed();
     }
-    if (!multi && !only) writeHighScore(settings, solvedRef.current, soloMode);
-  }, [engine, multi, only, settings, soloMode, isLocate, question, between, skipped]);
+    if (multi) {
+      award(
+        winBadges(
+          multi.settings.mode,
+          multi.players.map((p) => ({ score: p.score, isMe: p.id === multi.me.id })),
+        ),
+      );
+    } else if (!only) {
+      writeHighScore(settings, solvedRef.current, soloMode);
+    }
+    // 틀린 역만 다시 푼 판은 다른 판과 견줄 수 없어 남기지 않는다.
+    if (!only && endsAt !== null) {
+      const at = Math.min(Date.now(), endsAt);
+      const startedAt = multi ? multi.startsAt : endsAt - settings.minutes * 60_000;
+      const score = solvedRef.current;
+      const rivals = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
+      addPlay({
+        // 끝난 방을 새로고침해도 같은 판인 줄 알 수 있게 방과 회차로 짓는다.
+        id: multi
+          ? `${multi.code}:${multi.round}:${multi.me.id}`
+          : crypto.randomUUID(),
+        at,
+        mode: multi ? multi.settings.mode : soloMode,
+        region: settings.region,
+        lines: settings.lines,
+        minutes: settings.minutes,
+        seconds: Math.max(0, Math.round((at - (startedAt ?? at)) / 1000)),
+        score,
+        total: isLocate ? score + missedIds.length : total,
+        before: previousBest ?? 0,
+        missed: missedIds,
+        ...(rivals.length > 0 && {
+          rank: 1 + rivals.filter((p) => p.score > score).length,
+          tied: rivals.some((p) => p.score === score),
+          players: rivals.length + 1,
+        }),
+      });
+    }
+    setNewBadges([...earned.current]);
+    void syncAccount();
+  }, [
+    award,
+    engine,
+    multi,
+    only,
+    settings,
+    soloMode,
+    isLocate,
+    isTerritory,
+    question,
+    between,
+    skipped,
+    myAnswers,
+    endsAt,
+    total,
+    previousBest,
+  ]);
   const finishRef = useRef(finish);
   useEffect(() => {
     finishRef.current = finish;
@@ -360,6 +443,8 @@ export function GameScreen({
         }
         engine.reveal(question.id, { pop: true });
         setLocalAnswers((prev) => [...prev, { id: question.id, lines: question.lines }]);
+        streak.current += 1;
+        if (!only) award(streakBadges(streak.current));
         setBetween(true);
         flash({ kind: "correct", word: raw });
         return;
@@ -411,12 +496,26 @@ export function GameScreen({
       }
       flash({ kind: "correct", word: raw });
     },
-    [engine, playing, selected, region, flash, isTerritory, multi, isLocate, question, between],
+    [
+      engine,
+      playing,
+      selected,
+      region,
+      flash,
+      isTerritory,
+      multi,
+      isLocate,
+      question,
+      between,
+      only,
+      award,
+    ],
   );
 
   const skip = () => {
     if (!engine || !playing || !question || between) return;
     engine.reveal(question.id, { missed: true, pop: true });
+    streak.current = 0;
     setSkipped((prev) => [...prev, question]);
     setBetween(true);
     flash({ kind: "duplicate", word: question.name, label: "정답" });
@@ -760,9 +859,10 @@ export function GameScreen({
         {starting && multi ? (
           <div className="fixed inset-0 z-40 grid place-items-center bg-background/95 text-center font-bold">
             <div>
-              <p className="text-lg tracking-tight lg:text-xl">
-                {region.label} {MULTI_MODE_INFO[multi.settings.mode].label}
-              </p>
+              <Crumbs
+                path={[region.label, MULTI_MODE_INFO[multi.settings.mode].label]}
+                className="justify-center text-lg tracking-tight lg:text-xl"
+              />
               <Count value={startsIn} />
             </div>
           </div>
@@ -785,6 +885,7 @@ export function GameScreen({
           solved={solved}
           total={outOf}
           previousBest={previousBest}
+          newBadges={newBadges}
           players={resultPlayers}
           shares={shares}
           initialLine={showedMap ? selected : null}

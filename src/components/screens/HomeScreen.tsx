@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ChartNoAxesColumn } from "lucide-react";
 
 import { HomeScene } from "@/components/HomeScene";
 import { TitleMark } from "@/components/TitleMark";
@@ -16,12 +17,14 @@ export function HomeScreen({
   onRegionChange,
   onSingle,
   onMulti,
+  onRecords,
   multiDisabled,
 }: {
   region: RegionId;
   onRegionChange: (next: RegionId) => void;
   onSingle: () => void;
   onMulti: () => void;
+  onRecords: () => void;
   multiDisabled?: boolean;
 }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -70,14 +73,20 @@ export function HomeScreen({
                 서버 설정이 없어 멀티플레이는 쓸 수 없습니다.
               </p>
             ) : null}
-            <a
-              href="https://github.com/leesj-dev/subway-quiz"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1.5 -mb-3 flex h-10 w-fit touch-manipulation items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
-            >
-              © 2023-2026 이승준
-            </a>
+            <div className="mt-1.5 -mb-3 flex items-center gap-4 text-sm text-muted-foreground [&>*]:flex [&>*]:h-10 [&>*]:touch-manipulation [&>*]:items-center [&>*]:underline-offset-4 [&>*:hover]:underline">
+              <a href="https://github.com/leesj-dev/subway-quiz" target="_blank" rel="noreferrer">
+                © 2023-2026 이승준
+              </a>
+              <a href="/privacy.html">개인정보처리방침</a>
+              <button
+                type="button"
+                onClick={onRecords}
+                className="ml-auto gap-1 text-[15px] font-bold text-foreground"
+              >
+                <ChartNoAxesColumn className="size-[18px]" />
+                내 기록
+              </button>
+            </div>
           </div>
         </div>
       </div>

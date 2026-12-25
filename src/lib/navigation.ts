@@ -7,7 +7,7 @@
  * 게임 중에는 뒤로 가기를 누르자마자 화면을 바꾸면 안 된다. 브라우저는 뒤로 가기를 막게 해
  * 주지 않으므로, 주소는 바뀌게 두고 화면(current)만 붙들고 있다가 대답에 따라 맞춘다.
  */
-const PATHS = ["/", "/setup", "/play", "/multi", "/room"] as const;
+const PATHS = ["/", "/setup", "/play", "/multi", "/room", "/records"] as const;
 export type Path = (typeof PATHS)[number];
 
 /** 바로 앞 칸이 처음 화면이라는 표시. 기록에 남으므로 새로고침해도 이어진다. */
@@ -21,12 +21,14 @@ const guards: (() => void)[] = [];
 export const toPath = (pathname: string): Path =>
   PATHS.find((path) => path === pathname) ?? "/";
 
-/** 주소에 적힌 방 코드. */
+/** 주소에 적힌 방 코드. 내 기록 화면의 ?code=는 구글 로그인에서 돌아온 것이라 읽지 않는다. */
 export const getRoomCode = () =>
-  (new URLSearchParams(window.location.search).get("code") ?? "")
-    .toUpperCase()
-    .replace(/[^A-Z]/g, "")
-    .slice(0, 6);
+  window.location.pathname === "/records"
+    ? ""
+    : (new URLSearchParams(window.location.search).get("code") ?? "")
+        .toUpperCase()
+        .replace(/[^A-Z]/g, "")
+        .slice(0, 6);
 
 /** 주소가 가리키는 화면. 예전 초대 링크는 `/?code=ABCDEF` 꼴이다. */
 const located = (): Path => {
