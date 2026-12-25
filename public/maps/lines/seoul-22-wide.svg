@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 747.74 288" data-line="인천1호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #88b2d8; stroke-width: 4.4; }
+      .mark { stroke: #88b2d8; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #055faa; }
+      .fill.\37호선 { fill: #687833; }
+      .fill.공항철도 { fill: #0c95d3; }
+      .fill.수인\·분당선 { fill: #ffc316; }
+      .fill.인천2호선 { fill: #f89521; }
+    </style></defs>
+    <rect class="white" width="747.74" height="288"/>
+    <g id="lines">
+        <g class="line 인천1호선">
+            <path d="M691.57,89.85L34.2,89.85A20,20 0 0 0 14.2,109.85L14.2,165.85A20,20 0 0 0 34.2,185.85L691.57,185.85"/>
+            <path d="M691.57,89.85L725.74,89.85"/>
+            <path d="M691.57,185.85L725.74,185.85"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 인천1호선" x="715.74" y="79.85" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#88b2d8" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1.01,12.85,5.76,12.85,12.85"/> <g> <path fill="#fff" d="m7.7,11.58c0,1.2-.96,2.03-2.19,2.03s-2.19-.83-2.19-2.03.96-2.01,2.19-2.01,2.19.84,2.19,2.01Zm-3.28,0c0,.67.47,1.05,1.09,1.05s1.08-.39,1.08-1.05-.47-1.05-1.08-1.04c-.62,0-1.1.39-1.09,1.04Zm5.69,5.33h-5.57v-2.68h1.13v1.78h4.44v.9Zm-.21-2.1h-1.12v-5.75h1.12v5.75Z"/> <path fill="#fff" d="m15.81,13.15l-.54.87c-.9-.25-1.53-.8-1.89-1.5-.36.76-.99,1.35-1.92,1.63l-.54-.88c1.3-.39,1.88-1.36,1.88-2.34v-.06h-1.61v-.88h1.61v-.89h1.13v.89h1.6v.88h-1.62v.06c0,.9.59,1.82,1.89,2.21Zm2.1,3.76h-5.5v-2.43h1.12v1.53h4.38v.9Zm-.19-1.92h-1.12v-2.7h-1.33v-.91h1.33v-2.33h1.12v5.93Z"/> <path fill="#fff" d="m21.76,16.24h-1.33v-5.11h-.04l-1.46.91v-1.17l1.57-1h1.25v6.36Z"/> </g> </g> </g></svg>
+        <svg class="circle 인천1호선" x="715.74" y="175.85" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#88b2d8" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1.01,12.85,5.76,12.85,12.85"/> <g> <path fill="#fff" d="m7.7,11.58c0,1.2-.96,2.03-2.19,2.03s-2.19-.83-2.19-2.03.96-2.01,2.19-2.01,2.19.84,2.19,2.01Zm-3.28,0c0,.67.47,1.05,1.09,1.05s1.08-.39,1.08-1.05-.47-1.05-1.08-1.04c-.62,0-1.1.39-1.09,1.04Zm5.69,5.33h-5.57v-2.68h1.13v1.78h4.44v.9Zm-.21-2.1h-1.12v-5.75h1.12v5.75Z"/> <path fill="#fff" d="m15.81,13.15l-.54.87c-.9-.25-1.53-.8-1.89-1.5-.36.76-.99,1.35-1.92,1.63l-.54-.88c1.3-.39,1.88-1.36,1.88-2.34v-.06h-1.61v-.88h1.61v-.89h1.13v.89h1.6v.88h-1.62v.06c0,.9.59,1.82,1.89,2.21Zm2.1,3.76h-5.5v-2.43h1.12v1.53h4.38v.9Zm-.19-1.92h-1.12v-2.7h-1.33v-.91h1.33v-2.33h1.12v5.93Z"/> <path fill="#fff" d="m21.76,16.24h-1.33v-5.11h-.04l-1.46.91v-1.17l1.57-1h1.25v6.36Z"/> </g> </g> </g></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="48.37" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="88.57" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="128.77" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="209.17" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="289.57" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="329.77" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="369.97" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="410.17" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="450.37" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="490.57" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="530.77" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="611.17" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="651.37" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="691.57" cy="89.85" r="2.7"/>
+        <circle class="mark" cx="91.25" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="134.13" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="177.01" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="219.89" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="262.77" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="348.53" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="391.41" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="434.29" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="477.17" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="520.05" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="562.93" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="605.81" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="648.69" cy="185.85" r="2.7"/>
+        <circle class="mark" cx="691.57" cy="185.85" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_부평" class="transfer">
+            <g class="fill 1호선"><rect x="164.27" y="72.95" width="9.4" height="9.4" rx="4.7"/><text x="168.97" y="80" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="168.97" cy="89.85" r="3.9"/>
+            <circle class="transferBorder 인천1호선" cx="168.97" cy="89.85" r="3.9"/>
+        </g>
+        <g id="환승역_부평구청" class="transfer">
+            <g class="fill 7호선"><rect x="244.67" y="72.95" width="9.4" height="9.4" rx="4.7"/><text x="249.37" y="80" fill="#ffffff">7</text></g>
+            <circle class="transferFill" cx="249.37" cy="89.85" r="3.9"/>
+            <circle class="transferBorder 인천1호선" cx="249.37" cy="89.85" r="3.9"/>
+        </g>
+        <g id="환승역_계양" class="transfer">
+            <g class="fill 공항철도"><rect x="562.53" y="72.95" width="16.88" height="9.4" rx="4.7"/><text x="570.97" y="80" fill="#ffffff">공항</text></g>
+            <circle class="transferFill" cx="570.97" cy="89.85" r="3.9"/>
+            <circle class="transferBorder 인천1호선" cx="570.97" cy="89.85" r="3.9"/>
+        </g>
+        <g id="환승역_인천시청" class="transfer">
+            <g class="fill 인천2호선"><rect x="37.79" y="168.95" width="21.17" height="9.4" rx="4.7"/><text x="48.37" y="176" fill="#1d1d1f">인천2</text></g>
+            <circle class="transferFill" cx="48.37" cy="185.85" r="3.9"/>
+            <circle class="transferBorder 인천1호선" cx="48.37" cy="185.85" r="3.9"/>
+        </g>
+        <g id="환승역_원인재" class="transfer">
+            <g class="fill 수인·분당선"><rect x="291.27" y="168.95" width="28.76" height="9.4" rx="4.7"/><text x="305.65" y="176" fill="#1d1d1f">수인분당</text></g>
+            <circle class="transferFill" cx="305.65" cy="185.85" r="3.9"/>
+            <circle class="transferBorder 인천1호선" cx="305.65" cy="185.85" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="간석오거리" class="station 인천1호선" text-anchor="middle" transform="translate(48.37 106.95)" visibility="hidden"><tspan x="0" y="0">간석</tspan><tspan x="0" y="10.5">오거리</tspan></text>
+        <text id="부평삼거리" class="station 인천1호선" text-anchor="middle" transform="translate(88.57 106.95)" visibility="hidden"><tspan x="0" y="0">부평</tspan><tspan x="0" y="10.5">삼거리</tspan></text>
+        <text id="동수" class="station 인천1호선" text-anchor="middle" transform="translate(128.77 106.95)" visibility="hidden">동수</text>
+        <text id="부평" class="station 1호선 인천1호선" text-anchor="middle" transform="translate(168.97 106.95)" visibility="hidden">부평</text>
+        <text id="부평시장" class="station 인천1호선" text-anchor="middle" transform="translate(209.17 106.95)" visibility="hidden">부평시장</text>
+        <text id="부평구청" class="station 7호선 인천1호선" text-anchor="middle" transform="translate(249.37 106.95)" visibility="hidden">부평구청</text>
+        <text id="갈산" class="station 인천1호선" text-anchor="middle" transform="translate(289.57 106.95)" visibility="hidden">갈산</text>
+        <text id="작전" class="station 인천1호선" text-anchor="middle" transform="translate(329.77 106.95)" visibility="hidden">작전</text>
+        <text id="경인교대입구" class="station 인천1호선" text-anchor="middle" transform="translate(369.97 106.95)" visibility="hidden"><tspan x="0" y="0">경인교대</tspan><tspan x="0" y="10.5">입구</tspan></text>
+        <text id="계산" class="station 인천1호선" text-anchor="middle" transform="translate(410.17 106.95)" visibility="hidden">계산</text>
+        <text id="임학" class="station 인천1호선" text-anchor="middle" transform="translate(450.37 106.95)" visibility="hidden">임학</text>
+        <text id="박촌" class="station 인천1호선" text-anchor="middle" transform="translate(490.57 106.95)" visibility="hidden">박촌</text>
+        <text id="귤현" class="station 인천1호선" text-anchor="middle" transform="translate(530.77 106.95)" visibility="hidden">귤현</text>
+        <text id="계양" class="station 인천1호선 공항철도" text-anchor="middle" transform="translate(570.97 106.95)" visibility="hidden">계양</text>
+        <text id="아라" class="station 인천1호선" text-anchor="middle" transform="translate(611.17 106.95)" visibility="hidden">아라</text>
+        <text id="신검단중앙" class="station 인천1호선" text-anchor="middle" transform="translate(651.37 106.95)" visibility="hidden"><tspan x="0" y="0">신검단</tspan><tspan x="0" y="10.5">중앙</tspan></text>
+        <text id="검단호수공원" class="station 인천1호선" text-anchor="middle" transform="translate(691.57 106.95)" visibility="hidden"><tspan x="0" y="0">검단</tspan><tspan x="0" y="10.5">호수공원</tspan></text>
+        <text id="인천시청" class="station 인천1호선 인천2호선" text-anchor="middle" transform="translate(48.37 202.95)" visibility="hidden">인천시청</text>
+        <text id="예술회관" class="station 인천1호선" text-anchor="middle" transform="translate(91.25 202.95)" visibility="hidden">예술회관</text>
+        <text id="인천터미널" class="station 인천1호선" text-anchor="middle" transform="translate(134.13 202.95)" visibility="hidden"><tspan x="0" y="0">인천</tspan><tspan x="0" y="10.5">터미널</tspan></text>
+        <text id="문학경기장" class="station 인천1호선" text-anchor="middle" transform="translate(177.01 202.95)" visibility="hidden"><tspan x="0" y="0">문학</tspan><tspan x="0" y="10.5">경기장</tspan></text>
+        <text id="선학" class="station 인천1호선" text-anchor="middle" transform="translate(219.89 202.95)" visibility="hidden">선학</text>
+        <text id="신연수" class="station 인천1호선" text-anchor="middle" transform="translate(262.77 202.95)" visibility="hidden">신연수</text>
+        <text id="원인재" class="station 인천1호선 수인·분당선" text-anchor="middle" transform="translate(305.65 202.95)" visibility="hidden">원인재</text>
+        <text id="동춘" class="station 인천1호선" text-anchor="middle" transform="translate(348.53 202.95)" visibility="hidden">동춘</text>
+        <text id="동막" class="station 인천1호선" text-anchor="middle" transform="translate(391.41 202.95)" visibility="hidden">동막</text>
+        <text id="캠퍼스타운" class="station 인천1호선" text-anchor="middle" transform="translate(434.29 202.95)" visibility="hidden"><tspan x="0" y="0">캠퍼스</tspan><tspan x="0" y="10.5">타운</tspan></text>
+        <text id="테크노파크" class="station 인천1호선" text-anchor="middle" transform="translate(477.17 202.95)" visibility="hidden"><tspan x="0" y="0">테크노</tspan><tspan x="0" y="10.5">파크</tspan></text>
+        <text id="지식정보단지" class="station 인천1호선" text-anchor="middle" transform="translate(520.05 202.95)" visibility="hidden"><tspan x="0" y="0">지식</tspan><tspan x="0" y="10.5">정보단지</tspan></text>
+        <text id="인천대입구" class="station 인천1호선" text-anchor="middle" transform="translate(562.93 202.95)" visibility="hidden"><tspan x="0" y="0">인천대</tspan><tspan x="0" y="10.5">입구</tspan></text>
+        <text id="센트럴파크" class="station 인천1호선" text-anchor="middle" transform="translate(605.81 202.95)" visibility="hidden"><tspan x="0" y="0">센트럴</tspan><tspan x="0" y="10.5">파크</tspan></text>
+        <text id="국제업무지구" class="station 인천1호선" text-anchor="middle" transform="translate(648.69 202.95)" visibility="hidden"><tspan x="0" y="0">국제</tspan><tspan x="0" y="10.5">업무지구</tspan></text>
+        <text id="송도달빛축제공원" class="station 인천1호선" text-anchor="middle" transform="translate(691.57 202.95)" visibility="hidden"><tspan x="0" y="0">송도달빛</tspan><tspan x="0" y="10.5">축제공원</tspan></text>
+    </g>
+</svg>

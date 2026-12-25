@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572.1 288" data-line="4호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #426FB5; stroke-width: 4.4; }
+      .mark { stroke: #426FB5; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #F0602F; }
+      .fill.\33호선 { fill: #D4A556; }
+    </style></defs>
+    <rect class="white" width="572.1" height="288"/>
+    <g id="lines">
+        <g class="line 4호선">
+            <path d="M52.54,137.85L519.56,137.85"/>
+            <path d="M52.54,137.85L22,137.85"/>
+            <path d="M519.56,137.85L550.1,137.85"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 4호선" x="12" y="127.85" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#426FB5" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.15,14.39l3.88-6.06h2.4v6.03h1.17v1.54h-1.17v1.62h-1.82v-1.62h-4.47v-1.51Zm4.49-.03v-3.94h-.09l-2.48,3.86v.08h2.56Z"/></svg>
+        <svg class="circle 4호선" x="540.1" y="127.85" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#426FB5" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.15,14.39l3.88-6.06h2.4v6.03h1.17v1.54h-1.17v1.62h-1.82v-1.62h-4.47v-1.51Zm4.49-.03v-3.94h-.09l-2.48,3.86v.08h2.56Z"/></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="124.39" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="160.31" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="196.24" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="232.16" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="268.09" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="304.01" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="339.94" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="375.86" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="411.79" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="447.71" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="483.64" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="519.56" cy="137.85" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_미남" class="transfer">
+            <g class="fill 3호선"><rect x="47.84" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="52.54" y="128" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="52.54" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 4호선" cx="52.54" cy="137.85" r="3.9"/>
+        </g>
+        <g id="환승역_동래" class="transfer">
+            <g class="fill 1호선"><rect x="83.76" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="88.46" y="128" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="88.46" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 4호선" cx="88.46" cy="137.85" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="미남" class="station 3호선 4호선" text-anchor="middle" transform="translate(52.54 154.95)" visibility="hidden">미남</text>
+        <text id="동래" class="station 1호선 4호선" text-anchor="middle" transform="translate(88.46 154.95)" visibility="hidden">동래</text>
+        <text id="수안" class="station 4호선" text-anchor="middle" transform="translate(124.39 154.95)" visibility="hidden">수안</text>
+        <text id="낙민" class="station 4호선" text-anchor="middle" transform="translate(160.31 154.95)" visibility="hidden">낙민</text>
+        <text id="충렬사" class="station 4호선" text-anchor="middle" transform="translate(196.24 154.95)" visibility="hidden">충렬사</text>
+        <text id="명장" class="station 4호선" text-anchor="middle" transform="translate(232.16 154.95)" visibility="hidden">명장</text>
+        <text id="서동" class="station 4호선" text-anchor="middle" transform="translate(268.09 154.95)" visibility="hidden">서동</text>
+        <text id="금사" class="station 4호선" text-anchor="middle" transform="translate(304.01 154.95)" visibility="hidden">금사</text>
+        <text id="반여농산물시장" class="station 4호선" text-anchor="middle" transform="translate(339.94 154.95)" visibility="hidden"><tspan x="0" y="0">반여농산물</tspan><tspan x="0" y="10.5">시장</tspan></text>
+        <text id="석대" class="station 4호선" text-anchor="middle" transform="translate(375.86 154.95)" visibility="hidden">석대</text>
+        <text id="영산대" class="station 4호선" text-anchor="middle" transform="translate(411.79 154.95)" visibility="hidden">영산대</text>
+        <text id="윗반송" class="station 4호선" text-anchor="middle" transform="translate(447.71 154.95)" visibility="hidden">윗반송</text>
+        <text id="고촌" class="station 4호선" text-anchor="middle" transform="translate(483.64 154.95)" visibility="hidden">고촌</text>
+        <text id="안평" class="station 4호선" text-anchor="middle" transform="translate(519.56 154.95)" visibility="hidden">안평</text>
+    </g>
+</svg>

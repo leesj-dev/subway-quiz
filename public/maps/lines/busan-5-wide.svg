@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 288" data-line="부산김해경전철">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #80499C; stroke-width: 4.4; }
+      .mark { stroke: #80499C; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\32호선 { fill: #3CB44A; }
+      .fill.\33호선 { fill: #D4A556; }
+    </style></defs>
+    <rect class="white" width="420" height="288"/>
+    <g id="lines">
+        <g class="line 부산김해경전철">
+            <path d="M354.72,230.4L44.28,230.4A20,20 0 0 1 24.28,210.4L24.28,154.4A20,20 0 0 1 44.28,134.4L375.72,134.4A20,20 0 0 0 395.72,114.4L395.72,58.4A20,20 0 0 0 375.72,38.4L65.28,38.4"/>
+            <path d="M354.72,230.4L395.72,230.4"/>
+            <path d="M65.28,38.4L24.28,38.4"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 부산김해경전철" x="385.72" y="220.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#80499C" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <text fill="#ffffff" x="12.65" y="11.5" text-anchor="middle" font-size="8.7" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">부산</text> <text fill="#ffffff" x="12.65" y="20.6" text-anchor="middle" font-size="8.7" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">김해</text></svg>
+        <svg class="circle 부산김해경전철" x="14.28" y="28.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#80499C" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <text fill="#ffffff" x="12.65" y="11.5" text-anchor="middle" font-size="8.7" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">부산</text> <text fill="#ffffff" x="12.65" y="20.6" text-anchor="middle" font-size="8.7" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">김해</text></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="65.28" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="113.52" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="161.76" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="210" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="258.24" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="306.48" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="354.72" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="65.28" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="113.52" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="161.76" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="210" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="258.24" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="306.48" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="354.72" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="113.52" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="161.76" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="210" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="258.24" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="306.48" cy="230.4" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_대저" class="transfer">
+            <g class="fill 3호선"><rect x="60.58" y="213.5" width="9.4" height="9.4" rx="4.7"/><text x="65.28" y="220.55" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="65.28" cy="230.4" r="3.9"/>
+            <circle class="transferBorder 부산김해경전철" cx="65.28" cy="230.4" r="3.9"/>
+        </g>
+        <g id="환승역_사상" class="transfer">
+            <g class="fill 2호선"><rect x="350.02" y="213.5" width="9.4" height="9.4" rx="4.7"/><text x="354.72" y="220.55" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="354.72" cy="230.4" r="3.9"/>
+            <circle class="transferBorder 부산김해경전철" cx="354.72" cy="230.4" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="가야대" class="station 부산김해경전철" text-anchor="middle" transform="translate(65.28 55.5)" visibility="hidden">가야대</text>
+        <text id="장신대" class="station 부산김해경전철" text-anchor="middle" transform="translate(113.52 55.5)" visibility="hidden">장신대</text>
+        <text id="연지공원" class="station 부산김해경전철" text-anchor="middle" transform="translate(161.76 55.5)" visibility="hidden">연지공원</text>
+        <text id="박물관" class="station 부산김해경전철" text-anchor="middle" transform="translate(210 55.5)" visibility="hidden">박물관</text>
+        <text id="수로왕릉" class="station 부산김해경전철" text-anchor="middle" transform="translate(258.24 55.5)" visibility="hidden">수로왕릉</text>
+        <text id="봉황" class="station 부산김해경전철" text-anchor="middle" transform="translate(306.48 55.5)" visibility="hidden">봉황</text>
+        <text id="부원" class="station 부산김해경전철" text-anchor="middle" transform="translate(354.72 55.5)" visibility="hidden">부원</text>
+        <text id="평강" class="station 부산김해경전철" text-anchor="middle" transform="translate(65.28 151.5)" visibility="hidden">평강</text>
+        <text id="대사" class="station 부산김해경전철" text-anchor="middle" transform="translate(113.52 151.5)" visibility="hidden">대사</text>
+        <text id="불암" class="station 부산김해경전철" text-anchor="middle" transform="translate(161.76 151.5)" visibility="hidden">불암</text>
+        <text id="지내" class="station 부산김해경전철" text-anchor="middle" transform="translate(210 151.5)" visibility="hidden">지내</text>
+        <text id="김해대학" class="station 부산김해경전철" text-anchor="middle" transform="translate(258.24 151.5)" visibility="hidden">김해대학</text>
+        <text id="인제대" class="station 부산김해경전철" text-anchor="middle" transform="translate(306.48 151.5)" visibility="hidden">인제대</text>
+        <text id="김해시청" class="station 부산김해경전철" text-anchor="middle" transform="translate(354.72 151.5)" visibility="hidden">김해시청</text>
+        <text id="대저" class="station 부산김해경전철 3호선" text-anchor="middle" transform="translate(65.28 247.5)" visibility="hidden">대저</text>
+        <text id="등구" class="station 부산김해경전철" text-anchor="middle" transform="translate(113.52 247.5)" visibility="hidden">등구</text>
+        <text id="덕두" class="station 부산김해경전철" text-anchor="middle" transform="translate(161.76 247.5)" visibility="hidden">덕두</text>
+        <text id="공항" class="station 부산김해경전철" text-anchor="middle" transform="translate(210 247.5)" visibility="hidden">공항</text>
+        <text id="서부산유통지구" class="station 부산김해경전철" text-anchor="middle" transform="translate(258.24 247.5)" visibility="hidden"><tspan x="0" y="0">서부산</tspan><tspan x="0" y="10.5">유통지구</tspan></text>
+        <text id="괘법르네시떼" class="station 부산김해경전철" text-anchor="middle" transform="translate(306.48 247.5)" visibility="hidden"><tspan x="0" y="0">괘법</tspan><tspan x="0" y="10.5">르네시떼</tspan></text>
+        <text id="사상" class="station 부산김해경전철 2호선" text-anchor="middle" transform="translate(354.72 247.5)" visibility="hidden">사상</text>
+    </g>
+</svg>

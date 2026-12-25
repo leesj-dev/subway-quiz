@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782.45 288" data-line="경의·중앙선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #72c7a8; stroke-width: 4.4; }
+      .mark { stroke: #72c7a8; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #055faa; }
+      .fill.\32호선 { fill: #14b258; }
+      .fill.\33호선 { fill: #f47d2e; }
+      .fill.\34호선 { fill: #05a9dc; }
+      .fill.\35호선 { fill: #9370b1; }
+      .fill.\36호선 { fill: #c67439; }
+      .fill.\37호선 { fill: #687833; }
+      .fill.\38호선 { fill: #ee2d74; }
+      .fill.경춘선 { fill: #1c8c72; }
+      .fill.공항철도 { fill: #0c95d3; }
+      .fill.서해선 { fill: #85c446; }
+      .fill.수인\·분당선 { fill: #ffc316; }
+      .fill.GTX-A { fill: #906090; }
+    </style></defs>
+    <rect class="white" width="782.45" height="288"/>
+    <g id="lines">
+        <g class="line 경의·중앙선">
+            <path d="M47.83,57.5L652.74,57.5A20,20 0 0 1 672.74,77.5L672.74,133.5A20,20 0 0 1 652.74,153.5L43.52,153.5A20,20 0 0 0 23.52,173.5L23.52,229.5A20,20 0 0 0 43.52,249.5L734.23,249.5"/>
+            <path d="M648.43,57.5L734.23,57.5"/>
+            <path d="M47.83,57.5L22,57.5"/>
+            <path d="M734.23,57.5L760.45,57.5"/>
+            <path d="M734.23,249.5L758.54,249.5"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 경의·중앙선" x="12" y="47.5" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#72c7a8" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.76,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#231f20" d="m12.14,8.63h-.99v-.7h-1.6v-.8h1.6v-.68h-1.53c-.44,1.12-1.45,1.9-3.02,2.33l-.39-.79c1.64-.43,2.44-1.21,2.58-2.19h-2.2v-.8h3.28c0,.23-.02.45-.05.66h1.32v-1.14h.99v4.09Zm.05,1.52c0,.89-.98,1.45-2.42,1.45s-2.44-.56-2.43-1.45c0-.88.97-1.44,2.43-1.44s2.41.55,2.42,1.44Zm-3.86,0c0,.44.54.66,1.44.66s1.42-.23,1.42-.66-.54-.66-1.42-.66c-.9,0-1.44.22-1.44.66Z"/> <path fill="#231f20" d="m17.64,9.16l.08.72c-1.58.3-3.27.32-4.51.32l-.12-.81c1.27,0,3.02-.02,4.55-.23Zm-.3-2.41c0,1.02-.84,1.75-1.97,1.75s-1.98-.73-1.98-1.75.85-1.75,1.98-1.74c1.12,0,1.97.73,1.97,1.74Zm-2.95,0c0,.56.42.88.98.88s.99-.32,1-.88c0-.55-.43-.88-1-.88s-.99.33-.98.88Zm4.66,4.91h-.99v-7.12h.99v7.12Z"/> <path fill="#231f20" d="m12.2,12.94c0-.36.29-.65.66-.65.34,0,.65.29.65.65s-.3.66-.65.66c-.37,0-.66-.3-.66-.66Z"/> <path fill="#231f20" d="m12.63,18.56h-2.75v.52c1.24.09,1.97.54,1.98,1.27,0,.82-.94,1.28-2.48,1.28s-2.49-.46-2.49-1.28c0-.74.74-1.18,2-1.27v-.52h-2.74v-.8h6.48v.8Zm-.59-2.95h-1.93c.17.5.89.98,2.24,1.09l-.35.78c-1.34-.13-2.25-.64-2.62-1.33-.38.69-1.27,1.2-2.62,1.33l-.33-.78c1.32-.11,2.04-.6,2.23-1.09h-1.92v-.78h5.3v.78Zm-4.14,4.74c0,.34.49.53,1.48.53s1.47-.19,1.48-.53c0-.36-.52-.53-1.48-.54-.98,0-1.48.18-1.48.54Z"/> <path fill="#231f20" d="m17,16.64c0,1.01-.84,1.72-1.94,1.72s-1.95-.71-1.95-1.72.84-1.73,1.95-1.72c1.1,0,1.94.71,1.94,1.72Zm1.77,3.6c0,.88-.94,1.4-2.4,1.4s-2.44-.52-2.44-1.4.95-1.41,2.44-1.41,2.4.53,2.4,1.41Zm-4.68-3.6c0,.55.41.88.97.88s.96-.33.97-.88c0-.55-.42-.89-.97-.88-.56,0-.98.34-.97.88Zm.84,3.6c0,.41.5.61,1.44.61s1.41-.2,1.41-.61-.49-.62-1.41-.62-1.45.21-1.44.62Zm3.77-4.09h.96v.8h-.96v1.73h-1v-4.16h1v1.62Z"/> </g> </g> </g></svg>
+        <svg class="circle 경의·중앙선" x="750.45" y="47.5" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#72c7a8" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.76,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#231f20" d="m12.14,8.63h-.99v-.7h-1.6v-.8h1.6v-.68h-1.53c-.44,1.12-1.45,1.9-3.02,2.33l-.39-.79c1.64-.43,2.44-1.21,2.58-2.19h-2.2v-.8h3.28c0,.23-.02.45-.05.66h1.32v-1.14h.99v4.09Zm.05,1.52c0,.89-.98,1.45-2.42,1.45s-2.44-.56-2.43-1.45c0-.88.97-1.44,2.43-1.44s2.41.55,2.42,1.44Zm-3.86,0c0,.44.54.66,1.44.66s1.42-.23,1.42-.66-.54-.66-1.42-.66c-.9,0-1.44.22-1.44.66Z"/> <path fill="#231f20" d="m17.64,9.16l.08.72c-1.58.3-3.27.32-4.51.32l-.12-.81c1.27,0,3.02-.02,4.55-.23Zm-.3-2.41c0,1.02-.84,1.75-1.97,1.75s-1.98-.73-1.98-1.75.85-1.75,1.98-1.74c1.12,0,1.97.73,1.97,1.74Zm-2.95,0c0,.56.42.88.98.88s.99-.32,1-.88c0-.55-.43-.88-1-.88s-.99.33-.98.88Zm4.66,4.91h-.99v-7.12h.99v7.12Z"/> <path fill="#231f20" d="m12.2,12.94c0-.36.29-.65.66-.65.34,0,.65.29.65.65s-.3.66-.65.66c-.37,0-.66-.3-.66-.66Z"/> <path fill="#231f20" d="m12.63,18.56h-2.75v.52c1.24.09,1.97.54,1.98,1.27,0,.82-.94,1.28-2.48,1.28s-2.49-.46-2.49-1.28c0-.74.74-1.18,2-1.27v-.52h-2.74v-.8h6.48v.8Zm-.59-2.95h-1.93c.17.5.89.98,2.24,1.09l-.35.78c-1.34-.13-2.25-.64-2.62-1.33-.38.69-1.27,1.2-2.62,1.33l-.33-.78c1.32-.11,2.04-.6,2.23-1.09h-1.92v-.78h5.3v.78Zm-4.14,4.74c0,.34.49.53,1.48.53s1.47-.19,1.48-.53c0-.36-.52-.53-1.48-.54-.98,0-1.48.18-1.48.54Z"/> <path fill="#231f20" d="m17,16.64c0,1.01-.84,1.72-1.94,1.72s-1.95-.71-1.95-1.72.84-1.73,1.95-1.72c1.1,0,1.94.71,1.94,1.72Zm1.77,3.6c0,.88-.94,1.4-2.4,1.4s-2.44-.52-2.44-1.4.95-1.41,2.44-1.41,2.4.53,2.4,1.41Zm-4.68-3.6c0,.55.41.88.97.88s.96-.33.97-.88c0-.55-.42-.89-.97-.88-.56,0-.98.34-.97.88Zm.84,3.6c0,.41.5.61,1.44.61s1.41-.2,1.41-.61-.49-.62-1.41-.62-1.45.21-1.44.62Zm3.77-4.09h.96v.8h-.96v1.73h-1v-4.16h1v1.62Z"/> </g> </g> </g></svg>
+        <svg class="circle 경의·중앙선" x="748.54" y="239.5" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#72c7a8" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.76,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#231f20" d="m12.14,8.63h-.99v-.7h-1.6v-.8h1.6v-.68h-1.53c-.44,1.12-1.45,1.9-3.02,2.33l-.39-.79c1.64-.43,2.44-1.21,2.58-2.19h-2.2v-.8h3.28c0,.23-.02.45-.05.66h1.32v-1.14h.99v4.09Zm.05,1.52c0,.89-.98,1.45-2.42,1.45s-2.44-.56-2.43-1.45c0-.88.97-1.44,2.43-1.44s2.41.55,2.42,1.44Zm-3.86,0c0,.44.54.66,1.44.66s1.42-.23,1.42-.66-.54-.66-1.42-.66c-.9,0-1.44.22-1.44.66Z"/> <path fill="#231f20" d="m17.64,9.16l.08.72c-1.58.3-3.27.32-4.51.32l-.12-.81c1.27,0,3.02-.02,4.55-.23Zm-.3-2.41c0,1.02-.84,1.75-1.97,1.75s-1.98-.73-1.98-1.75.85-1.75,1.98-1.74c1.12,0,1.97.73,1.97,1.74Zm-2.95,0c0,.56.42.88.98.88s.99-.32,1-.88c0-.55-.43-.88-1-.88s-.99.33-.98.88Zm4.66,4.91h-.99v-7.12h.99v7.12Z"/> <path fill="#231f20" d="m12.2,12.94c0-.36.29-.65.66-.65.34,0,.65.29.65.65s-.3.66-.65.66c-.37,0-.66-.3-.66-.66Z"/> <path fill="#231f20" d="m12.63,18.56h-2.75v.52c1.24.09,1.97.54,1.98,1.27,0,.82-.94,1.28-2.48,1.28s-2.49-.46-2.49-1.28c0-.74.74-1.18,2-1.27v-.52h-2.74v-.8h6.48v.8Zm-.59-2.95h-1.93c.17.5.89.98,2.24,1.09l-.35.78c-1.34-.13-2.25-.64-2.62-1.33-.38.69-1.27,1.2-2.62,1.33l-.33-.78c1.32-.11,2.04-.6,2.23-1.09h-1.92v-.78h5.3v.78Zm-4.14,4.74c0,.34.49.53,1.48.53s1.47-.19,1.48-.53c0-.36-.52-.53-1.48-.54-.98,0-1.48.18-1.48.54Z"/> <path fill="#231f20" d="m17,16.64c0,1.01-.84,1.72-1.94,1.72s-1.95-.71-1.95-1.72.84-1.73,1.95-1.72c1.1,0,1.94.71,1.94,1.72Zm1.77,3.6c0,.88-.94,1.4-2.4,1.4s-2.44-.52-2.44-1.4.95-1.41,2.44-1.41,2.4.53,2.4,1.41Zm-4.68-3.6c0,.55.41.88.97.88s.96-.33.97-.88c0-.55-.42-.89-.97-.88-.56,0-.98.34-.97.88Zm.84,3.6c0,.41.5.61,1.44.61s1.41-.2,1.41-.61-.49-.62-1.41-.62-1.45.21-1.44.62Zm3.77-4.09h.96v.8h-.96v1.73h-1v-4.16h1v1.62Z"/> </g> </g> </g></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="47.83" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="76.43" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="105.03" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="133.62" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="162.23" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="190.82" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="219.43" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="248.03" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="276.62" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="305.23" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="505.43" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="534.03" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="562.63" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="591.23" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="648.43" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="705.63" cy="57.5" r="2.7"/>
+        <circle class="mark" cx="47.83" cy="153.5" r="2.7"/>
+        <circle class="mark" cx="310.59" cy="153.5" r="2.7"/>
+        <circle class="mark" cx="385.66" cy="153.5" r="2.7"/>
+        <circle class="mark" cx="423.2" cy="153.5" r="2.7"/>
+        <circle class="mark" cx="610.89" cy="153.5" r="2.7"/>
+        <circle class="mark" cx="93.59" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="139.35" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="185.11" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="230.87" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="276.62" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="322.38" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="368.14" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="413.91" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="459.67" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="505.43" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="551.19" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="596.95" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="642.71" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="688.47" cy="249.5" r="2.7"/>
+        <circle class="mark" cx="734.23" cy="249.5" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_일산" class="transfer">
+            <g class="fill 서해선"><rect x="325.38" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="333.82" y="47.65" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="333.82" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="333.82" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_풍산" class="transfer">
+            <g class="fill 서해선"><rect x="353.99" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="362.43" y="47.65" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="362.43" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="362.43" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_백마" class="transfer">
+            <g class="fill 서해선"><rect x="382.59" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="391.03" y="47.65" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="391.03" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="391.03" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_곡산" class="transfer">
+            <g class="fill 서해선"><rect x="411.19" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="419.62" y="47.65" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="419.62" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="419.62" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_대곡" class="transfer">
+            <g class="fill 3호선"><rect x="434.49" y="30.2" width="9.4" height="9.4" rx="4.7"/><text x="439.19" y="37.25" fill="#ffffff">3</text></g>
+            <g class="fill 서해선"><rect x="445.09" y="30.2" width="16.88" height="9.4" rx="4.7"/><text x="453.53" y="37.25" fill="#ffffff">서해</text></g>
+            <g class="fill GTX-A"><rect x="435" y="40.6" width="26.45" height="9.4" rx="4.7"/><text x="448.23" y="47.65" fill="#ffffff">GTX-A</text></g>
+            <circle class="transferFill" cx="448.23" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="448.23" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_능곡" class="transfer">
+            <g class="fill 서해선"><rect x="468.38" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="476.82" y="47.65" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="476.82" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="476.82" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_디지털미디어시티" class="transfer">
+            <g class="fill 6호선"><rect x="606.09" y="40.6" width="9.4" height="9.4" rx="4.7"/><text x="610.79" y="47.65" fill="#ffffff">6</text></g>
+            <g class="fill 공항철도"><rect x="616.69" y="40.6" width="16.88" height="9.4" rx="4.7"/><text x="625.13" y="47.65" fill="#ffffff">공항</text></g>
+            <circle class="transferFill" cx="619.83" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="619.83" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_서울역" class="transfer">
+            <g class="fill 1호선"><rect x="724.23" y="19.8" width="9.4" height="9.4" rx="4.7"/><text x="728.93" y="26.85" fill="#ffffff">1</text></g>
+            <g class="fill 4호선"><rect x="734.83" y="19.8" width="9.4" height="9.4" rx="4.7"/><text x="739.53" y="26.85" fill="#ffffff">4</text></g>
+            <g class="fill 공항철도"><rect x="725.79" y="30.2" width="16.88" height="9.4" rx="4.7"/><text x="734.23" y="37.25" fill="#ffffff">공항</text></g>
+            <g class="fill GTX-A"><rect x="721" y="40.6" width="26.45" height="9.4" rx="4.7"/><text x="734.23" y="47.65" fill="#ffffff">GTX-A</text></g>
+            <circle class="transferFill" cx="734.23" cy="57.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="734.23" cy="57.5" r="3.9"/>
+        </g>
+        <g id="환승역_망우" class="transfer">
+            <g class="fill 경춘선"><rect x="76.92" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="85.36" y="143.65" fill="#ffffff">경춘</text></g>
+            <circle class="transferFill" cx="85.36" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="85.36" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_상봉" class="transfer">
+            <g class="fill 7호선"><rect x="109.16" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="113.86" y="143.65" fill="#ffffff">7</text></g>
+            <g class="fill 경춘선"><rect x="119.76" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="128.2" y="143.65" fill="#ffffff">경춘</text></g>
+            <circle class="transferFill" cx="122.9" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="122.9" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_중랑" class="transfer">
+            <g class="fill 경춘선"><rect x="152" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="160.44" y="143.65" fill="#ffffff">경춘</text></g>
+            <circle class="transferFill" cx="160.44" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="160.44" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_회기" class="transfer">
+            <g class="fill 1호선"><rect x="184.24" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="188.94" y="143.65" fill="#ffffff">1</text></g>
+            <g class="fill 경춘선"><rect x="194.84" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="203.28" y="143.65" fill="#ffffff">경춘</text></g>
+            <circle class="transferFill" cx="197.98" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="197.98" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_청량리" class="transfer">
+            <g class="fill 1호선"><rect x="221.77" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="226.47" y="133.25" fill="#ffffff">1</text></g>
+            <g class="fill 경춘선"><rect x="232.37" y="126.2" width="16.88" height="9.4" rx="4.7"/><text x="240.81" y="133.25" fill="#ffffff">경춘</text></g>
+            <g class="fill 수인·분당선"><rect x="221.13" y="136.6" width="28.76" height="9.4" rx="4.7"/><text x="235.51" y="143.65" fill="#1d1d1f">수인분당</text></g>
+            <circle class="transferFill" cx="235.51" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="235.51" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_왕십리" class="transfer">
+            <g class="fill 2호선"><rect x="263.05" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="267.75" y="133.25" fill="#ffffff">2</text></g>
+            <g class="fill 5호선"><rect x="273.65" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="278.35" y="133.25" fill="#ffffff">5</text></g>
+            <g class="fill 수인·분당선"><rect x="258.67" y="136.6" width="28.76" height="9.4" rx="4.7"/><text x="273.05" y="143.65" fill="#1d1d1f">수인분당</text></g>
+            <circle class="transferFill" cx="273.05" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="273.05" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_옥수" class="transfer">
+            <g class="fill 3호선"><rect x="343.43" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="348.12" y="143.65" fill="#ffffff">3</text></g>
+            <circle class="transferFill" cx="348.12" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="348.12" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_이촌" class="transfer">
+            <g class="fill 4호선"><rect x="456.04" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="460.74" y="143.65" fill="#ffffff">4</text></g>
+            <circle class="transferFill" cx="460.74" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="460.74" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_용산" class="transfer">
+            <g class="fill 1호선"><rect x="493.58" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="498.28" y="143.65" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="498.28" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="498.28" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_효창공원앞" class="transfer">
+            <g class="fill 6호선"><rect x="531.11" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="535.81" y="143.65" fill="#ffffff">6</text></g>
+            <circle class="transferFill" cx="535.81" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="535.81" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_공덕" class="transfer">
+            <g class="fill 5호선"><rect x="563.35" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="568.05" y="133.25" fill="#ffffff">5</text></g>
+            <g class="fill 6호선"><rect x="573.95" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="578.65" y="133.25" fill="#ffffff">6</text></g>
+            <g class="fill 공항철도"><rect x="564.91" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="573.35" y="143.65" fill="#ffffff">공항</text></g>
+            <circle class="transferFill" cx="573.35" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="573.35" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_홍대입구" class="transfer">
+            <g class="fill 2호선"><rect x="634.69" y="136.6" width="9.4" height="9.4" rx="4.7"/><text x="639.39" y="143.65" fill="#ffffff">2</text></g>
+            <g class="fill 공항철도"><rect x="645.29" y="136.6" width="16.88" height="9.4" rx="4.7"/><text x="653.73" y="143.65" fill="#ffffff">공항</text></g>
+            <circle class="transferFill" cx="648.43" cy="153.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="648.43" cy="153.5" r="3.9"/>
+        </g>
+        <g id="환승역_구리" class="transfer">
+            <g class="fill 8호선"><rect x="43.12" y="232.6" width="9.4" height="9.4" rx="4.7"/><text x="47.83" y="239.65" fill="#ffffff">8</text></g>
+            <circle class="transferFill" cx="47.83" cy="249.5" r="3.9"/>
+            <circle class="transferBorder 경의·중앙선" cx="47.83" cy="249.5" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="임진강" class="station 경의·중앙선" text-anchor="middle" transform="translate(47.83 74.6)" visibility="hidden">임진강</text>
+        <text id="운천" class="station 경의·중앙선" text-anchor="middle" transform="translate(76.43 74.6)" visibility="hidden">운천</text>
+        <text id="문산" class="station 경의·중앙선" text-anchor="middle" transform="translate(105.03 74.6)" visibility="hidden">문산</text>
+        <text id="파주" class="station 경의·중앙선" text-anchor="middle" transform="translate(133.62 74.6)" visibility="hidden">파주</text>
+        <text id="월롱" class="station 경의·중앙선" text-anchor="middle" transform="translate(162.23 74.6)" visibility="hidden">월롱</text>
+        <text id="금촌" class="station 경의·중앙선" text-anchor="middle" transform="translate(190.82 74.6)" visibility="hidden">금촌</text>
+        <text id="금릉" class="station 경의·중앙선" text-anchor="middle" transform="translate(219.43 74.6)" visibility="hidden">금릉</text>
+        <text id="운정" class="station 경의·중앙선" text-anchor="middle" transform="translate(248.03 74.6)" visibility="hidden">운정</text>
+        <text id="야당" class="station 경의·중앙선" text-anchor="middle" transform="translate(276.62 74.6)" visibility="hidden">야당</text>
+        <text id="탄현" class="station 경의·중앙선" text-anchor="middle" transform="translate(305.23 74.6)" visibility="hidden">탄현</text>
+        <text id="일산" class="station 경의·중앙선 서해선" text-anchor="middle" transform="translate(333.82 74.6)" visibility="hidden">일산</text>
+        <text id="풍산" class="station 경의·중앙선 서해선" text-anchor="middle" transform="translate(362.43 74.6)" visibility="hidden">풍산</text>
+        <text id="백마" class="station 경의·중앙선 서해선" text-anchor="middle" transform="translate(391.03 74.6)" visibility="hidden">백마</text>
+        <text id="곡산" class="station 경의·중앙선 서해선" text-anchor="middle" transform="translate(419.62 74.6)" visibility="hidden">곡산</text>
+        <text id="대곡" class="station 3호선 경의·중앙선 서해선 GTX-A" text-anchor="middle" transform="translate(448.23 74.6)" visibility="hidden">대곡</text>
+        <text id="능곡" class="station 경의·중앙선 서해선" text-anchor="middle" transform="translate(476.82 74.6)" visibility="hidden">능곡</text>
+        <text id="행신" class="station 경의·중앙선" text-anchor="middle" transform="translate(505.43 74.6)" visibility="hidden">행신</text>
+        <text id="강매" class="station 경의·중앙선" text-anchor="middle" transform="translate(534.03 74.6)" visibility="hidden">강매</text>
+        <text id="한국항공대" class="station 경의·중앙선" text-anchor="middle" transform="translate(562.63 74.6)" visibility="hidden"><tspan x="0" y="0">한국</tspan><tspan x="0" y="10.5">항공대</tspan></text>
+        <text id="수색" class="station 경의·중앙선" text-anchor="middle" transform="translate(591.23 74.6)" visibility="hidden">수색</text>
+        <text id="디지털미디어시티" class="station 6호선 경의·중앙선 공항철도" text-anchor="middle" transform="translate(619.83 74.6)" visibility="hidden"><tspan x="0" y="0">디지털</tspan><tspan x="0" y="10.5">미디어</tspan><tspan x="0" y="21">시티</tspan></text>
+        <text id="가좌" class="station 경의·중앙선" text-anchor="middle" transform="translate(648.43 74.6)" visibility="hidden">가좌</text>
+        <text id="신촌_경의·중앙선" class="station 경의·중앙선" text-anchor="middle" transform="translate(705.63 74.6)" visibility="hidden">신촌</text>
+        <text id="서울역" class="station 1호선 4호선 경의·중앙선 공항철도 GTX-A" text-anchor="middle" transform="translate(734.23 74.6)" visibility="hidden">서울역</text>
+        <text id="양원" class="station 경의·중앙선" text-anchor="middle" transform="translate(47.83 170.6)" visibility="hidden">양원</text>
+        <text id="망우" class="station 경의·중앙선 경춘선" text-anchor="middle" transform="translate(85.36 170.6)" visibility="hidden">망우</text>
+        <text id="상봉" class="station 7호선 경의·중앙선 경춘선" text-anchor="middle" transform="translate(122.9 170.6)" visibility="hidden">상봉</text>
+        <text id="중랑" class="station 경의·중앙선 경춘선" text-anchor="middle" transform="translate(160.44 170.6)" visibility="hidden">중랑</text>
+        <text id="회기" class="station 1호선 경의·중앙선 경춘선" text-anchor="middle" transform="translate(197.98 170.6)" visibility="hidden">회기</text>
+        <text id="청량리" class="station 1호선 경의·중앙선 수인·분당선 경춘선" text-anchor="middle" transform="translate(235.51 170.6)" visibility="hidden">청량리</text>
+        <text id="왕십리" class="station 2호선 5호선 경의·중앙선 수인·분당선" text-anchor="middle" transform="translate(273.05 170.6)" visibility="hidden">왕십리</text>
+        <text id="응봉" class="station 경의·중앙선" text-anchor="middle" transform="translate(310.59 170.6)" visibility="hidden">응봉</text>
+        <text id="옥수" class="station 3호선 경의·중앙선" text-anchor="middle" transform="translate(348.12 170.6)" visibility="hidden">옥수</text>
+        <text id="한남" class="station 경의·중앙선" text-anchor="middle" transform="translate(385.66 170.6)" visibility="hidden">한남</text>
+        <text id="서빙고" class="station 경의·중앙선" text-anchor="middle" transform="translate(423.2 170.6)" visibility="hidden">서빙고</text>
+        <text id="이촌" class="station 4호선 경의·중앙선" text-anchor="middle" transform="translate(460.74 170.6)" visibility="hidden">이촌</text>
+        <text id="용산" class="station 1호선 경의·중앙선" text-anchor="middle" transform="translate(498.28 170.6)" visibility="hidden">용산</text>
+        <text id="효창공원앞" class="station 6호선 경의·중앙선" text-anchor="middle" transform="translate(535.81 170.6)" visibility="hidden"><tspan x="0" y="0">효창</tspan><tspan x="0" y="10.5">공원앞</tspan></text>
+        <text id="공덕" class="station 5호선 6호선 경의·중앙선 공항철도" text-anchor="middle" transform="translate(573.35 170.6)" visibility="hidden">공덕</text>
+        <text id="서강대" class="station 경의·중앙선" text-anchor="middle" transform="translate(610.89 170.6)" visibility="hidden">서강대</text>
+        <text id="홍대입구" class="station 2호선 경의·중앙선 공항철도" text-anchor="middle" transform="translate(648.43 170.6)" visibility="hidden">홍대입구</text>
+        <text id="구리" class="station 8호선 경의·중앙선" text-anchor="middle" transform="translate(47.83 266.6)" visibility="hidden">구리</text>
+        <text id="도농" class="station 경의·중앙선" text-anchor="middle" transform="translate(93.59 266.6)" visibility="hidden">도농</text>
+        <text id="양정" class="station 경의·중앙선" text-anchor="middle" transform="translate(139.35 266.6)" visibility="hidden">양정</text>
+        <text id="덕소" class="station 경의·중앙선" text-anchor="middle" transform="translate(185.11 266.6)" visibility="hidden">덕소</text>
+        <text id="도심" class="station 경의·중앙선" text-anchor="middle" transform="translate(230.87 266.6)" visibility="hidden">도심</text>
+        <text id="팔당" class="station 경의·중앙선" text-anchor="middle" transform="translate(276.62 266.6)" visibility="hidden">팔당</text>
+        <text id="운길산" class="station 경의·중앙선" text-anchor="middle" transform="translate(322.38 266.6)" visibility="hidden">운길산</text>
+        <text id="양수" class="station 경의·중앙선" text-anchor="middle" transform="translate(368.14 266.6)" visibility="hidden">양수</text>
+        <text id="신원" class="station 경의·중앙선" text-anchor="middle" transform="translate(413.91 266.6)" visibility="hidden">신원</text>
+        <text id="국수" class="station 경의·중앙선" text-anchor="middle" transform="translate(459.67 266.6)" visibility="hidden">국수</text>
+        <text id="아신" class="station 경의·중앙선" text-anchor="middle" transform="translate(505.43 266.6)" visibility="hidden">아신</text>
+        <text id="오빈" class="station 경의·중앙선" text-anchor="middle" transform="translate(551.19 266.6)" visibility="hidden">오빈</text>
+        <text id="양평_경의·중앙선" class="station 경의·중앙선" text-anchor="middle" transform="translate(596.95 266.6)" visibility="hidden">양평</text>
+        <text id="원덕" class="station 경의·중앙선" text-anchor="middle" transform="translate(642.71 266.6)" visibility="hidden">원덕</text>
+        <text id="용문" class="station 경의·중앙선" text-anchor="middle" transform="translate(688.47 266.6)" visibility="hidden">용문</text>
+        <text id="지평" class="station 경의·중앙선" text-anchor="middle" transform="translate(734.23 266.6)" visibility="hidden">지평</text>
+    </g>
+</svg>

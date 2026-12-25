@@ -87,6 +87,14 @@ type Point = { x: number; y: number };
 
 type Box = Point & { width: number; height: number };
 
+/** 노선도 전체를 맞출 때 가장자리에 남기는 틈(px). */
+const FRAME_PADDING = 12;
+/** 노선도에 적힌 역 이름의 글자 크기(노선도 좌표). */
+const LABEL_SIZE = 9.5;
+/** 역 이름을 읽을 수 있는 가장 작은 크기와, 일부만 보여 줄 때 키우는 한도(px). */
+const READABLE = 8.5;
+const COMFORTABLE = 11;
+
 /** 노선도 위에 떠 있는 것(시계, 입력칸, 키보드)에 가려진 폭(px). */
 export type Insets = { top: number; right: number; bottom: number; left: number };
 
@@ -294,14 +302,18 @@ export async function createMapEngine(
   };
   let size = sizeOf();
   let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  /** 키보드가 없을 때 가려지는 폭. */
+  let restInsets = insets;
+  let typing = false;
 
   /** 가려지지 않은 영역(화면 px). */
-  const visibleArea = (): Box => ({
-    x: insets.left,
-    y: insets.top,
-    width: Math.max(1, size.width - insets.left - insets.right),
-    height: Math.max(1, size.height - insets.top - insets.bottom),
+  const areaWithin = ({ top, right, bottom, left }: Insets): Box => ({
+    x: left,
+    y: top,
+    width: Math.max(1, size.width - left - right),
+    height: Math.max(1, size.height - top - bottom),
   });
+  const visibleArea = () => areaWithin(insets);
 
   /** 지금 보이는 자리를 누가 정했나. auto: 고른 호선에 맞춤, home: 전체 보기, user: 직접 옮김. */
   let framing: "auto" | "home" | "user" = "auto";
@@ -311,8 +323,7 @@ export async function createMapEngine(
   let goal: ZoomTransform = zoomIdentity;
 
   /** 상자가 보이는 영역 한가운데에 꽉 차는 자리. */
-  const fitting = (box: Box, padding: number, maxScale = Infinity) => {
-    const area = visibleArea();
+  const fitting = (box: Box, padding: number, maxScale = Infinity, area = visibleArea()) => {
     const k = Math.min(
       maxScale,
       Math.max(1, area.width - padding * 2) / box.width,
@@ -320,6 +331,40 @@ export async function createMapEngine(
     );
     const [to, from] = [centerOf(area), centerOf(box)];
     return zoomIdentity.translate(to.x - from.x * k, to.y - from.y * k).scale(k);
+  };
+
+  /**
+   * 키보드 위의 좁은 자리에서 노선도의 일부만 보고 있는지. 그동안 옮긴 자리는 키보드가 있을
+   * 때만 쓰는 것이라 framing을 바꾸지 않는다. 키보드가 내려가면 다시 전체가 보인다.
+   */
+  let partial = false;
+
+  /** 키보드 위에 한 노선을 통째로 넣으면 글자를 못 읽을 때, 대신 쓸 배율. 읽을 만하면 null. */
+  const partialScale = (): number | null => {
+    if (!typing || framing === "user" || !svg.hasAttribute("data-line")) return null;
+    if (fitting(sheet, FRAME_PADDING).k * LABEL_SIZE >= READABLE) return null;
+    const rest = fitting(sheet, FRAME_PADDING, Infinity, areaWithin(restInsets)).k;
+    const wide = (visibleArea().width - FRAME_PADDING * 2) / sheet.width;
+    return Math.max(rest, Math.min(wide, COMFORTABLE / LABEL_SIZE));
+  };
+
+  /** 노선도의 한 점을 되도록 가운데에 두되, 노선도 바깥의 빈 자리가 보이지 않게 한다. */
+  const partAround = (point: Point, k: number) => {
+    const area = visibleArea();
+    const place = (at: number, from: number, length: number, start: number, room: number) => {
+      const [first, last] = [
+        start + FRAME_PADDING - from * k,
+        start + room - FRAME_PADDING - (from + length) * k,
+      ];
+      if (last >= first) return (first + last) / 2;
+      return Math.min(first, Math.max(last, start + room / 2 - at * k));
+    };
+    return zoomIdentity
+      .translate(
+        place(point.x, sheet.x, sheet.width, area.x, area.width),
+        place(point.y, sheet.y, sheet.height, area.y, area.height),
+      )
+      .scale(k);
   };
 
   /** 노선도가 화면 밖으로 완전히 빠져나가지 않게 묶는다. */
@@ -351,10 +396,14 @@ export async function createMapEngine(
       if (event.sourceEvent) goal = camera;
     })
     .on("zoom", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
+      const zoomed = event.transform.k !== camera.k;
       camera = event.transform;
       stage.setAttribute("transform", camera.toString());
       if (!event.sourceEvent) return;
-      framing = "user";
+      if (!partial || zoomed) {
+        framing = "user";
+        partial = false;
+      }
       goal = camera;
       const at = performance.now();
       trail = [...trail.filter((p) => at - p.at < 90), { at, x: camera.x, y: camera.y, k: camera.k }];
@@ -390,6 +439,8 @@ export async function createMapEngine(
   root.call(behavior);
 
   const boxOfLine = (lineId: string): Box | null => {
+    // 한 노선만 그린 노선도는 역 이름까지 담아 통째로 맞춘다.
+    if (svg.hasAttribute("data-line")) return null;
     const node = doc.getElementsByClassName(`line ${lineId}`)[0] as SVGGraphicsElement | undefined;
     const box = node?.getBBox();
     if (!box?.width || !box.height) return null;
@@ -404,13 +455,22 @@ export async function createMapEngine(
   /** 고른 호선(없으면 노선도 전체)이 보이는 영역에 꽉 차는 자리. */
   const framed = () => {
     const box = framing === "auto" && selected && zoomOnSelect ? boxOfLine(selected) : null;
-    return box ? fitting(box, 8, LINE_MAX_SCALE) : fitting(sheet, 12);
+    return box ? fitting(box, 8, LINE_MAX_SCALE) : fitting(sheet, FRAME_PADDING);
   };
 
   /** 화면 크기나 가려진 폭이 바뀐 뒤에 부른다. before는 바뀌기 전에 보이던 영역. */
   const settle = (before: Box, duration: number) => {
-    const home = fitting(sheet, 12).k;
+    const home = fitting(sheet, FRAME_PADDING).k;
     behavior.scaleExtent([home, Math.max(home * 8, 3.2)]);
+    const k = partialScale();
+    if (k !== null) {
+      // 이미 일부를 보고 있었으면 그 자리를, 처음이면 노선도의 위쪽부터 보여 준다.
+      const { x, y } = centerOf(before);
+      const at = partial ? { x: (x - goal.x) / goal.k, y: (y - goal.y) / goal.k } : sheet;
+      partial = true;
+      return moveTo(partAround(at, k), duration, easeCubicOut);
+    }
+    partial = false;
     if (framing !== "user") return moveTo(framed(), duration, easeCubicOut);
     // 직접 옮겨 둔 자리는 되돌리지 않는다. 가운데에 보이던 곳만 계속 가운데에 둔다.
     const [from, to] = [centerOf(before), centerOf(visibleArea())];
@@ -432,6 +492,7 @@ export async function createMapEngine(
 
   const zoomBy = (factor: number) => {
     framing = "user";
+    partial = false;
     const { x, y } = centerOf(visibleArea());
     root.transition().duration(calm.matches ? 0 : 220).call(behavior.scaleBy, factor, [x, y]);
     const k = Math.min(behavior.scaleExtent()[1], Math.max(behavior.scaleExtent()[0], goal.k * factor));
@@ -460,10 +521,14 @@ export async function createMapEngine(
       doc.getElementById(`환승역_${name}`)) as SVGGraphicsElement | null;
   };
 
+  /** 환승역 심볼의 한가운데. 곁에 적힌 환승 노선 이름은 빼고 테두리만 잰다. */
+  const centerOfTransfer = (el: SVGGraphicsElement) =>
+    centerOf((el.querySelector<SVGGraphicsElement>(".transferBorder") ?? el).getBBox());
+
   /** 역명이 가리키는 자리. 환승역은 심볼, 나머지는 가장 가까운 눈금. */
   const spotOf = (el: SVGElement, box: Box): Point => {
     const transfer = transferOf(el);
-    if (transfer) return centerOf(transfer.getBBox());
+    if (transfer) return centerOfTransfer(transfer);
 
     let best: Point = { x: box.x, y: box.y + box.height / 2 };
     let bestGap = 30; // 이보다 멀면 그 역의 눈금이 아니다
@@ -494,6 +559,11 @@ export async function createMapEngine(
       );
     };
     if (shows(spot, 12) && shows(centerOf(label), 0)) return 0;
+
+    if (partial) {
+      moveTo(partAround(spot, goal.k), LOCATE_MS);
+      return LOCATE_MS;
+    }
 
     // 노선 전체에 맞춰 둔 상태였다면 이제부터는 직접 옮긴 자리로 본다.
     framing = "user";
@@ -731,8 +801,13 @@ export async function createMapEngine(
 
     resize,
 
-    /** 노선도 위에 떠 있는 것들이 가리는 폭. 바뀌면 보던 자리를 보이는 영역으로 옮긴다. */
-    setInsets(next: Insets, duration = 0) {
+    /**
+     * 노선도 위에 떠 있는 것들이 가리는 폭. 바뀌면 보던 자리를 보이는 영역으로 옮긴다.
+     * keyboard는 그중에 화면 키보드가 있는지.
+     */
+    setInsets(next: Insets, duration = 0, keyboard = false) {
+      typing = keyboard;
+      if (!keyboard) restInsets = next;
       if ((Object.keys(next) as (keyof Insets)[]).every((side) => next[side] === insets[side])) {
         return;
       }
@@ -755,6 +830,7 @@ export async function createMapEngine(
     zoomOut: () => zoomBy(1 / 1.6),
     resetZoom: () => {
       framing = "home";
+      partial = false;
       moveTo(framed(), FRAME_MS);
     },
 
@@ -874,7 +950,7 @@ export async function createMapEngine(
         const orderOf = (el: SVGElement) => {
           const box = boxes.get(el)!;
           const transfer = transferOf(el);
-          if (transfer) return nearest(centerOf(transfer.getBBox())).order;
+          if (transfer) return nearest(centerOfTransfer(transfer)).order;
           let [order, gap] = [Infinity, 40];
           for (const tick of ticks) {
             const d = distanceTo(box, tick.spot);

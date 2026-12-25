@@ -403,7 +403,7 @@ def css_class(name: str) -> str:
     return f"\\3{escaped[0]}{escaped[1:]}" if escaped[0].isdigit() else escaped
 
 
-def trace(points: list[tuple]) -> tuple[str, list[Point]]:
+def trace(points: list[tuple], radius: float = RADIUS) -> tuple[str, list[Point]]:
     """꺾이는 점을 둥글린 path 문자열과, 검사용으로 촘촘히 찍은 점들."""
     ends = [(p[-2], p[-1]) for p in points]
     d = f"M{num(ends[0][0])},{num(ends[0][1])}"
@@ -452,9 +452,9 @@ def trace(points: list[tuple]) -> tuple[str, list[Point]]:
         v = ((q[0] - corner[0]) / b, (q[1] - corner[1]) / b)
         cross = u[0] * v[1] - u[1] * v[0]
         theta = math.acos(max(-1.0, min(1.0, u[0] * v[0] + u[1] * v[1])))
-        cut = RADIUS * math.tan(theta / 2)
+        cut = radius * math.tan(theta / 2)
         straight((corner[0] - u[0] * cut, corner[1] - u[1] * cut))
-        arc(RADIUS, 1 if cross > 0 else 0, (corner[0] + v[0] * cut, corner[1] + v[1] * cut))
+        arc(radius, 1 if cross > 0 else 0, (corner[0] + v[0] * cut, corner[1] + v[1] * cut))
     return d, samples
 
 

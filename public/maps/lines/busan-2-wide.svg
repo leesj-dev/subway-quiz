@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 701.24 288" data-line="2호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #3CB44A; stroke-width: 4.4; }
+      .mark { stroke: #3CB44A; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #F0602F; }
+      .fill.\33호선 { fill: #D4A556; }
+      .fill.부산김해경전철 { fill: #80499C; }
+      .fill.동해선 { fill: #0054A6; }
+      .fill.양산선 { fill: #45B5AE; }
+    </style></defs>
+    <rect class="white" width="701.24" height="288"/>
+    <g id="lines">
+        <g class="line 2호선">
+            <path d="M57.58,41.85L659.24,41.85A20,20 0 0 1 679.24,61.85L679.24,117.85A20,20 0 0 1 659.24,137.85L42,137.85A20,20 0 0 0 22,157.85L22,213.85A20,20 0 0 0 42,233.85L643.66,233.85"/>
+            <path d="M57.58,41.85L22,41.85"/>
+            <path d="M643.66,233.85L679.24,233.85"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 2호선" x="12" y="31.85" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#3CB44A" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z"/></svg>
+        <svg class="circle 2호선" x="669.24" y="223.85" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#3CB44A" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z"/></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="99.45" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="141.31" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="183.17" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="225.03" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="266.9" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="308.76" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="350.62" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="392.48" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="434.35" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="476.21" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="559.93" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="601.8" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="643.66" cy="41.85" r="2.7"/>
+        <circle class="mark" cx="57.58" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="99.45" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="141.31" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="183.17" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="266.9" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="308.76" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="350.62" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="392.48" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="434.35" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="476.21" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="518.07" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="601.8" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="643.66" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="57.58" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="102.67" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="147.75" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="192.83" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="237.91" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="283" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="373.16" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="418.24" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="508.41" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="553.49" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="598.58" cy="233.85" r="2.7"/>
+        <circle class="mark" cx="643.66" cy="233.85" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_양산중앙" class="transfer">
+            <g class="fill 양산선"><rect x="49.14" y="24.95" width="16.88" height="9.4" rx="4.7"/><text x="57.58" y="32" fill="#ffffff">양산</text></g>
+            <circle class="transferFill" cx="57.58" cy="41.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="57.58" cy="41.85" r="3.9"/>
+        </g>
+        <g id="환승역_덕천" class="transfer">
+            <g class="fill 3호선"><rect x="513.37" y="24.95" width="9.4" height="9.4" rx="4.7"/><text x="518.07" y="32" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="518.07" cy="41.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="518.07" cy="41.85" r="3.9"/>
+        </g>
+        <g id="환승역_서면" class="transfer">
+            <g class="fill 1호선"><rect x="220.33" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="225.03" y="128" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="225.03" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="225.03" cy="137.85" r="3.9"/>
+        </g>
+        <g id="환승역_사상" class="transfer">
+            <g class="fill 부산김해경전철"><rect x="545.55" y="120.95" width="28.76" height="9.4" rx="4.7"/><text x="559.93" y="128" fill="#ffffff">부산김해</text></g>
+            <circle class="transferFill" cx="559.93" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="559.93" cy="137.85" r="3.9"/>
+        </g>
+        <g id="환승역_수영" class="transfer">
+            <g class="fill 3호선"><rect x="323.38" y="216.95" width="9.4" height="9.4" rx="4.7"/><text x="328.08" y="224" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="328.08" cy="233.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="328.08" cy="233.85" r="3.9"/>
+        </g>
+        <g id="환승역_벡스코" class="transfer">
+            <g class="fill 동해선"><rect x="454.89" y="216.95" width="16.88" height="9.4" rx="4.7"/><text x="463.33" y="224" fill="#ffffff">동해</text></g>
+            <circle class="transferFill" cx="463.33" cy="233.85" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="463.33" cy="233.85" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="양산중앙" class="station 양산선 2호선" text-anchor="middle" transform="translate(57.58 58.95)" visibility="hidden">양산중앙</text>
+        <text id="양산" class="station 2호선" text-anchor="middle" transform="translate(99.45 58.95)" visibility="hidden">양산</text>
+        <text id="남양산" class="station 2호선" text-anchor="middle" transform="translate(141.31 58.95)" visibility="hidden">남양산</text>
+        <text id="부산대양산캠퍼스" class="station 2호선" text-anchor="middle" transform="translate(183.17 58.95)" visibility="hidden"><tspan x="0" y="0">부산대</tspan><tspan x="0" y="10.5">양산캠퍼스</tspan></text>
+        <text id="증산" class="station 2호선" text-anchor="middle" transform="translate(225.03 58.95)" visibility="hidden">증산</text>
+        <text id="호포" class="station 2호선" text-anchor="middle" transform="translate(266.9 58.95)" visibility="hidden">호포</text>
+        <text id="금곡" class="station 2호선" text-anchor="middle" transform="translate(308.76 58.95)" visibility="hidden">금곡</text>
+        <text id="동원" class="station 2호선" text-anchor="middle" transform="translate(350.62 58.95)" visibility="hidden">동원</text>
+        <text id="율리" class="station 2호선" text-anchor="middle" transform="translate(392.48 58.95)" visibility="hidden">율리</text>
+        <text id="화명" class="station 2호선" text-anchor="middle" transform="translate(434.35 58.95)" visibility="hidden">화명</text>
+        <text id="수정" class="station 2호선" text-anchor="middle" transform="translate(476.21 58.95)" visibility="hidden">수정</text>
+        <text id="덕천" class="station 2호선 3호선" text-anchor="middle" transform="translate(518.07 58.95)" visibility="hidden">덕천</text>
+        <text id="구명" class="station 2호선" text-anchor="middle" transform="translate(559.93 58.95)" visibility="hidden">구명</text>
+        <text id="구남" class="station 2호선" text-anchor="middle" transform="translate(601.8 58.95)" visibility="hidden">구남</text>
+        <text id="모라" class="station 2호선" text-anchor="middle" transform="translate(643.66 58.95)" visibility="hidden">모라</text>
+        <text id="지게골" class="station 2호선" text-anchor="middle" transform="translate(57.58 154.95)" visibility="hidden">지게골</text>
+        <text id="문현" class="station 2호선" text-anchor="middle" transform="translate(99.45 154.95)" visibility="hidden">문현</text>
+        <text id="국제금융센터·부산은행" class="station 2호선" text-anchor="middle" transform="translate(141.31 154.95)" visibility="hidden"><tspan x="0" y="0">국제금융센터·</tspan><tspan x="0" y="10.5">부산은행</tspan></text>
+        <text id="전포" class="station 2호선" text-anchor="middle" transform="translate(183.17 154.95)" visibility="hidden">전포</text>
+        <text id="서면" class="station 2호선 1호선" text-anchor="middle" transform="translate(225.03 154.95)" visibility="hidden">서면</text>
+        <text id="부암" class="station 2호선" text-anchor="middle" transform="translate(266.9 154.95)" visibility="hidden">부암</text>
+        <text id="가야" class="station 2호선" text-anchor="middle" transform="translate(308.76 154.95)" visibility="hidden">가야</text>
+        <text id="동의대" class="station 2호선" text-anchor="middle" transform="translate(350.62 154.95)" visibility="hidden">동의대</text>
+        <text id="개금" class="station 2호선" text-anchor="middle" transform="translate(392.48 154.95)" visibility="hidden">개금</text>
+        <text id="냉정" class="station 2호선" text-anchor="middle" transform="translate(434.35 154.95)" visibility="hidden">냉정</text>
+        <text id="주례" class="station 2호선" text-anchor="middle" transform="translate(476.21 154.95)" visibility="hidden">주례</text>
+        <text id="감전" class="station 2호선" text-anchor="middle" transform="translate(518.07 154.95)" visibility="hidden">감전</text>
+        <text id="사상" class="station 부산김해경전철 2호선" text-anchor="middle" transform="translate(559.93 154.95)" visibility="hidden">사상</text>
+        <text id="덕포" class="station 2호선" text-anchor="middle" transform="translate(601.8 154.95)" visibility="hidden">덕포</text>
+        <text id="모덕" class="station 2호선" text-anchor="middle" transform="translate(643.66 154.95)" visibility="hidden">모덕</text>
+        <text id="못골" class="station 2호선" text-anchor="middle" transform="translate(57.58 250.95)" visibility="hidden">못골</text>
+        <text id="대연" class="station 2호선" text-anchor="middle" transform="translate(102.67 250.95)" visibility="hidden">대연</text>
+        <text id="경성대·부경대" class="station 2호선" text-anchor="middle" transform="translate(147.75 250.95)" visibility="hidden"><tspan x="0" y="0">경성대·</tspan><tspan x="0" y="10.5">부경대</tspan></text>
+        <text id="남천" class="station 2호선" text-anchor="middle" transform="translate(192.83 250.95)" visibility="hidden">남천</text>
+        <text id="금련산" class="station 2호선" text-anchor="middle" transform="translate(237.91 250.95)" visibility="hidden">금련산</text>
+        <text id="광안" class="station 2호선" text-anchor="middle" transform="translate(283 250.95)" visibility="hidden">광안</text>
+        <text id="수영" class="station 3호선 2호선" text-anchor="middle" transform="translate(328.08 250.95)" visibility="hidden">수영</text>
+        <text id="민락" class="station 2호선" text-anchor="middle" transform="translate(373.16 250.95)" visibility="hidden">민락</text>
+        <text id="센텀시티" class="station 2호선" text-anchor="middle" transform="translate(418.24 250.95)" visibility="hidden">센텀시티</text>
+        <text id="벡스코" class="station 동해선 2호선" text-anchor="middle" transform="translate(463.33 250.95)" visibility="hidden">벡스코</text>
+        <text id="동백" class="station 2호선" text-anchor="middle" transform="translate(508.41 250.95)" visibility="hidden">동백</text>
+        <text id="해운대" class="station 2호선" text-anchor="middle" transform="translate(553.49 250.95)" visibility="hidden">해운대</text>
+        <text id="중동" class="station 2호선" text-anchor="middle" transform="translate(598.58 250.95)" visibility="hidden">중동</text>
+        <text id="장산" class="station 2호선" text-anchor="middle" transform="translate(643.66 250.95)" visibility="hidden">장산</text>
+    </g>
+</svg>

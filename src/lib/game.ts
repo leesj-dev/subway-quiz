@@ -31,12 +31,15 @@ export type ViewSettings = {
   dim: number;
   transferColors: boolean;
   zoomOnSelect: boolean;
+  /** 한 노선만 할 때 그 노선만 크게 그린 노선도를 쓸지. */
+  lineMap: boolean;
 };
 
 export const DEFAULT_VIEW: ViewSettings = {
   dim: 30,
   transferColors: true,
   zoomOnSelect: true,
+  lineMap: true,
 };
 
 /** 제한시간으로 자주 고르는 값(분). +/- 버튼은 이 값들 사이를 오간다. */

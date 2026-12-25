@@ -27,7 +27,7 @@ import {
 } from "@/lib/game";
 import type { MapEngineHandle } from "@/lib/mapEngine";
 import { guardBack, stay } from "@/lib/navigation";
-import { countStations, REGIONS, resolveStationIds } from "@/lib/regions";
+import { countStations, lineMapUrl, REGIONS, resolveStationIds } from "@/lib/regions";
 import type { MatchSession, MatchView } from "@/lib/matchSession";
 import { readHighScore, writeHighScore } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
@@ -74,6 +74,17 @@ export function GameScreen({
   const [selected, setSelected] = useState<string | null>(onlyLine);
   const [view, setView] = useState<ViewSettings>(DEFAULT_VIEW);
   const [localAnswers, setLocalAnswers] = useState<Answer[]>([]);
+
+  // ── 노선도 고르기 ────────────────────────────────────────────────────────
+  // 한 노선만 할 때는 그 노선만 크게 그린 노선도를 쓴다. 모양은 시작할 때의 화면에 맞춘다.
+  const [wide] = useState(() => window.innerWidth > window.innerHeight);
+  const lineMap = onlyLine ? lineMapUrl(region, onlyLine, wide) : null;
+  const mapUrl = lineMap && view.lineMap ? lineMap : region.mapUrl;
+  // 이 노선도에서 다른 노선은 환승 표시로만 나온다. 빠진 노선으로 흐리게 하지 않도록 목록에서 뺀다.
+  const mapRegion = useMemo(
+    () => (mapUrl === region.mapUrl ? region : { ...region, lines: playableLines }),
+    [mapUrl, region, playableLines],
+  );
   const [ended, setEnded] = useState(false);
   // 끝난 뒤 결과 화면을 잠시 접고 노선도를 볼 수 있다.
   const [showMap, setShowMap] = useState(false);
@@ -119,9 +130,12 @@ export function GameScreen({
   const handleEngineReady = useCallback(
     (next: MapEngineHandle) => {
       setEngine(next);
-      if (!multi) setSoloEndsAt(Date.now() + settings.minutes * 60_000);
+      if (multi) return;
+      // 하던 중에 노선도를 바꿨으면 시계는 그대로 두고 맞힌 역만 옮겨 적는다.
+      for (const { id } of localAnswers) next.reveal(id);
+      setSoloEndsAt((at) => at ?? Date.now() + settings.minutes * 60_000);
     },
-    [multi, settings.minutes],
+    [multi, localAnswers, settings.minutes],
   );
 
   const endsAt = multi ? multi.endsAt : soloEndsAt;
@@ -158,6 +172,7 @@ export function GameScreen({
           ? { top: 12, right: 72, bottom: covered + 8, left: 0 }
           : { top: header.offsetHeight + offsetTop, right: 0, bottom: covered + 12, left: 0 },
         duration,
+        height > 0,
       );
     },
     [engine],
@@ -212,6 +227,17 @@ export function GameScreen({
       });
     }
   }, [engine, isTerritory, multi]);
+
+  const changeView = useCallback(
+    (next: ViewSettings) => {
+      setView(next);
+      if (!lineMap || next.lineMap === view.lineMap) return;
+      // 노선도가 통째로 바뀐다. 새 노선도가 뜨면 답안을 처음부터 다시 찍는다.
+      setEngine(null);
+      paintedRef.current.clear();
+    },
+    [lineMap, view.lineMap],
+  );
 
   // ── 종료 처리 ────────────────────────────────────────────────────────────
   const [previousBest] = useState(() => (multi ? null : readHighScore(settings)));
@@ -443,8 +469,9 @@ export function GameScreen({
       {/* 결과 화면이 덮고 있는 동안에는 뒤의 버튼이 눌리지 않게 한다. */}
       <div className="contents" inert={ended && !showMap}>
         <SubwayMap
-          key={`${settings.region}:${settings.lines.join(",")}`}
-          region={region}
+          key={`${mapUrl}:${settings.lines.join(",")}`}
+          region={mapRegion}
+          mapUrl={mapUrl}
           enabledLines={settings.lines}
           onReady={handleEngineReady}
           className="absolute inset-0 lg:left-[272px]"
@@ -552,16 +579,19 @@ export function GameScreen({
             "lg:bottom-6 lg:bg-transparent lg:pb-0 lg:before:hidden",
           )}
         >
-          <LineRail
-            lines={playableLines}
-            selected={selected}
-            solvedByLine={solvedByLine}
-            disabled={!playing && !ended}
-            onSelect={handleSelectLine}
-            expanded={picking}
-            onExpandedChange={setPicking}
-            className="mb-1.5 lg:hidden"
-          />
+          {/* 노선이 하나뿐이면 고를 것이 없고 진행률은 입력칸에도 있다. 그 자리를 노선도에 준다. */}
+          {onlyLine ? null : (
+            <LineRail
+              lines={playableLines}
+              selected={selected}
+              solvedByLine={solvedByLine}
+              disabled={!playing && !ended}
+              onSelect={handleSelectLine}
+              expanded={picking}
+              onExpandedChange={setPicking}
+              className="mb-1.5 lg:hidden"
+            />
+          )}
 
           {ended ? (
             <div className="flex h-14 items-center justify-center px-3 lg:h-16">
@@ -604,7 +634,11 @@ export function GameScreen({
                   aria-label="화면 설정"
                   className="w-80 origin-(--transform-origin) rounded-3xl bg-popover px-5 py-2 ring-1 ring-foreground/13 outline-none transition-[opacity,scale] duration-150 ease-sheet data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
                 >
-                  <ViewSettingsPanel value={view} onChange={setView} />
+                  <ViewSettingsPanel
+                    value={view}
+                    hasLineMap={lineMap !== null}
+                    onChange={changeView}
+                  />
                 </Popover.Popup>
               </Popover.Positioner>
             </Popover.Portal>
@@ -618,7 +652,11 @@ export function GameScreen({
         </MapTools>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="화면 설정">
-          <ViewSettingsPanel value={view} onChange={setView} />
+          <ViewSettingsPanel
+            value={view}
+            hasLineMap={lineMap !== null}
+            onChange={changeView}
+          />
           <div className="mt-3 flex gap-2">
             <Button variant="secondary" className="flex-1" onClick={toggleTheme}>
               <ThemeIcon />

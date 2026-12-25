@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 288" data-line="양산선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #45B5AE; stroke-width: 4.4; }
+      .mark { stroke: #45B5AE; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #F0602F; }
+      .fill.\32호선 { fill: #3CB44A; }
+    </style></defs>
+    <rect class="white" width="420" height="288"/>
+    <g id="lines">
+        <g class="line 양산선">
+            <path d="M354.72,143.1L65.28,143.1"/>
+            <path d="M354.72,143.1L395.72,143.1"/>
+            <path d="M65.28,143.1L24.28,143.1"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 양산선" x="385.72" y="133.1" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#45B5AE" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <text fill="#ffffff" x="12.65" y="17.1" text-anchor="middle" font-size="11.6" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">양산</text></svg>
+        <svg class="circle 양산선" x="14.28" y="133.1" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#45B5AE" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <text fill="#ffffff" x="12.65" y="17.1" text-anchor="middle" font-size="11.6" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">양산</text></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="65.28" cy="143.1" r="2.7"/>
+        <circle class="mark" cx="113.52" cy="143.1" r="2.7"/>
+        <circle class="mark" cx="210" cy="143.1" r="2.7"/>
+        <circle class="mark" cx="258.24" cy="143.1" r="2.7"/>
+        <circle class="mark" cx="306.48" cy="143.1" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_양산중앙" class="transfer">
+            <g class="fill 2호선"><rect x="157.06" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="161.76" y="133.25" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="161.76" cy="143.1" r="3.9"/>
+            <circle class="transferBorder 양산선" cx="161.76" cy="143.1" r="3.9"/>
+        </g>
+        <g id="환승역_노포" class="transfer">
+            <g class="fill 1호선"><rect x="350.02" y="126.2" width="9.4" height="9.4" rx="4.7"/><text x="354.72" y="133.25" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="354.72" cy="143.1" r="3.9"/>
+            <circle class="transferBorder 양산선" cx="354.72" cy="143.1" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="북정" class="station 양산선" text-anchor="middle" transform="translate(65.28 160.2)" visibility="hidden">북정</text>
+        <text id="신기" class="station 양산선" text-anchor="middle" transform="translate(113.52 160.2)" visibility="hidden">신기</text>
+        <text id="양산중앙" class="station 양산선 2호선" text-anchor="middle" transform="translate(161.76 160.2)" visibility="hidden">양산중앙</text>
+        <text id="양산시청" class="station 양산선" text-anchor="middle" transform="translate(210 160.2)" visibility="hidden">양산시청</text>
+        <text id="내송" class="station 양산선" text-anchor="middle" transform="translate(258.24 160.2)" visibility="hidden">내송</text>
+        <text id="사송" class="station 양산선" text-anchor="middle" transform="translate(306.48 160.2)" visibility="hidden">사송</text>
+        <text id="노포" class="station 양산선 1호선" text-anchor="middle" transform="translate(354.72 160.2)" visibility="hidden">노포</text>
+    </g>
+</svg>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 594.74 288" data-line="우이신설선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #cfc959; stroke-width: 4.4; }
+      .mark { stroke: #cfc959; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #055faa; }
+      .fill.\32호선 { fill: #14b258; }
+      .fill.\34호선 { fill: #05a9dc; }
+      .fill.\36호선 { fill: #c67439; }
+    </style></defs>
+    <rect class="white" width="594.74" height="288"/>
+    <g id="lines">
+        <g class="line 우이신설선">
+            <path d="M56.17,137.85L538.57,137.85"/>
+            <path d="M56.17,137.85L22,137.85"/>
+            <path d="M538.57,137.85L572.74,137.85"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 우이신설선" x="12" y="127.85" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#cfc959" d="m25.7,12.85c0,7.09-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#231f20" d="m12.65,9.82h-2.78v2.33h-.98v-2.33h-2.74v-.81h6.51v.81Zm-.68-2.94c0,.97-1.07,1.59-2.59,1.59s-2.59-.62-2.58-1.59c0-.98,1.05-1.62,2.58-1.62s2.59.63,2.59,1.62Zm-4.15,0c0,.51.6.8,1.55.8s1.56-.29,1.56-.8-.6-.82-1.56-.82-1.56.3-1.55.82Z"/> <path fill="#231f20" d="m17.02,8.06c0,1.56-.8,2.54-1.87,2.54s-1.89-.98-1.88-2.54c0-1.55.79-2.53,1.88-2.53s1.87.98,1.87,2.53Zm-2.79,0c0,1.06.37,1.63.92,1.63s.91-.57.91-1.63-.37-1.63-.91-1.63-.92.58-.92,1.63Zm4.78,4.09h-1.01v-7.12h1.01v7.12Z"/> <path fill="#231f20" d="m10.54,17.35l-.51.78c-.8-.27-1.36-.8-1.67-1.48-.32.73-.89,1.32-1.72,1.6l-.52-.79c1.2-.4,1.71-1.39,1.71-2.35v-.69h1.04v.69c0,.94.49,1.86,1.66,2.23Zm1.75,3.66h-4.95v-2.29h1.01v1.49h3.95v.8Zm-.19-1.79h-1v-5.19h1v5.19Z"/> <path fill="#231f20" d="m17.35,16.79l-.52.77c-.76-.25-1.29-.72-1.6-1.34-.31.68-.87,1.22-1.7,1.48l-.52-.79c1.18-.34,1.7-1.21,1.71-2.13v-.52h1.01v.52c0,.85.49,1.67,1.62,2.01Zm1.7,3.05h-3.73v.44h3.94v.78h-4.92v-1.95h3.73v-.41h-3.74v-.77h4.73v1.9Zm0-2.2h-.99v-1.77h-1.34v-.79h1.34v-1.06h.99v3.62Z"/> </g> </g> </g></svg>
+        <svg class="circle 우이신설선" x="562.74" y="127.85" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#cfc959" d="m25.7,12.85c0,7.09-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#231f20" d="m12.65,9.82h-2.78v2.33h-.98v-2.33h-2.74v-.81h6.51v.81Zm-.68-2.94c0,.97-1.07,1.59-2.59,1.59s-2.59-.62-2.58-1.59c0-.98,1.05-1.62,2.58-1.62s2.59.63,2.59,1.62Zm-4.15,0c0,.51.6.8,1.55.8s1.56-.29,1.56-.8-.6-.82-1.56-.82-1.56.3-1.55.82Z"/> <path fill="#231f20" d="m17.02,8.06c0,1.56-.8,2.54-1.87,2.54s-1.89-.98-1.88-2.54c0-1.55.79-2.53,1.88-2.53s1.87.98,1.87,2.53Zm-2.79,0c0,1.06.37,1.63.92,1.63s.91-.57.91-1.63-.37-1.63-.91-1.63-.92.58-.92,1.63Zm4.78,4.09h-1.01v-7.12h1.01v7.12Z"/> <path fill="#231f20" d="m10.54,17.35l-.51.78c-.8-.27-1.36-.8-1.67-1.48-.32.73-.89,1.32-1.72,1.6l-.52-.79c1.2-.4,1.71-1.39,1.71-2.35v-.69h1.04v.69c0,.94.49,1.86,1.66,2.23Zm1.75,3.66h-4.95v-2.29h1.01v1.49h3.95v.8Zm-.19-1.79h-1v-5.19h1v5.19Z"/> <path fill="#231f20" d="m17.35,16.79l-.52.77c-.76-.25-1.29-.72-1.6-1.34-.31.68-.87,1.22-1.7,1.48l-.52-.79c1.18-.34,1.7-1.21,1.71-2.13v-.52h1.01v.52c0,.85.49,1.67,1.62,2.01Zm1.7,3.05h-3.73v.44h3.94v.78h-4.92v-1.95h3.73v-.41h-3.74v-.77h4.73v1.9Zm0-2.2h-.99v-1.77h-1.34v-.79h1.34v-1.06h.99v3.62Z"/> </g> </g> </g></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="56.17" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="96.37" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="136.57" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="176.77" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="216.97" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="257.17" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="297.37" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="337.57" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="377.77" cy="137.85" r="2.7"/>
+        <circle class="mark" cx="417.97" cy="137.85" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_성신여대입구" class="transfer">
+            <g class="fill 4호선"><rect x="453.47" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="458.17" y="128" fill="#ffffff">4</text></g>
+            <circle class="transferFill" cx="458.17" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 우이신설선" cx="458.17" cy="137.85" r="3.9"/>
+        </g>
+        <g id="환승역_보문" class="transfer">
+            <g class="fill 6호선"><rect x="493.67" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="498.37" y="128" fill="#ffffff">6</text></g>
+            <circle class="transferFill" cx="498.37" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 우이신설선" cx="498.37" cy="137.85" r="3.9"/>
+        </g>
+        <g id="환승역_신설동" class="transfer">
+            <g class="fill 1호선"><rect x="528.57" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="533.27" y="128" fill="#ffffff">1</text></g>
+            <g class="fill 2호선"><rect x="539.17" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="543.87" y="128" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="538.57" cy="137.85" r="3.9"/>
+            <circle class="transferBorder 우이신설선" cx="538.57" cy="137.85" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="북한산우이" class="station 우이신설선" text-anchor="middle" transform="translate(56.17 154.95)" visibility="hidden"><tspan x="0" y="0">북한산</tspan><tspan x="0" y="10.5">우이</tspan></text>
+        <text id="솔밭공원" class="station 우이신설선" text-anchor="middle" transform="translate(96.37 154.95)" visibility="hidden">솔밭공원</text>
+        <text id="4·19민주묘지" class="station 우이신설선" text-anchor="middle" transform="translate(136.57 154.95)" visibility="hidden"><tspan x="0" y="0">4·19</tspan><tspan x="0" y="10.5">민주묘지</tspan></text>
+        <text id="가오리" class="station 우이신설선" text-anchor="middle" transform="translate(176.77 154.95)" visibility="hidden">가오리</text>
+        <text id="화계" class="station 우이신설선" text-anchor="middle" transform="translate(216.97 154.95)" visibility="hidden">화계</text>
+        <text id="삼양" class="station 우이신설선" text-anchor="middle" transform="translate(257.17 154.95)" visibility="hidden">삼양</text>
+        <text id="삼양사거리" class="station 우이신설선" text-anchor="middle" transform="translate(297.37 154.95)" visibility="hidden"><tspan x="0" y="0">삼양</tspan><tspan x="0" y="10.5">사거리</tspan></text>
+        <text id="솔샘" class="station 우이신설선" text-anchor="middle" transform="translate(337.57 154.95)" visibility="hidden">솔샘</text>
+        <text id="북한산보국문" class="station 우이신설선" text-anchor="middle" transform="translate(377.77 154.95)" visibility="hidden"><tspan x="0" y="0">북한산</tspan><tspan x="0" y="10.5">보국문</tspan></text>
+        <text id="정릉" class="station 우이신설선" text-anchor="middle" transform="translate(417.97 154.95)" visibility="hidden">정릉</text>
+        <text id="성신여대입구" class="station 4호선 우이신설선" text-anchor="middle" transform="translate(458.17 154.95)" visibility="hidden"><tspan x="0" y="0">성신여대</tspan><tspan x="0" y="10.5">입구</tspan></text>
+        <text id="보문" class="station 6호선 우이신설선" text-anchor="middle" transform="translate(498.37 154.95)" visibility="hidden">보문</text>
+        <text id="신설동" class="station 1호선 2호선 우이신설선" text-anchor="middle" transform="translate(538.57 154.95)" visibility="hidden">신설동</text>
+    </g>
+</svg>
