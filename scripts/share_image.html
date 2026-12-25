@@ -19,12 +19,11 @@
       #track { position: absolute; left: 0; right: 0; top: 282px; height: 52px; background: #14b258; box-shadow: 0 0 0 10px var(--background); }
       #plate {
         position: absolute; left: 50%; top: 308px; transform: translate(-50%, -50%);
-        display: flex; align-items: center; height: 204px; padding: 0 76px 0 84px;
+        display: grid; place-items: center; box-sizing: border-box; width: 760px; height: 324px;
         border: 28px solid #14b258; border-radius: 999px; background: #fff;
-        box-shadow: 0 0 0 10px var(--background);
-        font-size: 104px; font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; color: #17191f;
+        box-shadow: 0 0 0 10px var(--background); color: #17191f;
       }
-      #plate i { width: 9px; height: 104px; margin-left: 14px; border-radius: 9px; background: #17191f; }
+      #plate svg { display: block; width: 484px; }
       #icon { display: none; width: 180px; height: 180px; background: #f6f7f9; }
       #icon img { display: block; width: 180px; height: 180px; }
       :root.icon #share { display: none; }
@@ -40,14 +39,18 @@
       <span id="title"></span>
       <span id="controls"></span>
       <div id="track"></div>
-      <div id="plate">지하철 게임<i></i></div>
+      <div id="plate"></div>
     </div>
     <div id="icon"><img src="/favicon.svg" alt="" /></div>
     <script type="module">
+      import { createElement } from "react";
+      import { createRoot } from "react-dom/client";
+      import { TitleMark } from "/src/components/TitleMark.tsx";
       import { createHomeScene } from "/src/lib/homeScene.ts";
 
       if (location.hash === "#icon") document.documentElement.classList.add("icon");
       else {
+        createRoot(document.getElementById("plate")).render(createElement(TitleMark));
         const [stage, ground, air, title, controls] = ["stage", "ground", "air", "title", "controls"].map(
           (id) => document.getElementById(id),
         );
