@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { HomeScene } from "@/components/HomeScene";
+import { TitleMark } from "@/components/TitleMark";
 import { Button } from "@/components/ui/button";
 import { countStations, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
@@ -38,11 +39,9 @@ export function HomeScreen({
           "max-lg:landscape:flex-row max-lg:landscape:gap-6 max-lg:landscape:pt-5 max-lg:landscape:pb-5",
         )}
       >
-        <h1
-          ref={titleRef}
-          className="w-fit shrink-0 text-[40px] leading-none font-bold tracking-[-0.045em] lg:text-6xl"
-        >
-          지하철 게임
+        <h1 ref={titleRef} className="w-fit shrink-0">
+          {/* 휴대폰에서는 오른쪽 위 테마 버튼을 피하고, 데스크톱에서는 아래 버튼과 폭을 맞춘다. */}
+          <TitleMark className="block w-[min(17.5rem,calc(100vw-6.25rem))] max-lg:landscape:w-52 lg:w-[440px]" />
         </h1>
 
         <div

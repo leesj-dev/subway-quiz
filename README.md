@@ -127,6 +127,7 @@ src/
     LinePicker.tsx     노선 버튼 (데스크톱은 격자, 모바일은 한 줄)
     AnswerPlate.tsx    역 이름 입력칸 (한글 조합 처리 포함)
     ResultScreen.tsx   결과 화면
+    TitleMark.tsx      처음 화면 제목 (리틱체 Wide Bold의 외곽선)
     GameOptions.tsx    싱글/멀티가 공유하는 판 설정
     screens/           처음 화면 · 설정 · 멀티 입구 · 대기실
     ui/                버튼 · 시트 · 확인창 · 스위치 등. 동작은 Base UI, 모양은 직접 정함
