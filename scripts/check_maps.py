@@ -149,17 +149,13 @@ def check_line_maps(region: str) -> list[str]:
 def main() -> None:
     generated = OUT.read_text(encoding="utf-8")
     regions_ts = (ROOT / "src/lib/regions.ts").read_text(encoding="utf-8")
-    migrations = "".join(
-        p.read_text(encoding="utf-8") for p in sorted((ROOT / "supabase/migrations").glob("*.sql"))
-    )
     failed = False
 
     ids = re.findall(r'"(\w+)"', re.search(r"REGION_IDS = \[(.*?)\]", regions_ts).group(1))
-    allowed = re.findall(r"'(\w+)'", re.findall(r"region in \((.*?)\)", migrations)[-1])
     files = [p.stem for p in MAPS.glob("*.svg")]
-    if not set(ids) == set(allowed) == set(files) == set(LINE_ORDER):
+    if not set(ids) == set(files) == set(LINE_ORDER):
         failed = True
-        print(f"지역 목록 불일치\n  앱 {ids}\n  DB {allowed}\n  지도 {files}")
+        print(f"지역 목록 불일치\n  앱 {ids}\n  지도 {files}")
 
     for region in LINE_ORDER:
         errors = check_region(region, generated, regions_ts)

@@ -18,6 +18,7 @@ export function SubwayMap({
   mapUrl = region.mapUrl,
   enabledLines,
   onReady,
+  fadeEdge,
   className,
 }: {
   region: Region;
@@ -25,6 +26,8 @@ export function SubwayMap({
   mapUrl?: string;
   enabledLines: readonly string[];
   onReady: (engine: MapEngineHandle) => void;
+  /** 왼쪽에 단이 붙어 있을 때, 넓은 화면에서 그쪽 가장자리를 흐린다. */
+  fadeEdge?: boolean;
   className?: string;
 }) {
   const objectRef = useRef<HTMLObjectElement>(null);
@@ -122,7 +125,9 @@ export function SubwayMap({
       ) : null}
 
       {/* 테두리 대신 가장자리를 바탕색으로 흐린다. 노선이 뚝 잘려 보이지 않는다. */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-5 bg-linear-to-r from-background to-transparent lg:block" />
+      {fadeEdge ? (
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-5 bg-linear-to-r from-background to-transparent lg:block" />
+      ) : null}
 
       {/* 휴대폰에서는 두 손가락으로 확대한다. */}
       <MapTools vertical className="absolute right-3.5 bottom-28 hidden lg:flex">

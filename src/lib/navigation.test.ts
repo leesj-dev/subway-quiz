@@ -99,12 +99,11 @@ test("뒤로 가기는 마지막에 등록한 화면이 받고, 사라진 화면
   expect(lobby).toHaveBeenCalledOnce();
 });
 
-test("예전 초대 링크도 방 화면으로 읽고, 코드는 다듬는다", async () => {
-  await openTab("/?code=abc-def9");
-  expect(nav.getPath()).toBe("/room");
+test("방 주소의 코드는 다듬고, 다른 화면의 ?code=는 읽지 않는다", async () => {
+  await openTab("/room?code=abc-def9");
   expect(nav.getRoomCode()).toBe("ABCDEF");
-  nav.goHome();
-  expect(url()).toBe("/");
+  await openTab("/records?code=abcdef");
+  expect(nav.getRoomCode()).toBe("");
 });
 
 test("모르는 주소는 처음 화면이다", () => {

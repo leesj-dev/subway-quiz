@@ -5,12 +5,16 @@ import { GameScreen } from "@/components/GameScreen";
 import { HomeScreen } from "@/components/screens/HomeScreen";
 import { LobbyScreen } from "@/components/screens/LobbyScreen";
 import { MultiEntryScreen } from "@/components/screens/MultiEntryScreen";
+import { RecordsScreen } from "@/components/screens/RecordsScreen";
 import { SetupScreen } from "@/components/screens/SetupScreen";
 import { Button } from "@/components/ui/button";
+import { startAccount } from "@/lib/account";
 import {
   defaultSettings,
   randomPlayerName,
   withRegion,
+  withSoloMode,
+  type SoloMode,
 } from "@/lib/game";
 import { createMatch, joinMatch, MatchError } from "@/lib/match";
 import { MatchSession, type MatchState } from "@/lib/matchSession";
@@ -43,13 +47,22 @@ function resumeMatch(name: string) {
 }
 
 const noSubscribe = () => () => {};
-const NO_MATCH: MatchState = { match: null, closed: false, connected: true, error: null };
+const NO_MATCH: MatchState = {
+  match: null,
+  closed: false,
+  kicked: false,
+  connected: true,
+  error: null,
+};
 
 export function App() {
   const path = useSyncExternalStore(subscribe, getPath);
   const roomCode = useSyncExternalStore(subscribe, getRoomCode);
 
   const [soloSettings, setSoloSettings] = useState(() => defaultSettings(regionFromUrl()));
+  const [soloMode, setSoloMode] = useState<SoloMode>("recall");
+  /** 위치 맞히기에서 틀린 역만 다시 할 때 그 역들. */
+  const [only, setOnly] = useState<string[] | null>(null);
   /** 혼자 하는 중이면 몇 번째 판인지. */
   const [run, setRun] = useState<number | null>(null);
 
@@ -58,10 +71,12 @@ export function App() {
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { match, closed, connected, error: matchError } = useSyncExternalStore(
+  const { match, closed, kicked, connected, error: matchError } = useSyncExternalStore(
     session?.subscribe ?? noSubscribe,
     session?.getState ?? (() => NO_MATCH),
   );
+
+  useEffect(() => void startAccount(), []);
 
   // 주소에도 방 코드를 남긴다. 주소창을 그대로 복사해 보내도 초대가 된다.
   useEffect(() => {
@@ -111,7 +126,7 @@ export function App() {
   if (session) {
     if (closed) {
       return (
-        <Notice title="종료된 방입니다" onHome={exit} />
+        <Notice title={kicked ? "방장이 내보냈습니다" : "종료된 방입니다"} onHome={exit} />
       );
     }
     if (!match) return <Waiting />;
@@ -123,6 +138,8 @@ export function App() {
           connected={connected}
           error={matchError}
           onChange={session.configure}
+          onPublicChange={session.setPublic}
+          onKick={(player) => void session.kick(player)}
           onStart={session.begin}
           onLeave={leave}
         />
@@ -151,8 +168,17 @@ export function App() {
       <GameScreen
         key={`solo:${run}`}
         settings={soloSettings}
+        soloMode={soloMode}
+        only={only}
         onExit={exit}
-        onReplay={() => setRun(run + 1)}
+        onReplay={() => {
+          setOnly(null);
+          setRun(run + 1);
+        }}
+        onRetryMissed={(ids) => {
+          setOnly(ids);
+          setRun(run + 1);
+        }}
       />
     );
   }
@@ -162,9 +188,15 @@ export function App() {
     return (
       <SetupScreen
         settings={soloSettings}
+        mode={soloMode}
+        onModeChange={(next) => {
+          setSoloMode(next);
+          setSoloSettings((prev) => withSoloMode(prev, next));
+        }}
         onChange={setSoloSettings}
         onBack={exit}
         onStart={() => {
+          setOnly(null);
           setRun(0);
           open("/play", { region: soloSettings.region });
         }}
@@ -188,15 +220,22 @@ export function App() {
     );
   }
 
+  if (path === "/records") return <RecordsScreen onBack={exit} />;
+
   return (
     <HomeScreen
       region={soloSettings.region}
-      onRegionChange={(next) => setSoloSettings((prev) => withRegion(prev, next))}
+      onRegionChange={(next) => {
+        // 제한시간이 새 지역의 기본값으로 돌아가므로 방식도 함께 되돌린다.
+        if (next !== soloSettings.region) setSoloMode("recall");
+        setSoloSettings((prev) => withRegion(prev, next));
+      }}
       onSingle={() => open("/setup", { region: soloSettings.region })}
       onMulti={() => {
         setError(null);
         open("/multi");
       }}
+      onRecords={() => open("/records")}
       multiDisabled={!isMultiplayerConfigured}
     />
   );

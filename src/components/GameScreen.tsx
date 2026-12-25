@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Popover } from "@base-ui/react/popover";
-import { ListChecks, Settings2, X } from "lucide-react";
+import { ListChecks, Settings2, SkipForward, X } from "lucide-react";
 
 import {
   AnswerPlate,
   type AnswerPlateHandle,
   type Feedback,
 } from "@/components/AnswerPlate";
+import { Crumbs } from "@/components/Crumbs";
 import { LineList, LineRail, RAIL_FITS } from "@/components/LinePicker";
 import { LostNotice } from "@/components/LostNotice";
 import { MapTool, MapTools } from "@/components/MapTools";
@@ -19,14 +20,21 @@ import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { RollingCount } from "@/components/ui/rolling-number";
 import { Sheet } from "@/components/ui/sheet";
+import { syncAccount } from "@/lib/account";
+import { solvedBadges, streakBadges, winBadges } from "@/lib/badges";
 import {
   DEFAULT_VIEW,
   MULTI_MODE_INFO,
+  SOLO_MODE_INFO,
   type GameSettings,
+  type SoloMode,
   type ViewSettings,
 } from "@/lib/game";
 import type { MapEngineHandle } from "@/lib/mapEngine";
 import { guardBack, stay } from "@/lib/navigation";
+import { addPlay } from "@/lib/plays";
+import { addBadges } from "@/lib/progress";
+import { askedLines, isAnswer, shuffle, type Question } from "@/lib/quiz";
 import { countStations, lineMapUrl, REGIONS, resolveStationIds } from "@/lib/regions";
 import type { MatchSession, MatchView } from "@/lib/matchSession";
 import { readHighScore, writeHighScore } from "@/lib/storage";
@@ -45,6 +53,9 @@ const DOCK_MS = 320;
 /** 키보드 바로 위에 띄울 때 남기는 틈. */
 const DOCK_GAP = 8;
 
+/** 위치 맞히기에서 답을 보여 주고 다음 역으로 넘어가기까지. */
+const NEXT_MS = 650;
+
 /** 휴대폰의 시계 옆 버튼. 점수보다 튀지 않게 작게 그리고, 누르는 범위만 위아래로 넓힌다. */
 const SMALL_TOOL = "relative h-7 w-9 before:absolute before:-inset-y-2 before:inset-x-0";
 
@@ -53,13 +64,21 @@ type Answer = { id: string; lines: string[] };
 export function GameScreen({
   settings,
   multi,
+  soloMode = "recall",
+  only = null,
   onExit,
   onReplay,
+  onRetryMissed,
 }: {
   settings: GameSettings;
   multi?: MultiContext;
+  /** 혼자 할 때의 방식. */
+  soloMode?: SoloMode;
+  /** 위치 맞히기에서 이 역들만 묻는다. 기록에는 남기지 않는다. */
+  only?: readonly string[] | null;
   onExit: () => void;
   onReplay?: () => void;
+  onRetryMissed?: (ids: string[]) => void;
 }) {
   const region = REGIONS[settings.region];
   const playableLines = useMemo(
@@ -104,6 +123,17 @@ export function GameScreen({
   const dockRef = useRef<HTMLDivElement>(null);
 
   const isTerritory = multi?.settings.mode === "territory";
+  const isLocate = !multi && soloMode === "locate";
+  // 위치 맞히기에는 노선 목록이 없다. 컴퓨터에서도 왼쪽 단을 비우고 노선도를 끝까지 편다.
+  const spread = isLocate && !ended;
+
+  // ── 위치 맞히기 ──────────────────────────────────────────────────────────
+  const [questions, setQuestions] = useState<Question[] | null>(null);
+  const [turn, setTurn] = useState(0);
+  const [skipped, setSkipped] = useState<Question[]>([]);
+  /** 답을 보여 주고 다음 역으로 넘어가는 사이. */
+  const [between, setBetween] = useState(false);
+  const question = questions?.[turn] ?? null;
 
   // ── 진행 상황 ────────────────────────────────────────────────────────────
   // 여럿이 할 때는 서버에 쌓인 것이 곧 답안지다. 그래서 새로고침해도 이어서 할 수 있다.
@@ -133,12 +163,18 @@ export function GameScreen({
   const handleEngineReady = useCallback(
     (next: MapEngineHandle) => {
       setEngine(next);
+      if (isLocate) {
+        const all = next.stationsInPlay();
+        setQuestions(
+          (prev) => prev ?? shuffle(only ? all.filter(({ id }) => only.includes(id)) : all),
+        );
+      }
       if (multi) return;
       // 하던 중에 노선도를 바꿨으면 시계는 그대로 두고 맞힌 역만 옮겨 적는다.
       for (const { id } of localAnswers) next.reveal(id);
       setSoloEndsAt((at) => at ?? Date.now() + settings.minutes * 60_000);
     },
-    [multi, localAnswers, settings.minutes],
+    [multi, isLocate, only, localAnswers, settings.minutes],
   );
 
   const endsAt = multi ? multi.endsAt : soloEndsAt;
@@ -242,8 +278,24 @@ export function GameScreen({
     [lineMap, view.lineMap],
   );
 
+  // ── 배지 ─────────────────────────────────────────────────────────────────
+  // 노선을 다 맞힌 순간에 준다. 그 뒤에 판을 그만두어도 남는다. 틀린 역만 다시 푸는 판에서는 주지 않는다.
+  const earned = useRef<string[]>([]);
+  /** 결과 화면에 보여 줄, 이 판에서 처음 얻은 배지. */
+  const [newBadges, setNewBadges] = useState<string[]>([]);
+  const award = useCallback((ids: string[]) => {
+    earned.current.push(...addBadges(ids));
+  }, []);
+  /** 위치 맞히기에서 넘기지 않고 이어서 맞힌 수. */
+  const streak = useRef(0);
+  useEffect(() => {
+    if (solved > 0 && !only) award(solvedBadges(settings.region, solvedByLine, solved));
+  }, [award, only, settings.region, solvedByLine, solved]);
+
   // ── 종료 처리 ────────────────────────────────────────────────────────────
-  const [previousBest] = useState(() => (multi ? null : readHighScore(settings)));
+  const [previousBest] = useState(() =>
+    multi || only ? null : readHighScore(settings, soloMode),
+  );
 
   // 시간이 다 됐는지. 여럿이 할 때는 막판 답안까지 모은 뒤에야 끝낸다.
   const [timeUp, setTimeUp] = useState(false);
@@ -253,7 +305,9 @@ export function GameScreen({
   });
 
   // 혼자서 다 맞힌 뒤 마지막 열차가 지나가는 동안. 시계는 멈춰 둔다.
-  const cleared = !multi && total > 0 && solved >= total;
+  const cleared = isLocate
+    ? questions !== null && turn >= questions.length
+    : !multi && total > 0 && solved >= total;
   const remaining = useCountdown(timeUp || ended || cleared ? null : endsAt, () =>
     setTimeUp(true),
   );
@@ -266,10 +320,83 @@ export function GameScreen({
     setLeaving(false);
     stay();
     setSelected(null);
-    setMissed(engine.missedByLine());
-    engine.revealMissed();
-    if (!multi) writeHighScore(settings, solvedRef.current);
-  }, [engine, multi, settings]);
+    let missedIds: string[];
+    if (isLocate) {
+      // 묻는 도중에 시간이 다 됐으면 그 역도 못 맞힌 것이다. 묻지 않은 역은 드러내지 않는다.
+      const left = question && !between ? [...skipped, question] : skipped;
+      engine.ask(null);
+      if (question && !between) engine.reveal(question.id, { missed: true });
+      setSkipped(left);
+      missedIds = left.map(({ id }) => id);
+      setMissed(engine.missedByLine(new Set(missedIds)));
+    } else {
+      const found = new Set(
+        isTerritory ? multi.answers.map((a) => a.station) : myAnswers.map(({ id }) => id),
+      );
+      missedIds = engine
+        .stationsInPlay()
+        .filter(({ id }) => !found.has(id))
+        .map(({ id }) => id);
+      setMissed(engine.missedByLine());
+      engine.revealMissed();
+    }
+    if (multi) {
+      award(
+        winBadges(
+          multi.settings.mode,
+          multi.players.map((p) => ({ score: p.score, isMe: p.id === multi.me.id })),
+        ),
+      );
+    } else if (!only) {
+      writeHighScore(settings, solvedRef.current, soloMode);
+    }
+    // 틀린 역만 다시 푼 판은 다른 판과 견줄 수 없어 남기지 않는다.
+    if (!only && endsAt !== null) {
+      const at = Math.min(Date.now(), endsAt);
+      const startedAt = multi ? multi.startsAt : endsAt - settings.minutes * 60_000;
+      const score = solvedRef.current;
+      const rivals = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
+      addPlay({
+        // 끝난 방을 새로고침해도 같은 판인 줄 알 수 있게 방과 회차로 짓는다.
+        id: multi
+          ? `${multi.code}:${multi.round}:${multi.me.id}`
+          : crypto.randomUUID(),
+        at,
+        mode: multi ? multi.settings.mode : soloMode,
+        region: settings.region,
+        lines: settings.lines,
+        minutes: settings.minutes,
+        seconds: Math.max(0, Math.round((at - (startedAt ?? at)) / 1000)),
+        score,
+        total: isLocate ? score + missedIds.length : total,
+        before: previousBest ?? 0,
+        missed: missedIds,
+        ...(rivals.length > 0 && {
+          rank: 1 + rivals.filter((p) => p.score > score).length,
+          tied: rivals.some((p) => p.score === score),
+          players: rivals.length + 1,
+        }),
+      });
+    }
+    setNewBadges([...earned.current]);
+    void syncAccount();
+  }, [
+    award,
+    engine,
+    multi,
+    only,
+    settings,
+    soloMode,
+    isLocate,
+    isTerritory,
+    question,
+    between,
+    skipped,
+    myAnswers,
+    endsAt,
+    total,
+    previousBest,
+  ]);
   const finishRef = useRef(finish);
   useEffect(() => {
     finishRef.current = finish;
@@ -319,12 +446,45 @@ export function GameScreen({
     return () => window.clearTimeout(timer);
   }, [cleared, ended]);
 
+  // 물을 역을 노선도에 표시한다. 화면 배치(arrange)가 먼저 끝나 있어야 가운데가 맞는다.
+  const askId = isLocate && playing && !between ? (question?.id ?? null) : null;
+  useEffect(() => {
+    if (isLocate) engine?.ask(askId);
+  }, [engine, isLocate, askId]);
+
+  // 맞혔든 넘겼든 답을 잠깐 보여 준 뒤 다음 역을 묻는다.
+  useEffect(() => {
+    if (!between || ended) return;
+    const timer = window.setTimeout(() => {
+      setTurn((n) => n + 1);
+      setBetween(false);
+    }, NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [between, ended]);
+
   // ── 정답 처리 ────────────────────────────────────────────────────────────
   const flash = useCallback((next: Feedback) => plateRef.current?.show(next), []);
 
   const submit = useCallback(
     async (raw: string) => {
-      if (!engine || !playing || !selected) return;
+      if (!engine || !playing) return;
+
+      if (isLocate) {
+        if (!question || between) return;
+        if (!isAnswer(region, raw, question)) {
+          flash({ kind: "wrong", word: raw, label: "오답" });
+          return;
+        }
+        engine.reveal(question.id, { pop: true });
+        setLocalAnswers((prev) => [...prev, { id: question.id, lines: question.lines }]);
+        streak.current += 1;
+        if (!only) award(streakBadges(streak.current));
+        setBetween(true);
+        flash({ kind: "correct", word: raw });
+        return;
+      }
+
+      if (!selected) return;
 
       const hit = engine.findStation(
         resolveStationIds(region, raw, selected),
@@ -370,8 +530,30 @@ export function GameScreen({
       }
       flash({ kind: "correct", word: raw });
     },
-    [engine, playing, selected, region, flash, isTerritory, multi],
+    [
+      engine,
+      playing,
+      selected,
+      region,
+      flash,
+      isTerritory,
+      multi,
+      isLocate,
+      question,
+      between,
+      only,
+      award,
+    ],
   );
+
+  const skip = () => {
+    if (!engine || !playing || !question || between) return;
+    engine.reveal(question.id, { missed: true, pop: true });
+    streak.current = 0;
+    setSkipped((prev) => [...prev, question]);
+    setBetween(true);
+    flash({ kind: "duplicate", word: question.name, label: "정답" });
+  };
 
   const resultPlayers: ResultPlayer[] | undefined = multi?.players.map((p) => ({
     id: p.id,
@@ -423,9 +605,9 @@ export function GameScreen({
 
   // 컴퓨터에서는 시작하자마자 칠 수 있게 한다. 휴대폰에서는 누르지 않은 키보드가 올라오지 않는다.
   useEffect(() => {
-    if (!playing || !onlyLine) return;
+    if (!playing || !(onlyLine || isLocate)) return;
     if (window.matchMedia("(pointer: fine)").matches) plateRef.current?.focus();
-  }, [playing, onlyLine]);
+  }, [playing, onlyLine, isLocate]);
 
   // 노선도를 누르면 휴대폰에서는 펼친 목록과 키보드를 내리고,
   // 컴퓨터에서는 노선도로 넘어간 포커스를 입력칸에 돌려준다.
@@ -439,13 +621,21 @@ export function GameScreen({
     [engine],
   );
 
-  const selectedLine = playableLines.find((l) => l.id === selected) ?? null;
+  // 위치 맞히기에서는 묻는 역의 노선이 곧 고른 노선이다.
+  const lastQuestion = question ?? questions?.at(-1);
+  const selectedLine =
+    isLocate && !ended
+      ? (playableLines.find((l) => lastQuestion?.lines.includes(l.id)) ?? playableLines[0])
+      : (playableLines.find((l) => l.id === selected) ?? null);
+  /** 점수 옆에 적는 수. 위치 맞히기에서는 지금까지 물어본 역의 수다. */
+  const outOf = isLocate ? solved + skipped.length : total;
   const exitLabel = multi ? "방 나가기" : ended ? "처음으로" : "게임 끝내기";
 
   // 하던 게임이 있으면 한 번 묻는다. 혼자 할 때는 그대로 끝내고 결과를 보여 준다.
   const requestExit = () => {
     setMenuOpen(false);
-    if (ended || (!multi && solved === 0)) onExit();
+    // 위치 맞히기에서 넘기기만 했어도 못 맞힌 역을 볼 수 있어야 한다.
+    if (ended || (!multi && solved + skipped.length === 0)) onExit();
     else setLeaving(true);
   };
 
@@ -485,7 +675,8 @@ export function GameScreen({
           mapUrl={mapUrl}
           enabledLines={settings.lines}
           onReady={handleEngineReady}
-          className="absolute inset-0 lg:left-[272px]"
+          fadeEdge={!spread}
+          className={cn("absolute inset-0", !spread && "lg:left-[272px]")}
         />
 
         {/* ── 시간·점수 (컴퓨터에서는 노선 목록까지 왼쪽 단에) ─────────────── */}
@@ -493,7 +684,10 @@ export function GameScreen({
           ref={headerRef}
           className={cn(
             "absolute inset-x-0 top-0 z-10 touch-none bg-linear-to-b from-background from-65% to-transparent px-4 pt-[env(safe-area-inset-top)] pb-3",
-            "lg:right-auto lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
+            "lg:right-auto lg:bg-none",
+            spread
+              ? "lg:top-3.5 lg:left-3.5 lg:w-60 lg:rounded-3xl lg:bg-card lg:px-3 lg:pt-4 lg:pb-5 lg:ring-1 lg:ring-foreground/13"
+              : "lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
           )}
         >
           {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 남은 시간만큼 줄어든다. */}
@@ -509,7 +703,7 @@ export function GameScreen({
                 )}
               />
               <span className="tnum ml-0.5 text-sm font-semibold text-muted-foreground lg:text-base">
-                /{total}
+                {isLocate && outOf === 0 ? null : `/${outOf}`}
               </span>
               <span
                 role="timer"
@@ -524,9 +718,11 @@ export function GameScreen({
               </span>
             </div>
             <MapTools className="shrink-0 touch-manipulation p-0.5 lg:hidden">
-              <MapTool label="화면 설정" className={SMALL_TOOL} onClick={() => setMenuOpen(true)}>
-                <Settings2 className="size-4" />
-              </MapTool>
+              {isLocate ? null : (
+                <MapTool label="화면 설정" className={SMALL_TOOL} onClick={() => setMenuOpen(true)}>
+                  <Settings2 className="size-4" />
+                </MapTool>
+              )}
               <MapTool label="테마 전환" className={SMALL_TOOL} onClick={toggleTheme}>
                 <ThemeIcon className="size-4" />
               </MapTool>
@@ -585,7 +781,7 @@ export function GameScreen({
             disabled={!playing && !ended}
             onSelect={handleSelectLine}
             // 입력칸을 지나는 노선 줄 바로 위에 붙인다. 고르고 나서 입력칸까지 눈과 손이 덜 움직인다.
-            className="mt-auto hidden shrink-0 pt-5 lg:grid"
+            className={cn("mt-auto hidden shrink-0 pt-5", !spread && "lg:grid")}
           />
         </div>
 
@@ -599,6 +795,21 @@ export function GameScreen({
             "lg:bottom-6 lg:bg-transparent lg:pb-0 lg:before:hidden",
           )}
         >
+          {isLocate && !ended ? (
+            <div className="mb-2 flex justify-center lg:mb-3">
+              <Button
+                variant="secondary"
+                disabled={!playing}
+                // 포커스가 입력칸에 남아야 휴대폰 키보드가 내려가지 않는다.
+                onPointerDown={(e) => e.preventDefault()}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={skip}
+              >
+                <SkipForward />
+                모르겠어요
+              </Button>
+            </div>
+          ) : null}
           {/* 노선이 하나뿐이면 고를 것이 없고 진행률은 입력칸에도 있다. 그 자리를 노선도에 준다. */}
           {onlyLine ? null : (
             <LineRail
@@ -609,7 +820,7 @@ export function GameScreen({
               onSelect={handleSelectLine}
               expanded={picking}
               onExpandedChange={setPicking}
-              className="mb-1.5 lg:hidden"
+              className={cn("mb-1.5 lg:hidden", isLocate && !ended && "hidden")}
             />
           )}
 
@@ -629,6 +840,7 @@ export function GameScreen({
               ref={plateRef}
               line={selectedLine}
               solved={selected ? (solvedByLine[selected] ?? 0) : 0}
+              count={isLocate ? "" : undefined}
               disabled={!playing}
               onSubmit={submit}
               onPickLine={() => setPicking(playableLines.length > RAIL_FITS)}
@@ -638,31 +850,34 @@ export function GameScreen({
 
         {/* ── 화면 설정·테마·나가기 ─────────────────────────────────────────── */}
         <MapTools className="absolute top-3 right-3.5 z-20 hidden lg:flex">
-          <Popover.Root>
-            <Popover.Trigger
-              render={
-                <MapTool label="화면 설정">
-                  <Settings2 className="size-[18px]" />
-                </MapTool>
-              }
-            />
-            <Popover.Portal>
-              {/* 노선도는 따로 떨어진 문서라 그 위의 클릭이 여기까지 올라오지 않는다. 막을 깔아 받는다. */}
-              <Popover.Backdrop className="fixed inset-0 z-40" />
-              <Popover.Positioner className="z-50" align="end" alignOffset={-84} sideOffset={12}>
-                <Popover.Popup
-                  aria-label="화면 설정"
-                  className="w-80 origin-(--transform-origin) rounded-3xl bg-popover px-5 py-2 ring-1 ring-foreground/13 outline-none transition-[opacity,scale] duration-150 ease-sheet data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
-                >
-                  <ViewSettingsPanel
-                    value={view}
-                    hasLineMap={lineMap !== null}
-                    onChange={changeView}
-                  />
-                </Popover.Popup>
-              </Popover.Positioner>
-            </Popover.Portal>
-          </Popover.Root>
+          {/* 화면 설정은 모두 노선을 골랐을 때의 모습에 관한 것이라 위치 맞히기에서는 쓸 데가 없다. */}
+          {isLocate ? null : (
+            <Popover.Root>
+              <Popover.Trigger
+                render={
+                  <MapTool label="화면 설정">
+                    <Settings2 className="size-[18px]" />
+                  </MapTool>
+                }
+              />
+              <Popover.Portal>
+                {/* 노선도는 따로 떨어진 문서라 그 위의 클릭이 여기까지 올라오지 않는다. 막을 깔아 받는다. */}
+                <Popover.Backdrop className="fixed inset-0 z-40" />
+                <Popover.Positioner className="z-50" align="end" alignOffset={-84} sideOffset={12}>
+                  <Popover.Popup
+                    aria-label="화면 설정"
+                    className="w-80 origin-(--transform-origin) rounded-3xl bg-popover px-5 py-2 ring-1 ring-foreground/13 outline-none transition-[opacity,scale] duration-150 ease-sheet data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
+                  >
+                    <ViewSettingsPanel
+                      value={view}
+                      hasLineMap={lineMap !== null}
+                      onChange={changeView}
+                    />
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
           <MapTool label="테마 전환" onClick={toggleTheme}>
             <ThemeIcon className="size-[18px]" />
           </MapTool>
@@ -696,9 +911,10 @@ export function GameScreen({
         {starting && multi ? (
           <div className="fixed inset-0 z-40 grid place-items-center bg-background/95 text-center font-bold">
             <div>
-              <p className="text-lg tracking-tight lg:text-xl">
-                {region.label} {MULTI_MODE_INFO[multi.settings.mode].label}
-              </p>
+              <Crumbs
+                path={[region.label, MULTI_MODE_INFO[multi.settings.mode].label]}
+                className="justify-center text-lg tracking-tight lg:text-xl"
+              />
               <Count value={startsIn} />
             </div>
           </div>
@@ -709,13 +925,28 @@ export function GameScreen({
 
       {ended && !showMap ? (
         <ResultScreen
-          lines={playableLines}
+          name={`${region.label} · ${
+            (multi ? MULTI_MODE_INFO[multi.settings.mode] : SOLO_MODE_INFO[soloMode]).label
+          }`}
+          condition={only ? "틀린 역만" : `${settings.minutes}분`}
+          title={
+            // 물어본 역을 다 맞혔어도 남은 역이 있으면 완주가 아니다.
+            isLocate && !cleared
+              ? timeUp
+                ? "시간 종료"
+                : "게임 종료"
+              : isLocate && skipped.length > 0
+                ? "모두 풀었습니다"
+                : undefined
+          }
+          lines={isLocate ? askedLines(playableLines, [...myAnswers, ...skipped]) : playableLines}
           solvedByLine={solvedByLine}
           missed={missed}
           missedLabel={isTerritory ? "아무도 못 맞힌 역" : "못 맞힌 역"}
           solved={solved}
-          total={total}
+          total={outOf}
           previousBest={previousBest}
+          newBadges={newBadges}
           stopped={!timeUp}
           players={resultPlayers}
           shares={shares}
@@ -726,6 +957,8 @@ export function GameScreen({
             setShowedMap(true);
           }}
           onReplay={onReplay}
+          retryCount={isLocate ? skipped.length : 0}
+          onRetryMissed={() => onRetryMissed?.(skipped.map(({ id }) => id))}
           onHome={onExit}
         />
       ) : null}

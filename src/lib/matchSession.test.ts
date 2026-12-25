@@ -66,6 +66,7 @@ const snap = (over: Partial<MatchSnapshot> = {}, mode: "territory" | "versus" = 
     now: Date.now(),
     code: "ABCDEF",
     hostId: "me",
+    isPublic: false,
     settings: { ...defaultSettings("daejeon"), mode },
     status: "playing",
     round: 1,
@@ -233,4 +234,13 @@ test("화면을 떠나면 더 묻지 않고 채널을 닫는다", async () => {
   await pass(30_000);
   expect(server.syncMatch.mock.calls.length).toBe(asked);
   expect(wire.removed).toBe(1);
+});
+
+test("방장이 내보내면 다시 들어가지 못하고, 내보내졌다고 알린다", async () => {
+  const session = enter(snap({ status: "lobby", hostId: "you" }));
+  await pass(0);
+  server.syncMatch.mockRejectedValue(new MatchError("not_in_match"));
+  server.joinMatch.mockRejectedValue(new MatchError("kicked"));
+  await session.sync();
+  expect(session.getState()).toMatchObject({ closed: true, kicked: true });
 });

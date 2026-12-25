@@ -30,6 +30,7 @@ export function AnswerPlate({
   ref,
   line,
   solved,
+  count,
   disabled,
   onSubmit,
   onPickLine,
@@ -38,6 +39,8 @@ export function AnswerPlate({
   ref: React.Ref<AnswerPlateHandle>;
   line: LineMeta | null;
   solved: number;
+  /** 오른쪽에 노선별 개수 대신 띄울 말. */
+  count?: string;
   disabled: boolean;
   onSubmit: (value: string) => void;
   /** 노선을 고르지 않은 채 입력칸을 눌렀을 때. */
@@ -215,7 +218,7 @@ export function AnswerPlate({
                 shown?.kind === "wrong" && "text-destructive",
               )}
             >
-              {shown?.label ?? `${solved}/${line.stationCount}`}
+              {shown?.label ?? count ?? `${solved}/${line.stationCount}`}
             </span>
             {/*
               pointerdown을 막아 포커스가 입력칸에 그대로 남게 한다.

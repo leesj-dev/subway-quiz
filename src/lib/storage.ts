@@ -1,25 +1,22 @@
-import type { GameSettings } from "@/lib/game";
+import type { GameSettings, SoloMode } from "@/lib/game";
 import type { Identity } from "@/lib/match";
-import { linesToMask, REGIONS } from "@/lib/regions";
+import { setupKey } from "@/lib/plays";
+import { SCORE_PREFIX } from "@/lib/progress";
 
-/**
- * 최고기록은 판 구성이 같을 때만 비교할 수 있다.
- * 호선을 몇 개 끄고 친 기록과 전 노선 기록을 같은 칸에 넣으면 의미가 없어서
- * (지역, 켠 호선, 제한시간)을 키에 함께 넣는다.
- */
-function key(settings: GameSettings) {
-  const mask = linesToMask(REGIONS[settings.region], settings.lines);
-  return `sq:hs:${settings.region}:${mask}:${settings.minutes}`;
-}
+const key = (settings: GameSettings, mode: SoloMode) => SCORE_PREFIX + setupKey(settings, mode);
 
-export function readHighScore(settings: GameSettings): number {
-  const raw = window.localStorage.getItem(key(settings));
+export function readHighScore(settings: GameSettings, mode: SoloMode = "recall"): number {
+  const raw = window.localStorage.getItem(key(settings, mode));
   return raw ? (Number(raw) || 0) : 0;
 }
 
-export function writeHighScore(settings: GameSettings, score: number): number {
-  const best = Math.max(readHighScore(settings), score);
-  window.localStorage.setItem(key(settings), String(best));
+export function writeHighScore(
+  settings: GameSettings,
+  score: number,
+  mode: SoloMode = "recall",
+): number {
+  const best = Math.max(readHighScore(settings, mode), score);
+  window.localStorage.setItem(key(settings, mode), String(best));
   return best;
 }
 

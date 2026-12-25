@@ -4,9 +4,11 @@ import {
   answerMatch,
   configureMatch,
   joinMatch,
+  kickPlayer,
   leaveMatch,
   MatchError,
   rematch,
+  setMatchPublic,
   startMatch,
   syncMatch,
   type AnswerResult,
@@ -24,6 +26,8 @@ export type MatchState = {
   match: MatchView | null;
   /** 방이 없어졌다. */
   closed: boolean;
+  /** 방장이 나를 내보냈다. closed와 함께 켜진다. */
+  kicked: boolean;
   /** 서버와 제대로 이어져 있는지. 끊기면 화면에 알린다. */
   connected: boolean;
   /** 마지막으로 하려던 일이 안 된 까닭. */
@@ -33,6 +37,7 @@ export type MatchState = {
 export type MatchView = {
   code: string;
   isHost: boolean;
+  isPublic: boolean;
   me: MatchPlayer;
   /** 나를 포함해 들어온 순서대로. */
   players: (MatchPlayer & { isHost: boolean })[];
@@ -65,7 +70,13 @@ type Wired = MatchAnswer & { round: number; score?: number };
  * 보이게 하려는 것일 뿐이라 놓치거나 막혀도 다음 확인 때 저절로 맞는다.
  */
 export class MatchSession {
-  private state: MatchState = { match: null, closed: false, connected: true, error: null };
+  private state: MatchState = {
+    match: null,
+    closed: false,
+    kicked: false,
+    connected: true,
+    error: null,
+  };
   private listeners = new Set<() => void>();
 
   private snapshot: MatchSnapshot | null = null;
@@ -197,7 +208,7 @@ export class MatchSession {
     } catch (e) {
       if (this.left) return;
       if (e instanceof MatchError && e.code !== "network") {
-        this.update({ closed: true });
+        this.update({ closed: true, kicked: e.code === "kicked" });
       } else if (Date.now() - this.heardAt > LOST_MS) {
         this.update({ connected: false });
       }
@@ -253,6 +264,7 @@ export class MatchSession {
       match: {
         code: s.code,
         isHost,
+        isPublic: s.isPublic,
         me: { ...me, score: scoreOf(me) },
         players: s.players.map((p) => ({
           ...p,
@@ -315,6 +327,10 @@ export class MatchSession {
       this.publish();
     }
   };
+
+  setPublic = (next: boolean) => this.act(() => setMatchPublic(this.code, this.me, next));
+
+  kick = (player: string) => this.act(() => kickPlayer(this.code, this.me, player));
 
   again = () => this.act(() => rematch(this.code, this.me));
 

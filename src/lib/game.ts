@@ -17,6 +17,20 @@ export const MULTI_MODE_INFO: Record<
   },
 };
 
+/** 혼자 할 때의 방식. recall은 노선을 골라 아는 역을 모두 적고, locate는 표시된 역의 이름을 적는다. */
+export type SoloMode = "recall" | "locate";
+
+export const SOLO_MODE_INFO: Record<SoloMode, { label: string; blurb: string }> = {
+  recall: {
+    label: "모두 맞히기",
+    blurb: "노선을 골라 아는 역 이름을 모두 입력합니다.",
+  },
+  locate: {
+    label: "위치 맞히기",
+    blurb: "노선도에 표시된 역의 이름을 입력합니다.",
+  },
+};
+
 export type GameSettings = {
   region: RegionId;
   /** 켜 둔 호선. 기본값은 전부. */
@@ -69,11 +83,19 @@ export function suggestMinutes(region: RegionId, lines: readonly string[]): numb
   return stops.find((m) => m >= wanted) ?? stops[stops.length - 1];
 }
 
+/** 위치 맞히기는 짧게 여러 번 하는 쪽이 재미있어 역이 많아도 5분을 넘기지 않는다. */
+const minutesFor = (mode: SoloMode, region: RegionId, lines: readonly string[]) =>
+  Math.min(suggestMinutes(region, lines), mode === "locate" ? 5 : Infinity);
+
 /** 노선을 바꾼다. 제한시간은 역 수를 따라가되, 직접 고친 값이면 그대로 둔다. */
-export function withLines(settings: GameSettings, lines: string[]): GameSettings {
+export function withLines(
+  settings: GameSettings,
+  lines: string[],
+  mode: SoloMode = "recall",
+): GameSettings {
   const { region, minutes } = settings;
-  const untouched = minutes === suggestMinutes(region, settings.lines);
-  return { ...settings, lines, minutes: untouched ? suggestMinutes(region, lines) : minutes };
+  const untouched = minutes === minutesFor(mode, region, settings.lines);
+  return { ...settings, lines, minutes: untouched ? minutesFor(mode, region, lines) : minutes };
 }
 
 export function defaultSettings(region: RegionId = "seoul"): GameSettings {
@@ -84,6 +106,11 @@ export function defaultSettings(region: RegionId = "seoul"): GameSettings {
     minutes: suggestMinutes(region, lines),
     showMarks: true,
   };
+}
+
+/** 방식을 바꾸면 제한시간도 그 방식에 맞게 다시 잡는다. */
+export function withSoloMode(settings: GameSettings, mode: SoloMode): GameSettings {
+  return { ...settings, minutes: minutesFor(mode, settings.region, settings.lines) };
 }
 
 /**

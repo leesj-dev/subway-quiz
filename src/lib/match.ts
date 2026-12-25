@@ -1,10 +1,10 @@
 import { PLAYER_COLORS, type GameSettings, type MultiMode } from "@/lib/game";
-import type { RegionId } from "@/lib/regions";
+import { REGION_IDS, type RegionId } from "@/lib/regions";
 import { getSupabase } from "@/lib/supabase";
 
 /**
  * 멀티플레이 서버와 주고받는 말.
- * 규칙과 판정은 전부 supabase/migrations/0003_matches.sql 안에 있다.
+ * 규칙과 판정은 전부 supabase/schema.sql의 match_* 함수 안에 있다.
  */
 
 export type Identity = { id: string; secret: string };
@@ -29,6 +29,8 @@ export type MatchSnapshot = {
   now: number;
   code: string;
   hostId: string;
+  /** 공개방 목록에 뜨는지. */
+  isPublic: boolean;
   settings: MatchSettings;
   status: "lobby" | "playing";
   round: number;
@@ -48,6 +50,8 @@ export type MatchErrorCode =
   | "not_host"
   | "need_players"
   | "no_lines"
+  | "kicked"
+  | "bad_name"
   | "network";
 
 const MESSAGES: Record<MatchErrorCode, string> = {
@@ -57,6 +61,8 @@ const MESSAGES: Record<MatchErrorCode, string> = {
   not_host: "방장 권한이 필요합니다.",
   need_players: "상대가 들어와야 시작할 수 있습니다.",
   no_lines: "노선을 선택하세요.",
+  kicked: "방장이 내보낸 방입니다.",
+  bad_name: "사용할 수 없는 닉네임입니다.",
   network: "서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
 };
 
@@ -78,7 +84,8 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T> 
   throw new MatchError(error.message in MESSAGES ? (error.message as MatchErrorCode) : "network");
 }
 
-type RawSnapshot = Omit<MatchSnapshot, "settings" | "players"> & {
+type RawSnapshot = Omit<MatchSnapshot, "settings" | "players" | "isPublic"> & {
+  public: boolean;
   mode: MultiMode;
   region: RegionId;
   lines: string[];
@@ -93,6 +100,7 @@ async function snapshot(name: string, args: Record<string, unknown>): Promise<Ma
     now: raw.now,
     code: raw.code,
     hostId: raw.hostId,
+    isPublic: raw.public,
     settings: {
       mode: raw.mode,
       region: raw.region,
@@ -151,6 +159,27 @@ export const startMatch = (
     ...rules(settings),
     p_total: total,
   });
+
+export const setMatchPublic = (code: string, me: Identity, isPublic: boolean) =>
+  snapshot("match_set_public", { p_code: code, ...who(me), p_public: isPublic });
+
+export const kickPlayer = (code: string, me: Identity, target: string) =>
+  snapshot("match_kick", { p_code: code, ...who(me), p_target: target });
+
+/** 공개방 목록의 한 줄. */
+export type OpenMatch = {
+  code: string;
+  mode: MultiMode;
+  region: RegionId;
+  lines: string[];
+  minutes: number;
+  host: string;
+  players: number;
+};
+
+/** 지금 들어갈 수 있는 공개방. 이 앱이 아직 모르는 지역의 방은 뺀다. */
+export const listMatches = async () =>
+  (await call<OpenMatch[]>("match_list", {})).filter(({ region }) => REGION_IDS.includes(region));
 
 export const rematch = (code: string, me: Identity) =>
   snapshot("match_rematch", { p_code: code, ...who(me) });
