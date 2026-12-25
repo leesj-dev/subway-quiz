@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { LineSymbol } from "@/components/LineSymbol";
+import { RollingDigits } from "@/components/ui/rolling-number";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import type { GameSettings } from "@/lib/game";
@@ -95,39 +96,6 @@ export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
 
 type Roll = { from: number; to: number; id: number };
 
-/** 단추로 바꾼 숫자가 굴러가는 모습. 입력칸 위에 잠깐 겹치고, 바뀐 자리만 움직인다. */
-function RollingNumber({ from, to, onEnd }: Roll & { onEnd: () => void }) {
-  const size = Math.max(String(from).length, String(to).length);
-  const [before, after] = [from, to].map((n) => String(n).padStart(size));
-  const up = to > from;
-
-  return (
-    <span
-      aria-hidden
-      onAnimationEnd={onEnd}
-      className="tnum pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden whitespace-pre"
-    >
-      {after.split("").map((digit, i) =>
-        digit === before[i] ? (
-          <span key={i}>{digit}</span>
-        ) : (
-          <span key={i} className="relative">
-            <span className={up ? "animate-roll-in-up" : "animate-roll-in-down"}>{digit}</span>
-            <span
-              className={cn(
-                "absolute right-0",
-                up ? "animate-roll-out-up" : "animate-roll-out-down",
-              )}
-            >
-              {before[i]}
-            </span>
-          </span>
-        ),
-      )}
-    </span>
-  );
-}
-
 /** 제한시간과 역 눈금. */
 export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
   const { maxMinutes } = REGIONS[settings.region];
@@ -185,7 +153,15 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
                     )}
                   />
                   {rolling ? (
-                    <RollingNumber key={rolling.id} {...rolling} onEnd={() => setRoll(null)} />
+                    // 굴러가는 동안만 입력칸 위에 겹쳐 놓는다.
+                    <span
+                      key={rolling.id}
+                      aria-hidden
+                      onAnimationEnd={() => setRoll(null)}
+                      className="tnum pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden whitespace-pre"
+                    >
+                      <RollingDigits from={rolling.from} to={rolling.to} />
+                    </span>
                   ) : null}
                 </span>
                 분

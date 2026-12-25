@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, Link2, Loader2, Play, Share } from "lucide-react";
 
 import { LineOptions, RuleOptions } from "@/components/GameOptions";
@@ -35,7 +35,7 @@ export function LobbyScreen({
   onStart: () => Promise<void>;
   onLeave: () => void;
 }) {
-  const { code, players, me, isHost, settings } = match;
+  const { code, players, isHost, settings } = match;
   const { mode } = settings;
   const region = REGIONS[settings.region];
 
@@ -132,28 +132,7 @@ export function LobbyScreen({
         </Button>
       </div>
 
-      <ul className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight">
-        {players.map((p) => (
-          <li
-            key={p.id}
-            className={cn(
-              "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-3.5 py-2 leading-tight transition-opacity",
-              !p.online && "opacity-45",
-            )}
-          >
-            <span
-              className="size-[0.75em] shrink-0 rounded-full"
-              style={{ backgroundColor: p.color }}
-            />
-            <span className="truncate">{p.name}</span>
-            <span className="shrink-0 text-muted-foreground empty:hidden">
-              {[p.isHost && "방장", p.id === me.id && "나", !p.online && "연결 끊김"]
-                .filter(Boolean)
-                .join(", ")}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <PlayerList players={players} />
 
       <div className="mt-5">
         {isHost ? (
@@ -188,5 +167,86 @@ export function LobbyScreen({
         </p>
       ) : null}
     </ScreenFrame>
+  );
+}
+
+type Players = MatchView["players"];
+
+const LEAVE_MS = 180;
+
+/** 방에 있는 사람들. 들어오면 튀어나오고, 나가면 사라진 뒤 옆 이름이 그 자리로 당겨진다. */
+function PlayerList({ players }: { players: Players }) {
+  const [shown, setShown] = useState(players);
+  const [latest, setLatest] = useState(players);
+  if (latest !== players) {
+    // 나간 사람은 사라지는 동안 제자리에 남긴다.
+    const next = [...players];
+    shown.forEach((p, i) => {
+      if (!players.some(({ id }) => id === p.id)) next.splice(i, 0, p);
+    });
+    setLatest(players);
+    setShown(next);
+  }
+  const here = new Set(players.map((p) => p.id));
+  const leaving = shown.some((p) => !here.has(p.id));
+
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(
+      () => setShown((prev) => prev.filter((p) => latest.some(({ id }) => id === p.id))),
+      LEAVE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [leaving, latest]);
+
+  // 자리가 바뀐 이름은 있던 곳에서 새 자리로 미끄러진다.
+  const listRef = useRef<HTMLUListElement>(null);
+  const spots = useRef(new Map<string, { x: number; y: number }>());
+  // 처음부터 있던 사람은 튀어나오지 않는다.
+  const [first] = useState(() => new Set(players.map((p) => p.id)));
+  useLayoutEffect(() => {
+    const before = spots.current;
+    const after = new Map<string, { x: number; y: number }>();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const item of listRef.current?.children ?? []) {
+      if (!(item instanceof HTMLElement) || !item.dataset.player) continue;
+      const spot = { x: item.offsetLeft, y: item.offsetTop };
+      const old = before.get(item.dataset.player);
+      after.set(item.dataset.player, spot);
+      if (calm || !old || (old.x === spot.x && old.y === spot.y)) continue;
+      item.animate(
+        [{ transform: `translate(${old.x - spot.x}px, ${old.y - spot.y}px)` }, { transform: "none" }],
+        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+    spots.current = after;
+  }, [shown]);
+
+  return (
+    <ul
+      ref={listRef}
+      className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight"
+    >
+      {shown.map((p) => (
+        <li
+          key={p.id}
+          data-player={p.id}
+          aria-hidden={!here.has(p.id)}
+          className={cn(
+            "flex min-w-0 items-center gap-2 rounded-full bg-secondary px-3.5 py-2 leading-tight transition-opacity",
+            !p.online && "opacity-45",
+            !here.has(p.id) ? "animate-pop-out" : !first.has(p.id) && "animate-join",
+          )}
+        >
+          <span className="size-[0.75em] shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+          <span className="truncate">{p.name}</span>
+          <span className="shrink-0 text-muted-foreground empty:hidden">
+            {[p.isHost && "방장", !p.online && "연결 끊김"]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

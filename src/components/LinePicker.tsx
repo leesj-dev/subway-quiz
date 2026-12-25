@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from "react";
-import { ChevronDown, LayoutGrid } from "lucide-react";
+import { Check, ChevronDown, LayoutGrid } from "lucide-react";
 
 import type { LineMeta } from "@/lib/data/generated";
 import { LineSymbol } from "@/components/LineSymbol";
@@ -17,7 +17,7 @@ type PickerProps = {
 /** 한 줄에 다 들어가는 노선 수. 이보다 많으면 옆으로 밀거나 펼쳐서 고른다. */
 export const RAIL_FITS = 7;
 
-/** 노선 버튼이자 노선별 진행률. 고른 노선은 그 색을 옅게 깔고, 맞힌 만큼 아래 막대가 찬다. */
+/** 노선 버튼이자 노선별 진행률. 고른 노선은 그 색을 옅게 깔고, 맞힌 만큼 아래 막대가 찬다. 다 맞히면 체크가 붙는다. */
 function LineButton({
   line,
   active,
@@ -33,12 +33,14 @@ function LineButton({
   onSelect: (line: string | null) => void;
   className?: string;
 }) {
+  const complete = solved >= line.stationCount;
+
   return (
     <button
       type="button"
       disabled={disabled}
       aria-pressed={active}
-      aria-label={`${line.id} ${solved}/${line.stationCount}`}
+      aria-label={`${line.id} ${solved}/${line.stationCount}${complete ? " 완성" : ""}`}
       title={`${line.id} ${solved}/${line.stationCount}`}
       // 입력칸에서 포커스를 뺏지 않는다. 휴대폰 키보드가 내려갔다 올라오면 안 된다.
       onMouseDown={(e) => e.preventDefault()}
@@ -54,8 +56,13 @@ function LineButton({
         className,
       )}
     >
-      <span className="size-[34px] lg:size-[clamp(30px,4.8vh,38px)]">
+      <span className="relative size-[34px] lg:size-[clamp(30px,4.8vh,38px)]">
         <LineSymbol line={line} />
+        {complete ? (
+          <span className="absolute -right-1.5 -bottom-1 grid size-[18px] animate-pop-in place-items-center rounded-full bg-foreground text-background ring-2 ring-background">
+            <Check className="size-3" strokeWidth={3.5} />
+          </span>
+        ) : null}
       </span>
       <span className="relative h-1 w-7 overflow-hidden rounded-full bg-foreground/13 lg:w-8">
         <span

@@ -295,6 +295,41 @@
   animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* 오른 점수가 고른 노선의 색으로 들어왔다가 제 색으로 돌아간다. */
+@keyframes ink {
+  from,
+  35% {
+    color: var(--ink);
+  }
+}
+
+.animate-ink {
+  animation: ink 0.9s ease-out;
+}
+
+/* 대기실에 사람이 들어오고 나갈 때. 끝난 뒤의 투명도는 요소 것을 따른다. */
+@keyframes join {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.animate-join {
+  animation: join 0.32s cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+}
+
+.animate-pop-out {
+  animation: pop-out 0.18s ease-in both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,6 +5,7 @@ import "d3-transition";
 import { zoom, zoomIdentity, type D3ZoomEvent, type ZoomTransform } from "d3-zoom";
 
 import type { Region } from "@/lib/regions";
+import { shapeTrain, TRAIN } from "@/lib/train";
 
 const FULL = "1";
 /** 게임에서 빠진 호선. 지도에 남겨두되 확실히 뒤로 물린다. */
@@ -17,6 +18,13 @@ const POP_RING = 22;
 /** 커진 이름을 원래 자리보다 역에서 얼마나 더 띄울지. */
 const POP_GAP = 9;
 const POP_MS = 1250;
+
+/** 노선을 다 맞히면 열차가 지나간다. 마지막 역 이름이 제자리로 돌아갈 때쯤 출발한다. */
+const RIDE_DELAY = 900;
+const RIDE_MS = 1300;
+const RIDE_FADE = 350;
+/** 달리는 열차의 길이(화면 px). */
+const RIDE_TRAIN = 44;
 
 /** 고른 노선으로 옮겨 갈 때와, 방금 맞힌 역을 화면 안으로 데려올 때 걸리는 시간. */
 const FRAME_MS = 480;
@@ -599,10 +607,123 @@ export async function createMapEngine(
     flight.onfinish = done;
   };
 
+  // ── 노선 완성 ────────────────────────────────────────────────────────────
+  const rides = new Set<() => void>();
+
+  /** 노선을 따라 열차를 한 번 달리게 하고, 지나간 자리를 굵게 밝혔다가 지운다. */
+  const ride = (lineId: string) => {
+    const color = region.lines.find((l) => l.id === lineId)?.color ?? "#000";
+    const track = doc.getElementsByClassName(`line ${lineId}`)[0];
+    const layer = stations[0]?.parentNode;
+    if (!track?.parentNode || !layer) return;
+
+    // 다른 곳을 보고 있었으면 노선 전체가 보이게 물러난다. 그새 다른 노선을 골랐으면 두고 본다.
+    if (selected === lineId && zoomOnSelect && framing !== "auto") {
+      framing = "auto";
+      moveTo(framed(), FRAME_MS);
+    }
+
+    const make = (tag: string, attributes: Record<string, string | number>) => {
+      const el = doc.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, String(value));
+      return el;
+    };
+    const glow = make("g", { class: "pop", fill: "none", stroke: color, opacity: 0.45 });
+    const trains = make("g", { class: "pop" });
+    const scale = Math.max(1, RIDE_TRAIN / TRAIN.length / goal.k);
+    const { body, band, glass } = shapeTrain(1);
+
+    // 종점 표시 같은 짧은 선과 방향 화살표는 뺀다. 열차는 긴 구간마다 한 대씩 달리고,
+    // 열차 몇 대 길이뿐인 짧은 지선은 빛만 지나간다.
+    const runs = Array.from(track.querySelectorAll<SVGPathElement>("path:not(.arrow):not(.inner)"))
+      .map((path) => ({ path, length: path.getTotalLength() }))
+      .filter(({ length }) => length > 60)
+      .sort((a, b) => b.length - a.length)
+      .map(({ path, length }, i, [main]) => {
+        // 지선은 갈림역에서 나와 종점으로 간다. 선이 거꾸로 그려져 있으면 끝에서부터 달린다.
+        const end = path.getPointAtLength(length);
+        let reversed = false;
+        for (let at = 0; i > 0 && !reversed && at <= main.length; at += 3) {
+          const p = main.path.getPointAtLength(at);
+          reversed = Math.hypot(p.x - end.x, p.y - end.y) < 6;
+        }
+        const trail = make("path", {
+          d: path.getAttribute("d") ?? "",
+          "stroke-width": path.classList.contains("thin") ? 8 : 12,
+          "stroke-dasharray": `0 ${length}`,
+        });
+        glow.append(trail);
+
+        const train = make("g", {});
+        train.append(
+          make("path", { d: body, fill: color, transform: `translate(0 ${TRAIN.side})` }),
+          make("path", {
+            d: body,
+            fill: "#fff",
+            stroke: "#000",
+            "stroke-opacity": 0.3,
+            "stroke-width": 0.6,
+          }),
+          make("path", { d: band, fill: color }),
+          ...glass.map((g) => make("path", { d: g.path, fill: TRAIN.glassColor, opacity: g.opacity })),
+        );
+        if (i === 0 || length > TRAIN.length * scale * 4) trains.append(train);
+        return { path, length, reversed, trail, train, flip: 1 };
+      });
+    // 노선 바로 위, 환승역 표시와 역 이름 아래.
+    track.parentNode.parentNode?.insertBefore(glow, track.parentNode.nextSibling);
+    layer.appendChild(trains);
+
+    let frame = 0;
+    const stop = () => {
+      view.cancelAnimationFrame(frame);
+      glow.remove();
+      trains.remove();
+      rides.delete(stop);
+    };
+    rides.add(stop);
+
+    const start = view.performance.now();
+    const step = (now: number) => {
+      const elapsed = Math.max(0, now - start);
+      if (elapsed >= RIDE_MS + RIDE_FADE) return stop();
+      const t = easeCubicInOut(Math.min(1, elapsed / RIDE_MS));
+      for (const run of runs) {
+        const { path, length, reversed, trail, train } = run;
+        const at = t * length;
+        const pointAt = (d: number) =>
+          path.getPointAtLength(reversed ? length - d : d);
+        const { x, y } = pointAt(at);
+        // 차체 앞뒤 두 점을 이은 방향으로 눕힌다. 굽은 곳에서도 부드럽게 돈다.
+        const reach = TRAIN.length * scale * 0.3;
+        const back = pointAt(Math.max(0, at - reach));
+        const front = pointAt(Math.min(length, at + reach));
+        const [dx, dy] = [front.x - back.x, front.y - back.y];
+        // 왼쪽으로 갈 때도 창문이 아래를 보게 뒤집는다. 곧게 오르내릴 때는 그대로 둔다.
+        if (Math.abs(dx) > Math.abs(dy) * 0.2) run.flip = dx < 0 ? -1 : 1;
+        const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        train.setAttribute(
+          "transform",
+          `translate(${x} ${y}) rotate(${angle}) scale(${scale} ${scale * run.flip})`,
+        );
+        trail.setAttribute(
+          "stroke-dasharray",
+          reversed ? `0 ${length - at} ${at} ${length}` : `${at} ${length}`,
+        );
+      }
+      const left = Math.min(1, (RIDE_MS + RIDE_FADE - elapsed) / RIDE_FADE);
+      glow.setAttribute("opacity", String(0.45 * left));
+      trains.setAttribute("opacity", String(Math.min(left, elapsed / 120)));
+      frame = view.requestAnimationFrame(step);
+    };
+    step(start);
+  };
+
   applyLines();
 
   return {
     destroy() {
+      for (const stop of rides) stop();
       sizeObserver.disconnect();
       root.interrupt();
       root.on(".zoom", null);
@@ -692,6 +813,21 @@ export async function createMapEngine(
     locate(id: string) {
       const el = doc.getElementById(id) as SVGElement | null;
       if (el && isRevealed(el)) popStation(el);
+    },
+
+    /** 노선을 다 맞힌 것을 알린다. 다 보여 주기까지 걸리는 시간(ms)을 돌려준다. */
+    celebrate(lineId: string) {
+      if (calm.matches) return 0;
+      const timer = view.setTimeout(() => {
+        rides.delete(cancel);
+        ride(lineId);
+      }, RIDE_DELAY);
+      const cancel = () => {
+        view.clearTimeout(timer);
+        rides.delete(cancel);
+      };
+      rides.add(cancel);
+      return RIDE_DELAY + RIDE_MS + RIDE_FADE;
     },
 
     /** 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다. */

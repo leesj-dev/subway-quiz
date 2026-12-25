@@ -17,6 +17,7 @@ import { ThemeIcon, toggleTheme } from "@/components/ThemeToggle";
 import { ViewSettingsPanel } from "@/components/ViewSettingsPanel";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
+import { RollingCount } from "@/components/ui/rolling-number";
 import { Sheet } from "@/components/ui/sheet";
 import {
   DEFAULT_VIEW,
@@ -222,8 +223,12 @@ export function GameScreen({
     solvedRef.current = solved;
   });
 
-  const remaining = useCountdown(timeUp || ended ? null : endsAt, () => setTimeUp(true));
-  const playing = Boolean(engine) && !timeUp && !ended && !starting;
+  // 혼자서 다 맞힌 뒤 마지막 열차가 지나가는 동안. 시계는 멈춰 둔다.
+  const cleared = !multi && total > 0 && solved >= total;
+  const remaining = useCountdown(timeUp || ended || cleared ? null : endsAt, () =>
+    setTimeUp(true),
+  );
+  const playing = Boolean(engine) && !timeUp && !ended && !starting && !cleared;
 
   const finish = useCallback(() => {
     if (!engine) return;
@@ -256,10 +261,31 @@ export function GameScreen({
     };
   }, [timeUp, engine, settle]);
 
+  // 방금 다 맞힌 노선에 열차를 보낸다. 새로고침해서 돌아온 판의 노선은 이미 지난 일이다.
+  const completedRef = useRef<Set<string> | null>(null);
+  const showUntil = useRef(0);
+  useEffect(() => {
+    if (!engine) return;
+    const completed = playableLines
+      .filter((line) => solvedByLine[line.id] >= line.stationCount)
+      .map((line) => line.id);
+    const before = completedRef.current;
+    completedRef.current = new Set(completed);
+    if (!before) return;
+    for (const id of completed) {
+      if (!before.has(id)) showUntil.current = Date.now() + engine.celebrate(id);
+    }
+  }, [engine, playableLines, solvedByLine]);
+
   // 혼자 할 때는 다 맞히면 시간이 남아도 끝난다. 여럿이 할 때는 서버가 끝낸다.
   useEffect(() => {
-    if (!multi && playing && total > 0 && solved >= total) finishRef.current();
-  }, [multi, playing, solved, total]);
+    if (!cleared || ended) return;
+    const timer = window.setTimeout(
+      () => finishRef.current(),
+      Math.max(0, showUntil.current - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [cleared, ended]);
 
   // ── 정답 처리 ────────────────────────────────────────────────────────────
   const flash = useCallback((next: Feedback) => plateRef.current?.show(next), []);
@@ -429,32 +455,32 @@ export function GameScreen({
           ref={headerRef}
           className={cn(
             "absolute inset-x-0 top-0 z-10 touch-none bg-linear-to-b from-background from-65% to-transparent px-4 pt-[env(safe-area-inset-top)] pb-3",
-            "lg:right-auto lg:bottom-0 lg:w-[272px] lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-28 lg:[scrollbar-width:none]",
+            "lg:right-auto lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
           )}
         >
-          <div className="flex h-13 items-center gap-3 lg:h-auto lg:items-baseline lg:justify-between lg:px-2.5">
-            <div
-              role="timer"
-              className={cn(
-                "tnum text-[26px] leading-none font-bold tracking-[-0.04em] lg:text-[40px]",
-                urgent && "text-destructive",
-              )}
-            >
-              {clock}
-            </div>
-            <div className="ml-auto flex items-baseline gap-px lg:ml-0">
-              {multi && isTerritory ? (
-                // 노선도에 칠해질 내 색.
-                <span
-                  className="mr-1.5 size-2.5 shrink-0 self-center rounded-full"
-                  style={{ backgroundColor: multi.me.color }}
-                />
-              ) : null}
-              <span className="tnum text-lg leading-none font-bold tracking-tight lg:text-xl">
-                {solved}
-              </span>
-              <span className="tnum text-sm font-bold text-muted-foreground lg:text-[15px]">
+          {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 전체에서 맞힌 만큼 찬다. */}
+          <div className="flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
+            <div className="flex min-w-0 flex-1 items-baseline">
+              <RollingCount
+                value={solved}
+                ink={selectedLine?.color}
+                className={cn(
+                  "text-[32px] leading-none font-bold tracking-[-0.04em] lg:text-[48px]",
+                  // 폭을 맞춘 숫자에서 1은 왼쪽이 비어, 아래 막대와 줄이 어긋나 보인다.
+                  String(solved).startsWith("1") && "-ml-[0.1em]",
+                )}
+              />
+              <span className="tnum ml-0.5 text-sm font-semibold text-muted-foreground lg:text-base">
                 /{total}
+              </span>
+              <span
+                role="timer"
+                className={cn(
+                  "tnum ml-auto text-xl leading-none font-semibold tracking-[-0.02em] lg:text-2xl",
+                  urgent && "text-destructive",
+                )}
+              >
+                {clock}
               </span>
             </div>
             <button
@@ -465,6 +491,18 @@ export function GameScreen({
             >
               <Settings2 className="size-[18px]" />
             </button>
+          </div>
+          <div className="mb-1 lg:mt-3 lg:mb-0 lg:shrink-0 lg:px-2.5">
+            <div className="relative h-1 overflow-hidden rounded-full bg-foreground/13">
+              <div
+                className="absolute inset-0 origin-left bg-foreground transition-transform duration-500 ease-sheet"
+                style={{
+                  transform: `scaleX(${total ? solved / total : 0})`,
+                  // 땅따먹기에서는 노선도에 칠해질 내 색.
+                  backgroundColor: multi && isTerritory ? multi.me.color : undefined,
+                }}
+              />
+            </div>
           </div>
 
           {opponents.length > 0 ? (
@@ -487,7 +525,7 @@ export function GameScreen({
                   {p.left || !p.online ? (
                     <span className="shrink-0">{p.left ? "나감" : "연결 끊김"}</span>
                   ) : null}
-                  <span className="tnum font-bold">{p.score}</span>
+                  <RollingCount value={p.score} clip className="font-bold" />
                 </li>
               ))}
             </ul>
@@ -499,7 +537,8 @@ export function GameScreen({
             solvedByLine={solvedByLine}
             disabled={!playing && !ended}
             onSelect={handleSelectLine}
-            className="mt-5 hidden lg:grid"
+            // 입력칸을 지나는 노선 줄 바로 위에 붙인다. 고르고 나서 입력칸까지 눈과 손이 덜 움직인다.
+            className="mt-auto hidden shrink-0 pt-5 lg:grid"
           />
         </div>
 
