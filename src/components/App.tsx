@@ -11,6 +11,8 @@ import {
   defaultSettings,
   randomPlayerName,
   withRegion,
+  withSoloMode,
+  type SoloMode,
 } from "@/lib/game";
 import { createMatch, joinMatch, MatchError } from "@/lib/match";
 import { MatchSession, type MatchState } from "@/lib/matchSession";
@@ -50,6 +52,9 @@ export function App() {
   const roomCode = useSyncExternalStore(subscribe, getRoomCode);
 
   const [soloSettings, setSoloSettings] = useState(() => defaultSettings(regionFromUrl()));
+  const [soloMode, setSoloMode] = useState<SoloMode>("recall");
+  /** 위치 맞히기에서 틀린 역만 다시 할 때 그 역들. */
+  const [only, setOnly] = useState<string[] | null>(null);
   /** 혼자 하는 중이면 몇 번째 판인지. */
   const [run, setRun] = useState<number | null>(null);
 
@@ -151,8 +156,17 @@ export function App() {
       <GameScreen
         key={`solo:${run}`}
         settings={soloSettings}
+        soloMode={soloMode}
+        only={only}
         onExit={exit}
-        onReplay={() => setRun(run + 1)}
+        onReplay={() => {
+          setOnly(null);
+          setRun(run + 1);
+        }}
+        onRetryMissed={(ids) => {
+          setOnly(ids);
+          setRun(run + 1);
+        }}
       />
     );
   }
@@ -162,9 +176,15 @@ export function App() {
     return (
       <SetupScreen
         settings={soloSettings}
+        mode={soloMode}
+        onModeChange={(next) => {
+          setSoloMode(next);
+          setSoloSettings((prev) => withSoloMode(prev, next));
+        }}
         onChange={setSoloSettings}
         onBack={exit}
         onStart={() => {
+          setOnly(null);
           setRun(0);
           open("/play", { region: soloSettings.region });
         }}
@@ -191,7 +211,11 @@ export function App() {
   return (
     <HomeScreen
       region={soloSettings.region}
-      onRegionChange={(next) => setSoloSettings((prev) => withRegion(prev, next))}
+      onRegionChange={(next) => {
+        // 제한시간이 새 지역의 기본값으로 돌아가므로 방식도 함께 되돌린다.
+        if (next !== soloSettings.region) setSoloMode("recall");
+        setSoloSettings((prev) => withRegion(prev, next));
+      }}
       onSingle={() => open("/setup", { region: soloSettings.region })}
       onMulti={() => {
         setError(null);

@@ -1,10 +1,13 @@
-import { useState } from "react";
-import { House, LogOut, Map as MapIcon, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { House, ListRestart, LogOut, Map as MapIcon, RotateCcw, Share2 } from "lucide-react";
 
 import { LineSymbol } from "@/components/LineSymbol";
 import { MiniTrain } from "@/components/MiniTrain";
+import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
 import type { LineMeta } from "@/lib/data/generated";
+import { guardBack, stay } from "@/lib/navigation";
+import type { ShareCard } from "@/lib/shareImage";
 import { cn } from "@/lib/utils";
 
 export type ResultPlayer = {
@@ -28,6 +31,9 @@ function titleFor(players: ResultPlayer[] | undefined, complete: boolean) {
 }
 
 export function ResultScreen({
+  name,
+  condition,
+  title: givenTitle,
   lines,
   solvedByLine,
   missed,
@@ -40,8 +46,16 @@ export function ResultScreen({
   initialLine,
   onShowMap,
   onReplay,
+  retryCount = 0,
+  onRetryMissed,
   onHome,
 }: {
+  /** 어떤 판이었는지(지역과 방식). 공유 이미지에 적는다. */
+  name: string;
+  /** 제한시간처럼 판에 붙은 조건. 공유 이미지에서 이름과 떨어뜨려 적는다. */
+  condition: string;
+  /** 정해진 제목 대신 쓸 말. */
+  title?: string;
   lines: LineMeta[];
   solvedByLine: Record<string, number>;
   missed: Record<string, string[]>;
@@ -58,6 +72,9 @@ export function ResultScreen({
   onShowMap: (line: string | null) => void;
   /** 멀티플레이에서는 방장에게만 있다. */
   onReplay?: () => void;
+  /** 위치 맞히기에서 못 맞힌 역의 수. 0이면 다시 풀기를 띄우지 않는다. */
+  retryCount?: number;
+  onRetryMissed?: () => void;
   onHome: () => void;
 }) {
   // 넓은 화면은 못 맞힌 역 자리가 늘 있으므로 첫 노선을 미리 펴 둔다.
@@ -68,6 +85,52 @@ export function ResultScreen({
 
   const ranked = players ? [...players].sort((a, b) => b.score - a.score) : null;
   const record = previousBest !== null && solved > previousBest;
+
+  const title = givenTitle ?? titleFor(players, total > 0 && solved >= total);
+
+  // ── 공유 ─────────────────────────────────────────────────────────────────
+  const [card, setCard] = useState<ShareCard | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const closeShare = () => {
+    setSharing(false);
+    stay();
+  };
+  // 뒤로 가기를 누르면 결과 화면을 나가지 않고 공유 창만 닫는다.
+  useEffect(() => (sharing ? guardBack(closeShare) : undefined), [sharing]);
+
+  const shareButton = (
+    <Button
+      variant="secondary"
+      aria-label="결과 공유"
+      className="shrink-0 max-lg:w-11 max-lg:px-0"
+      onClick={() => {
+        setCard({
+          name,
+          condition,
+          title,
+          solved,
+          total,
+          record,
+          lines,
+          solvedByLine,
+          players: ranked,
+          shares,
+        });
+        setSharing(true);
+      }}
+    >
+      <Share2 />
+      <span className="max-lg:hidden">공유</span>
+    </Button>
+  );
+
+  const retry =
+    retryCount > 0 && onRetryMissed ? (
+      <Button size="lg" variant="secondary" className="w-full" onClick={onRetryMissed}>
+        <ListRestart />
+        틀린 역만 다시 ({retryCount})
+      </Button>
+    ) : null;
 
   const actions = (
     <>
@@ -108,9 +171,12 @@ export function ResultScreen({
         <section className="flex flex-col lg:w-[340px] lg:shrink-0">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-2xl leading-none font-bold tracking-tight whitespace-nowrap lg:text-[28px]">
-              {titleFor(players, total > 0 && solved >= total)}
+              {title}
             </h2>
-            <div className="lg:hidden">{showMapButton(picked)}</div>
+            <div className="flex gap-2">
+              <div className="lg:hidden">{showMapButton(picked)}</div>
+              {shareButton}
+            </div>
           </div>
 
           <p className="mt-5 flex items-baseline font-bold whitespace-nowrap lg:mt-8">
@@ -163,6 +229,7 @@ export function ResultScreen({
 
           <div className="mt-auto hidden flex-col gap-2.5 pt-6 lg:flex">
             {waitingNote}
+            {retry}
             <div className="flex gap-2.5">{actions}</div>
           </div>
         </section>
@@ -255,8 +322,15 @@ export function ResultScreen({
 
       <div className="mx-auto w-full max-w-[560px] shrink-0 px-4 pt-2 pb-[max(1.125rem,env(safe-area-inset-bottom))] lg:hidden">
         {waitingNote}
+        {retry ? <div className="mb-2">{retry}</div> : null}
         <div className="flex gap-2.5">{actions}</div>
       </div>
+
+      <ShareSheet
+        card={card}
+        open={sharing}
+        onOpenChange={(open) => (open ? setSharing(true) : closeShare())}
+      />
     </div>
   );
 }

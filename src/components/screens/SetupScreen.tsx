@@ -4,17 +4,22 @@ import { LineOptions, RuleOptions } from "@/components/GameOptions";
 import { MapPreview } from "@/components/MapPreview";
 import { PreviewArea, ScreenFrame } from "@/components/screens/ScreenFrame";
 import { Button } from "@/components/ui/button";
-import type { GameSettings } from "@/lib/game";
+import { Segmented } from "@/components/ui/segmented";
+import { SOLO_MODE_INFO, type GameSettings, type SoloMode } from "@/lib/game";
 import { countStations, REGIONS } from "@/lib/regions";
 
 /** 싱글플레이 설정. 지역은 처음 화면에서 골라 온다. */
 export function SetupScreen({
   settings,
+  mode,
+  onModeChange,
   onChange,
   onStart,
   onBack,
 }: {
   settings: GameSettings;
+  mode: SoloMode;
+  onModeChange: (next: SoloMode) => void;
   onChange: (next: GameSettings) => void;
   onStart: () => void;
   onBack: () => void;
@@ -52,6 +57,18 @@ export function SetupScreen({
       }
     >
       <div className="flex flex-col gap-3">
+        <div>
+          <Segmented
+            aria-label="게임 방식"
+            value={mode}
+            options={(["recall", "locate"] as const).map((value) => ({
+              value,
+              label: SOLO_MODE_INFO[value].label,
+            }))}
+            onChange={onModeChange}
+          />
+          <p className="mt-2 px-1 text-sm text-muted-foreground">{SOLO_MODE_INFO[mode].blurb}</p>
+        </div>
         <LineOptions settings={settings} onChange={onChange} />
         <RuleOptions settings={settings} onChange={onChange} />
       </div>

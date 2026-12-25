@@ -29,6 +29,12 @@ const RIDE_TRAIN = 44;
 /** 고른 노선으로 옮겨 갈 때와, 방금 맞힌 역을 화면 안으로 데려올 때 걸리는 시간. */
 const FRAME_MS = 480;
 const LOCATE_MS = 420;
+
+/** 위치 맞히기에서 다음 역으로 옮겨 가는 시간과, 그때 화면 짧은 쪽에 담을 폭(노선도 좌표). */
+const ASK_MS = 560;
+const ASK_SPAN = 400;
+/** 휴대폰에서도 맞힌 역의 이름은 읽혀야 하고, 큰 화면에서도 주변 노선이 보여야 한다. */
+const ASK_SCALE = { min: 1.15, max: 1.8 };
 type Path = (from: [number, number, number], to: [number, number, number]) => (
   t: number,
 ) => [number, number, number];
@@ -64,6 +70,9 @@ const THEME_CSS = `
   .pop { pointer-events: none; }
   .pop text { stroke: var(--paper); stroke-width: 3.2px; stroke-linejoin: round; paint-order: stroke; }
   .pop circle { fill: none; stroke: var(--ink); }
+  .ask { pointer-events: none; }
+  .ask circle { fill: none; stroke: var(--ink); stroke-width: 3px; }
+  .ask .dot { fill: var(--ink); stroke: var(--paper); }
 `;
 
 export type MapEngineHandle = Awaited<ReturnType<typeof createMapEngine>>;
@@ -335,6 +344,14 @@ export async function createMapEngine(
     return x === t.x && y === t.y ? t : zoomIdentity.translate(x, y).scale(t.k);
   };
 
+  /** 위치 맞히기에서 지금 묻는 역의 표시. 배율이 바뀌어도 화면에서 늘 같은 크기다. */
+  let asked: { spot: Point; marker: SVGGElement } | null = null;
+  const placeAsked = () => {
+    if (!asked) return;
+    const { spot, marker } = asked;
+    marker.setAttribute("transform", `translate(${spot.x} ${spot.y}) scale(${1 / camera.k})`);
+  };
+
   /** 손을 떼기 직전의 움직임. 뗀 뒤 그 속도로 미끄러지게 한다. */
   let trail: { at: number; x: number; y: number; k: number }[] = [];
 
@@ -353,6 +370,7 @@ export async function createMapEngine(
     .on("zoom", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
       camera = event.transform;
       stage.setAttribute("transform", camera.toString());
+      placeAsked();
       if (!event.sourceEvent) return;
       framing = "user";
       goal = camera;
@@ -607,6 +625,73 @@ export async function createMapEngine(
     flight.onfinish = done;
   };
 
+  // ── 위치 맞히기 ──────────────────────────────────────────────────────────
+  let askedBefore = false;
+
+  /** 역 자리에 깜빡이는 표시를 두고 그 역을 가운데로 데려온다. */
+  const ask = (el: SVGElement) => {
+    clearAsked();
+    const spot = spotOf(el, labelBox(el));
+    const marker = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+    marker.setAttribute("class", "ask");
+    const circle = (r: number, className = "") => {
+      const node = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+      node.setAttribute("r", String(r));
+      if (className) node.setAttribute("class", className);
+      marker.append(node);
+      return node;
+    };
+    const ring = circle(calm.matches ? 17 : 24);
+    circle(9, "dot");
+    if (!calm.matches) {
+      ring.animate(
+        [
+          { transform: "scale(0.35)", opacity: 1 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: 1200, iterations: Infinity, easing: "cubic-bezier(0.2, 0.6, 0.35, 1)" },
+      );
+    }
+    asked = { spot, marker };
+    placeAsked();
+    // 이미 맞힌 역의 이름이 표시에 가리지 않게 그 아래에 둔다.
+    stage.insertBefore(marker, stationLayer());
+
+    // 처음에만 배율을 정한다. 그 뒤로는 손으로 맞춰 둔 배율을 그대로 쓴다.
+    const area = visibleArea();
+    const [min, max] = behavior.scaleExtent();
+    const k = askedBefore
+      ? goal.k
+      : Math.min(
+          max,
+          Math.max(
+            min,
+            ASK_SCALE.min,
+            Math.min(ASK_SCALE.max, Math.min(area.width, area.height) / ASK_SPAN),
+          ),
+        );
+    askedBefore = true;
+    framing = "user";
+    const { x, y } = centerOf(area);
+    moveTo(constrain(zoomIdentity.translate(x - spot.x * k, y - spot.y * k).scale(k)), ASK_MS);
+  };
+
+  const clearAsked = () => {
+    asked?.marker.remove();
+    asked = null;
+  };
+
+  /** 역 이름이 들어 있는, stage 바로 아래의 묶음. */
+  const stationLayer = () => {
+    let node: Element | null = stations[0] ?? null;
+    while (node && node.parentElement !== (stage as Element)) node = node.parentElement;
+    return node;
+  };
+
+  /** 화면에 보여 줄 역 이름. "신촌_2호선"처럼 구분이 붙은 역만 id에서, 나머지는 노선도에 적힌 대로. */
+  const nameOf = (el: SVGElement) =>
+    el.id.includes("_") ? el.id.split("_")[0] : (el.textContent ?? "").replace(/\s+/g, "");
+
   // ── 노선 완성 ────────────────────────────────────────────────────────────
   const rides = new Set<() => void>();
 
@@ -797,9 +882,16 @@ export async function createMapEngine(
 
     /**
      * 정답 처리. color를 주면 그 색으로 칠한다(땅따먹기에서 차지한 사람 색).
-     * pop은 내가 방금 맞힌 역에만 준다.
+     * pop은 내가 방금 맞힌 역에만 준다. missed는 못 맞히고 넘긴 역.
      */
-    reveal(id: string, { color, pop }: { color?: string; pop?: boolean } = {}) {
+    reveal(
+      id: string,
+      { missed, color = missed ? GIVE_UP_FILL : undefined, pop }: {
+        missed?: boolean;
+        color?: string;
+        pop?: boolean;
+      } = {},
+    ) {
       const el = doc.getElementById(id) as SVGElement | null;
       if (!el) return;
       el.setAttribute("visibility", "visible");
@@ -807,6 +899,20 @@ export async function createMapEngine(
       if (color) el.setAttribute("fill", color);
       else el.removeAttribute("fill");
       if (pop) popStation(el);
+    },
+
+    /** 이번 판에 나오는 모든 역. */
+    stationsInPlay() {
+      return stations
+        .filter((el) => inPlay.get(el.id))
+        .map((el) => ({ id: el.id, name: nameOf(el), lines: linesOf(el) }));
+    },
+
+    /** 위치 맞히기에서 물을 역을 표시한다. null이면 표시를 지운다. */
+    ask(id: string | null) {
+      const el = id ? (doc.getElementById(id) as SVGElement | null) : null;
+      if (el) ask(el);
+      else clearAsked();
     },
 
     /** 이미 드러난 역이 어디 있는지 다시 보여 준다. */
@@ -830,14 +936,18 @@ export async function createMapEngine(
       return RIDE_DELAY + RIDE_MS + RIDE_FADE;
     },
 
-    /** 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다. */
-    missedByLine(): Record<string, string[]> {
+    /**
+     * 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다.
+     * only를 주면 드러났는지와 상관없이 그 역들만 센다.
+     */
+    missedByLine(only?: ReadonlySet<string>): Record<string, string[]> {
       const missed: Record<string, string[]> = {};
       const boxes = new Map(stations.map((el) => [el, labelBox(el)]));
 
       for (const lineId of enabledLines) {
         const left = stations.filter(
-          (el) => el.classList.contains(lineId) && !isRevealed(el),
+          (el) =>
+            el.classList.contains(lineId) && (only ? only.has(el.id) : !isRevealed(el)),
         );
         missed[lineId] = [];
         if (left.length === 0) continue;
@@ -885,10 +995,7 @@ export async function createMapEngine(
 
         missed[lineId] = left
           .map((el) => ({
-            // "신촌_2호선"처럼 구분이 붙은 역만 id에서, 나머지는 노선도에 적힌 대로.
-            name: el.id.includes("_")
-              ? el.id.split("_")[0]
-              : (el.textContent ?? "").replace(/\s+/g, ""),
+            name: nameOf(el),
             order: orderOf(el),
           }))
           .sort((a, b) => a.order - b.order)

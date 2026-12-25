@@ -17,6 +17,20 @@ export const MULTI_MODE_INFO: Record<
   },
 };
 
+/** 혼자 할 때의 방식. recall은 노선을 골라 아는 역을 모두 적고, locate는 표시된 역의 이름을 적는다. */
+export type SoloMode = "recall" | "locate";
+
+export const SOLO_MODE_INFO: Record<SoloMode, { label: string; blurb: string }> = {
+  recall: {
+    label: "모두 맞히기",
+    blurb: "노선을 골라 아는 역 이름을 모두 입력합니다.",
+  },
+  locate: {
+    label: "위치 맞히기",
+    blurb: "노선도에 표시된 역의 이름을 입력합니다.",
+  },
+};
+
 export type GameSettings = {
   region: RegionId;
   /** 켜 둔 호선. 기본값은 전부. */
@@ -46,6 +60,12 @@ export function defaultSettings(region: RegionId = "seoul"): GameSettings {
     minutes: REGIONS[region].defaultMinutes,
     showMarks: true,
   };
+}
+
+/** 방식을 바꾸면 제한시간도 그 방식에 맞게 다시 잡는다. 위치 맞히기는 짧게 여러 번 하는 쪽이 재미있다. */
+export function withSoloMode(settings: GameSettings, mode: SoloMode): GameSettings {
+  const { defaultMinutes } = REGIONS[settings.region];
+  return { ...settings, minutes: mode === "locate" ? Math.min(5, defaultMinutes) : defaultMinutes };
 }
 
 /**
