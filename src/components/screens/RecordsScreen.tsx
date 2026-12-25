@@ -243,7 +243,7 @@ function when(at: number) {
 function Lines({ play }: { play: Play }) {
   const all = REGIONS[play.region].lines;
   const lines = all.filter(({ id }) => play.lines.includes(id));
-  if (lines.length === all.length && all.length > 1) return "전 노선";
+  if (lines.length === all.length && all.length > 1) return <span>전 노선</span>;
   return (
     <span className="flex items-center gap-1">
       {lines.slice(0, 4).map((line) => (
