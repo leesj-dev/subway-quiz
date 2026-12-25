@@ -18,6 +18,9 @@ const POP_RING = 22;
 /** 커진 이름을 원래 자리보다 역에서 얼마나 더 띄울지. */
 const POP_GAP = 9;
 const POP_MS = 1250;
+/** 커졌던 이름이 제자리로 줄어들기 시작하는 때(전체의 비율)와 그때의 움직임. */
+const POP_RETURN = 0.72;
+const POP_RETURN_EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 
 /** 노선을 다 맞히면 열차가 지나간다. 마지막 역 이름이 제자리로 돌아갈 때쯤 출발한다. */
 const RIDE_DELAY = 900;
@@ -575,11 +578,14 @@ export async function createMapEngine(
     return LOCATE_MS;
   };
 
-  let finishPop: (() => void) | null = null;
+  /** 지금 떠 있는 역 이름들. 연달아 맞히면 앞의 이름이 줄어드는 동안 다음 이름이 떠오른다. */
+  const pops = new Map<SVGElement, { finish: () => void; retire: () => void }>();
 
   /** 방금 맞힌 역 이름을 크게 띄웠다가 제자리로 돌려보낸다. */
   const popStation = (el: SVGElement) => {
-    finishPop?.();
+    // 같은 역이면 처음부터 다시 띄우고, 다른 역의 이름은 바로 제자리로 돌려보낸다.
+    pops.get(el)?.finish();
+    for (const pop of pops.values()) pop.retire();
     // 화면을 옮기는 중이면 거의 다 왔을 때 띄운다. 자리는 도착한 뒤를 기준으로 잡는다.
     const delay = bringIntoView(el) * 0.6;
     if (calm.matches) return;
@@ -660,21 +666,42 @@ export async function createMapEngine(
         { transform: place(away, scale), offset: 0.24 },
         {
           transform: place(away, scale),
-          offset: 0.72,
-          easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+          offset: POP_RETURN,
+          easing: POP_RETURN_EASE,
         },
         { transform: place(center, 1) },
       ],
       { duration: POP_MS, delay, fill: "both" },
     );
 
-    const done = () => {
-      if (finishPop === done) finishPop = null;
+    const finish = () => {
+      pops.delete(el);
       group.remove();
       text.style.opacity = FULL;
     };
-    finishPop = done;
-    flight.onfinish = done;
+    let returning = false;
+    /** 다 보여 주지 못했어도 지금 크기에서 제자리로 줄어들게 한다. */
+    const retire = () => {
+      const elapsed = Number(flight.currentTime ?? 0) - delay;
+      if (returning || elapsed >= POP_MS * POP_RETURN) return;
+      returning = true;
+      const duration = POP_MS * (1 - POP_RETURN);
+      const back = label.animate(
+        [
+          { transform: view.getComputedStyle(label).transform, easing: POP_RETURN_EASE },
+          { transform: place(center, 1) },
+        ],
+        { duration, fill: "both" },
+      );
+      circle.animate(
+        [{ opacity: view.getComputedStyle(circle).opacity }, { opacity: 0 }],
+        { duration, fill: "both" },
+      );
+      flight.onfinish = null;
+      back.onfinish = finish;
+    };
+    pops.set(el, { finish, retire });
+    flight.onfinish = finish;
   };
 
   // ── 노선 완성 ────────────────────────────────────────────────────────────
