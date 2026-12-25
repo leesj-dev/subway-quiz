@@ -83,7 +83,7 @@ npm run build   # 타입 검사 후 dist/에 빌드
 배포는 Vercel. 주소 처리는 `vercel.json`에 있고, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 환경변수만 넣으면 됩니다. 이름은 Next.js를 쓰던 때 등록한 것을 그대로 씁니다.
 
-DB는 `supabase/migrations/`를 번호 순서대로 적용합니다. 새 앱보다 먼저 적용해야 합니다.
+DB는 빈 Supabase 프로젝트에 `supabase/schema.sql`을 한 번 적용합니다. 새 앱보다 먼저 적용해야 합니다.
 
 구글 로그인을 쓰려면 아래 두 가지를 설정합니다. 하지 않으면 로그인 버튼이 뜨지 않을 뿐 나머지는 그대로 동작합니다.
 
@@ -223,7 +223,7 @@ public/privacy.html    개인정보처리방침 (앱과 따로 뜸)
 public/404.html        없는 주소로 들어왔을 때 (앱과 따로 뜸)
 public/manifest.webmanifest  홈 화면에 추가할 때 쓰는 이름과 아이콘
 scripts/               노선도 전처리와 미리보기 이미지 원본 (한 번 돌리고 결과를 커밋)
-supabase/migrations/   멀티플레이와 로그인한 사람의 기록 스키마
+supabase/schema.sql    멀티플레이와 로그인한 사람의 기록 스키마
 ```
 
 모든 노선도는 같은 class 규약을 씁니다.

@@ -4,7 +4,7 @@ import { getSupabase } from "@/lib/supabase";
 
 /**
  * 멀티플레이 서버와 주고받는 말.
- * 규칙과 판정은 전부 supabase/migrations의 match_* 함수 안에 있다.
+ * 규칙과 판정은 전부 supabase/schema.sql의 match_* 함수 안에 있다.
  */
 
 export type Identity = { id: string; secret: string };

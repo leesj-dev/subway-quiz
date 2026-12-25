@@ -30,7 +30,7 @@ export type Play = {
   players?: number;
 };
 
-/** 브라우저와 서버 모두 최근 것부터 이만큼만 둔다. 0006_progress.sql과 같아야 한다. */
+/** 브라우저와 서버 모두 최근 것부터 이만큼만 둔다. supabase/schema.sql과 같아야 한다. */
 export const PLAYS_KEPT = 3000;
 
 const PLAYS_KEY = "sq:plays";
