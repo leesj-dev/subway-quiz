@@ -1,5 +1,6 @@
 import { NumberField } from "@base-ui/react/number-field";
 import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
 
 import { LineSymbol } from "@/components/LineSymbol";
 import { Segmented } from "@/components/ui/segmented";
@@ -92,15 +93,59 @@ export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
   );
 }
 
+type Roll = { from: number; to: number; id: number };
+
+/** 단추로 바꾼 숫자가 굴러가는 모습. 입력칸 위에 잠깐 겹치고, 바뀐 자리만 움직인다. */
+function RollingNumber({ from, to, onEnd }: Roll & { onEnd: () => void }) {
+  const size = Math.max(String(from).length, String(to).length);
+  const [before, after] = [from, to].map((n) => String(n).padStart(size));
+  const up = to > from;
+
+  return (
+    <span
+      aria-hidden
+      onAnimationEnd={onEnd}
+      className="tnum pointer-events-none absolute inset-0 flex items-center justify-end overflow-hidden whitespace-pre"
+    >
+      {after.split("").map((digit, i) =>
+        digit === before[i] ? (
+          <span key={i}>{digit}</span>
+        ) : (
+          <span key={i} className="relative">
+            <span className={up ? "animate-roll-in-up" : "animate-roll-in-down"}>{digit}</span>
+            <span
+              className={cn(
+                "absolute right-0",
+                up ? "animate-roll-out-up" : "animate-roll-out-down",
+              )}
+            >
+              {before[i]}
+            </span>
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
 /** 제한시간과 역 눈금. */
 export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
   const { maxMinutes } = REGIONS[settings.region];
   // 역이 적은 지역은 몇 분이면 끝나므로 1분씩, 나머지는 5분씩 움직인다.
   const step = maxMinutes <= 15 ? 1 : 5;
   const { minutes } = settings;
+  const [roll, setRoll] = useState<Roll | null>(null);
+  const rolling = roll?.to === minutes ? roll : null;
 
-  const setMinutes = (value: number) =>
-    onChange({ ...settings, minutes: Math.min(maxMinutes, Math.max(1, value)) });
+  const setMinutes = (value: number, pressed = false) => {
+    const next = Math.min(maxMinutes, Math.max(1, value));
+    setRoll(
+      pressed && next !== minutes
+        ? { from: minutes, to: next, id: (roll?.id ?? 0) + 1 }
+        : null,
+    );
+    onChange({ ...settings, minutes: next });
+  };
 
   return (
     <div className="flex flex-col text-[15px] font-bold tracking-tight">
@@ -117,8 +162,8 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
             onValueChange={(value, { reason }) => {
               if (value === null) return;
               // 버튼은 5분 단위에 맞춰 움직인다. 1에서 늘리면 6이 아니라 5가 된다.
-              if (reason === "increment-press") setMinutes((Math.floor(minutes / step) + 1) * step);
-              else if (reason === "decrement-press") setMinutes((Math.ceil(minutes / step) - 1) * step);
+              if (reason === "increment-press") setMinutes((Math.floor(minutes / step) + 1) * step, true);
+              else if (reason === "decrement-press") setMinutes((Math.ceil(minutes / step) - 1) * step, true);
               else setMinutes(Math.round(value));
             }}
           >
@@ -130,11 +175,19 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
                 <Minus className="size-4" />
               </NumberField.Decrement>
               <label className="flex cursor-text items-baseline justify-center px-1 text-[17px]">
-                <NumberField.Input
-                  aria-label="제한시간(분)"
-                  onFocus={(e) => e.currentTarget.select()}
-                  className="tnum w-[1.5em] bg-transparent text-right outline-none"
-                />
+                <span className="relative">
+                  <NumberField.Input
+                    aria-label="제한시간(분)"
+                    onFocus={(e) => e.currentTarget.select()}
+                    className={cn(
+                      "tnum w-[1.5em] bg-transparent text-right outline-none",
+                      rolling && "text-transparent",
+                    )}
+                  />
+                  {rolling ? (
+                    <RollingNumber key={rolling.id} {...rolling} onEnd={() => setRoll(null)} />
+                  ) : null}
+                </span>
                 분
               </label>
               <NumberField.Increment

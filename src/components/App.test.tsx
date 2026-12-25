@@ -43,6 +43,15 @@ async function openApp(url: string, saved?: string) {
 }
 
 beforeEach(() => {
+  // jsdom에는 없다. 크기를 재는 화면이 뜨기만 하면 되므로 빈 껍데기를 둔다.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   sessionStorage.clear();
   localStorage.clear();
   server.syncMatch.mockReset().mockImplementation(async () => lobby());

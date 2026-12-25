@@ -229,6 +229,51 @@
   animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) backwards;
 }
 
+/* 노선이 거의 다 그려진 뒤에 환승역 표시가 나타난다. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.animate-appear {
+  animation: appear 0.3s ease-out 0.7s backwards;
+}
+
+/* 제한시간을 늘리면 숫자가 위로, 줄이면 아래로 굴러간다. */
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--roll));
+  }
+}
+
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--roll) * -1));
+  }
+}
+
+.animate-roll-in-up,
+.animate-roll-in-down,
+.animate-roll-out-up,
+.animate-roll-out-down {
+  --roll: 80%;
+  display: inline-block;
+  animation: roll-in 0.22s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+.animate-roll-out-up,
+.animate-roll-out-down {
+  animation-name: roll-out;
+}
+
+.animate-roll-in-down,
+.animate-roll-out-down {
+  --roll: -80%;
+}
+
 /* 결과 화면에서 막대가 차고, 그 끝을 따라 열차가 들어온다. */
 .animate-fill-in {
   animation: fill-in 1.1s cubic-bezier(0.65, 0, 0.2, 1) both;

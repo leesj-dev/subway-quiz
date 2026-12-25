@@ -9,9 +9,40 @@ type Drawing = {
   viewBox: string;
   size: number;
   paths: { line: string; d: string; thin: boolean }[];
+  transfers: { lines: string[]; shapes: Shape[] }[];
 };
 
-/** 켠 노선만 진하게 보이는 노선도. 역은 그리지 않는다. */
+/** 환승역 표시의 한 조각. line이 있으면 그 호선의 색 점이다. */
+type Shape = {
+  tag: "path" | "rect" | "circle";
+  geometry: Record<string, string>;
+  line?: string;
+  border: boolean;
+};
+
+const GEOMETRY = ["d", "x", "y", "width", "height", "rx", "cx", "cy", "r"];
+/** 노선도 파일의 .transferBorder와 같은 색. 게임 화면처럼 테마와 상관없이 쓴다. */
+const BORDER = "#2c2522";
+
+function readShape(el: Element): Shape {
+  const [kind, line] = (el.getAttribute("class") ?? "").split(" ");
+  return {
+    tag: el.localName as Shape["tag"],
+    geometry: Object.fromEntries(
+      GEOMETRY.flatMap((name) => {
+        const value = el.getAttribute(name);
+        return value === null ? [] : [[name, value]];
+      }),
+    ),
+    line: kind === "fill" ? line : undefined,
+    border: kind === "transferBorder",
+  };
+}
+
+/**
+ * 켠 노선만 진하게 보이는 노선도. 역은 환승역만 그린다.
+ * 노선은 환승역 표시 밑에서 서로 떨어져 끝나므로, 표시가 없으면 끊겨 보인다.
+ */
 export function MapPreview({
   region,
   lines,
@@ -37,7 +68,11 @@ export function MapPreview({
             thin: path.classList.contains("thin"),
           })),
         );
-        setDrawing({ region, viewBox, size: Math.max(width, height), paths });
+        const transfers = [...doc.querySelectorAll("#transfers > .transfer")].map((group) => {
+          const shapes = [...group.children].map(readShape);
+          return { shapes, lines: shapes.flatMap(({ line }) => line ?? []) };
+        });
+        setDrawing({ region, viewBox, size: Math.max(width, height), paths, transfers });
       })
       // 꾸밈일 뿐이라 받지 못해도 설정은 그대로 할 수 있다.
       .catch(() => {});
@@ -74,6 +109,32 @@ export function MapPreview({
           )}
         />
       ))}
+      <g className="animate-appear">
+        {drawing.transfers.map((transfer, i) => (
+          <g
+            key={i}
+            className={cn(
+              "transition-opacity duration-300",
+              !transfer.lines.some((line) => lines.includes(line)) && "opacity-10",
+            )}
+          >
+            {transfer.shapes.map(({ tag: Tag, geometry, line, border }, j) => (
+              <Tag
+                key={j}
+                {...geometry}
+                // 테두리가 수도권은 면(path), 나머지 지역은 선(rect)으로 그려져 있다.
+                {...(border && Tag !== "path"
+                  ? { stroke: BORDER, strokeWidth: 1.8 }
+                  : { fill: border ? BORDER : line ? colors.get(line) : "#fff" })}
+                className={cn(
+                  "transition-opacity duration-300",
+                  line && !lines.includes(line) && "opacity-10",
+                )}
+              />
+            ))}
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
