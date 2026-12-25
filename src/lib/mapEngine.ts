@@ -50,6 +50,8 @@ const straight: Path = (from, to) => (t) => [
 const GLIDE = 200;
 /** 노선에 맞출 때 역 이름이 놓일 여유(노선도 좌표)와 최대 배율. */
 const LINE_MARGIN = 34;
+/** 종점의 노선 번호 동그라미에 두는 여유. 옆에 역 이름이 없어 조금이면 된다. */
+const BADGE_MARGIN = 6;
 const LINE_MAX_SCALE = 3;
 
 /**
@@ -447,12 +449,18 @@ export async function createMapEngine(
     const node = doc.getElementsByClassName(`line ${lineId}`)[0] as SVGGraphicsElement | undefined;
     const box = node?.getBBox();
     if (!box?.width || !box.height) return null;
-    return {
-      x: box.x - LINE_MARGIN,
-      y: box.y - LINE_MARGIN,
-      width: box.width + LINE_MARGIN * 2,
-      height: box.height + LINE_MARGIN * 2,
-    };
+    let [left, top] = [box.x - LINE_MARGIN, box.y - LINE_MARGIN];
+    let right = box.x + box.width + LINE_MARGIN;
+    let bottom = box.y + box.height + LINE_MARGIN;
+    // 번호 동그라미는 종점 바깥에 있어 선의 범위에 들지 않는다.
+    for (const badge of doc.getElementsByClassName(`circle ${lineId}`)) {
+      const b = (badge as SVGGraphicsElement).getBBox();
+      left = Math.min(left, b.x - BADGE_MARGIN);
+      top = Math.min(top, b.y - BADGE_MARGIN);
+      right = Math.max(right, b.x + b.width + BADGE_MARGIN);
+      bottom = Math.max(bottom, b.y + b.height + BADGE_MARGIN);
+    }
+    return { x: left, y: top, width: right - left, height: bottom - top };
   };
 
   /** 고른 호선(없으면 노선도 전체)이 보이는 영역에 꽉 차는 자리. */
