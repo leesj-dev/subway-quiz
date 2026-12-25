@@ -124,6 +124,8 @@ export function GameScreen({
 
   const isTerritory = multi?.settings.mode === "territory";
   const isLocate = !multi && soloMode === "locate";
+  // 위치 맞히기에는 노선 목록이 없다. 컴퓨터에서도 왼쪽 단을 비우고 노선도를 끝까지 편다.
+  const spread = isLocate && !ended;
 
   // ── 위치 맞히기 ──────────────────────────────────────────────────────────
   const [questions, setQuestions] = useState<Question[] | null>(null);
@@ -673,7 +675,8 @@ export function GameScreen({
           mapUrl={mapUrl}
           enabledLines={settings.lines}
           onReady={handleEngineReady}
-          className="absolute inset-0 lg:left-[272px]"
+          fadeEdge={!spread}
+          className={cn("absolute inset-0", !spread && "lg:left-[272px]")}
         />
 
         {/* ── 시간·점수 (컴퓨터에서는 노선 목록까지 왼쪽 단에) ─────────────── */}
@@ -681,7 +684,10 @@ export function GameScreen({
           ref={headerRef}
           className={cn(
             "absolute inset-x-0 top-0 z-10 touch-none bg-linear-to-b from-background from-65% to-transparent px-4 pt-[env(safe-area-inset-top)] pb-3",
-            "lg:right-auto lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
+            "lg:right-auto lg:bg-none",
+            spread
+              ? "lg:top-3.5 lg:left-3.5 lg:w-60 lg:rounded-3xl lg:bg-card lg:px-3 lg:pt-4 lg:pb-5 lg:ring-1 lg:ring-foreground/13"
+              : "lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
           )}
         >
           {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 남은 시간만큼 줄어든다. */}
@@ -775,7 +781,7 @@ export function GameScreen({
             disabled={!playing && !ended}
             onSelect={handleSelectLine}
             // 입력칸을 지나는 노선 줄 바로 위에 붙인다. 고르고 나서 입력칸까지 눈과 손이 덜 움직인다.
-            className={cn("mt-auto hidden shrink-0 pt-5", (!isLocate || ended) && "lg:grid")}
+            className={cn("mt-auto hidden shrink-0 pt-5", !spread && "lg:grid")}
           />
         </div>
 

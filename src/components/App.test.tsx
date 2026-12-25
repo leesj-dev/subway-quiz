@@ -132,7 +132,7 @@ test("방장은 물어본 뒤에 참가자를 내보낸다", async () => {
 test("방장이 공개방으로 바꾸면 한 번만 보내고 켜진다", async () => {
   server.syncMatch.mockImplementation(async () => lobby());
   await openApp("/room?code=ABCDEF", "ABCDEF");
-  const toggle = await screen.findByRole("switch", { name: "공개방" });
+  const toggle = await screen.findByRole("switch", { name: "공개방 목록에 표시" });
   await act(async () => void fireEvent.click(toggle));
   expect(server.setMatchPublic).toHaveBeenCalledOnce();
   expect(server.setMatchPublic.mock.calls[0][2]).toBe(true);

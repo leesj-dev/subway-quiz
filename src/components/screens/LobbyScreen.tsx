@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Check, Link2, Loader2, Play, Share, X } from "lucide-react";
 
+import { Crumbs } from "@/components/Crumbs";
 import { LineOptions, RuleOptions } from "@/components/GameOptions";
 import { LostNotice } from "@/components/LostNotice";
 import { ScreenFrame } from "@/components/screens/ScreenFrame";
@@ -19,7 +20,7 @@ import type { MatchView } from "@/lib/matchSession";
 import { cn } from "@/lib/utils";
 
 /**
- * 대기실. 왼쪽에는 방(코드·사람·방식), 오른쪽에는 판 설정을 둔다.
+ * 대기실. 방(코드·사람)과 게임 설정을 한 덩어리씩 묶는다.
  * 참가자에게는 같은 화면을 읽기 전용으로 보여 준다(무엇이 정해졌는지 알아야 하니까).
  */
 export function LobbyScreen({
@@ -98,21 +99,50 @@ export function LobbyScreen({
       backLabel="방 나가기"
       onBack={onLeave}
       aside={
-        <section className="mt-6 flex w-full flex-col gap-3 lg:mx-auto lg:mt-0 lg:max-w-[440px]">
+        <section
+          aria-label="게임 설정"
+          className="mt-3 w-full rounded-3xl bg-card p-4 pb-2 lg:mx-auto lg:mt-0 lg:max-w-[480px] lg:p-6 lg:pb-4"
+        >
           {isHost ? (
-            <Segmented
-              aria-label="지역"
-              value={settings.region}
-              onChange={(next) => changeRules(withRegion(settings, next))}
-              options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
-            />
-          ) : null}
-          <p className="tnum mt-1 text-[17px] leading-none font-bold tracking-tight">
-            {isHost ? null : `${region.label} `}
-            {countStations(region, settings.lines)}역
-          </p>
-          <LineOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
-          <RuleOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
+            <>
+              <Segmented
+                aria-label="방식"
+                value={mode}
+                onChange={(next) => onChange({ ...settings, mode: next })}
+                options={(["territory", "versus"] as const).map((id) => ({
+                  value: id,
+                  label: MULTI_MODE_INFO[id].label,
+                }))}
+              />
+              <p className="mt-2 mb-4 px-1 text-sm text-muted-foreground">
+                {MULTI_MODE_INFO[mode].blurb}
+              </p>
+              <Segmented
+                aria-label="지역"
+                value={settings.region}
+                onChange={(next) => changeRules(withRegion(settings, next))}
+                options={REGION_IDS.map((id) => ({ value: id, label: REGIONS[id].label }))}
+                className="mb-1"
+              />
+            </>
+          ) : (
+            <>
+              <Crumbs
+                path={[region.label, MULTI_MODE_INFO[mode].label]}
+                className="text-[17px] font-bold tracking-tight"
+              />
+              <p className="mt-1 text-sm text-muted-foreground">{MULTI_MODE_INFO[mode].blurb}</p>
+            </>
+          )}
+          <LineOptions
+            settings={settings}
+            meta={`${countStations(region, settings.lines)}역`}
+            onChange={changeRules}
+            readOnly={!isHost}
+          />
+          <div className="mt-2">
+            <RuleOptions settings={settings} onChange={changeRules} readOnly={!isHost} />
+          </div>
         </section>
       }
       footer={
@@ -133,63 +163,34 @@ export function LobbyScreen({
         </Button>
       }
     >
-      <div className="mt-3 flex items-center justify-between gap-3 lg:mt-0">
-        <p
-          aria-label={`방 코드 ${code}`}
-          className="text-[32px] leading-none font-bold tracking-[0.04em] lg:text-[40px]"
-        >
-          {code}
-        </p>
-        <Button variant="secondary" onClick={invite}>
-          {invited ? <Check /> : canShare ? <Share /> : <Link2 />}
-          {invited ? "복사 완료" : canShare ? "초대" : "링크 복사"}
-        </Button>
-      </div>
-
-      <PlayerList players={players} me={match.me.id} onKick={isHost ? onKick : undefined} />
-
-      {isHost ? (
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <p className="text-[17px] leading-snug font-bold tracking-tight">
-            공개방
-            <span className="block text-sm font-normal tracking-normal text-muted-foreground">
-              코드를 몰라도 목록에서 들어올 수 있습니다.
-            </span>
+      <section aria-label="방" className="mt-2 rounded-3xl bg-card p-4 lg:mt-0 lg:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p
+            aria-label={`방 코드 ${code}`}
+            className="text-[28px] leading-none font-bold tracking-[0.04em] lg:text-[32px]"
+          >
+            {code}
           </p>
-          <Switch
-            aria-label="공개방"
-            checked={turning ?? isPublic}
-            disabled={turning !== null}
-            onCheckedChange={(next) => void changePublic(next)}
-          />
+          <Button variant="secondary" onClick={invite}>
+            {invited ? <Check /> : canShare ? <Share /> : <Link2 />}
+            {invited ? "복사 완료" : canShare ? "초대" : "링크 복사"}
+          </Button>
         </div>
-      ) : null}
 
-      <div className="mt-5">
+        <PlayerList players={players} me={match.me.id} onKick={isHost ? onKick : undefined} />
+
         {isHost ? (
-          <Segmented
-            aria-label="방식"
-            value={mode}
-            onChange={(next) => onChange({ ...settings, mode: next })}
-            options={(["territory", "versus"] as const).map((id) => ({
-              value: id,
-              label: MULTI_MODE_INFO[id].label,
-            }))}
-          />
-        ) : (
-          <p className="text-[17px] font-bold tracking-tight">
-            {MULTI_MODE_INFO[mode].label}
-          </p>
-        )}
-        <p
-          className={cn(
-            "mt-2 text-sm leading-normal text-muted-foreground",
-            isHost && "px-3",
-          )}
-        >
-          {MULTI_MODE_INFO[mode].blurb}
-        </p>
-      </div>
+          <div className="mt-3 -mb-2 flex h-12 items-center justify-between gap-4 text-[15px] font-bold tracking-tight">
+            <span>공개방 목록에 표시</span>
+            <Switch
+              aria-label="공개방 목록에 표시"
+              checked={turning ?? isPublic}
+              disabled={turning !== null}
+              onCheckedChange={(next) => void changePublic(next)}
+            />
+          </div>
+        ) : null}
+      </section>
 
       {connected ? null : <LostNotice />}
       {error ? (
@@ -268,7 +269,7 @@ function PlayerList({
     <>
       <ul
         ref={listRef}
-        className="mt-5 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight"
+        className="mt-4 flex flex-wrap gap-1.5 text-[15px] font-bold tracking-tight"
       >
         {shown.map((p) => (
           <li

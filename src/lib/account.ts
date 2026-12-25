@@ -15,6 +15,8 @@ export type AccountState = {
   /** unknown: 저장된 로그인을 확인하는 중. */
   status: "unknown" | "out" | "in";
   email: string | null;
+  /** 구글 프로필 사진의 주소. */
+  picture: string | null;
   userId: string | null;
   /** 서버에 구글 로그인이 켜져 있는지. 꺼져 있으면 버튼을 띄우지 않는다. */
   available: boolean;
@@ -26,6 +28,7 @@ export type AccountState = {
 let state: AccountState = {
   status: "out",
   email: null,
+  picture: null,
   userId: null,
   available: false,
   error: null,
@@ -43,10 +46,17 @@ function update(patch: Partial<AccountState>) {
   listeners.forEach((listener) => listener());
 }
 
+/** 사진 주소는 구글이 준 값이라 형식을 믿지 않고 확인한다. */
+function pictureOf(session: Session | null) {
+  const url: unknown = session?.user.user_metadata?.avatar_url;
+  return typeof url === "string" && url.startsWith("https://") ? url : null;
+}
+
 const show = (session: Session | null) =>
   update({
     status: session ? "in" : "out",
     email: session?.user.email ?? null,
+    picture: pictureOf(session),
     userId: session?.user.id ?? null,
   });
 
@@ -167,7 +177,7 @@ export async function signOut() {
   clearProgress();
   clearPlays();
   window.localStorage.removeItem(CURSOR_KEY);
-  update({ status: "out", email: null, userId: null, synced: state.synced + 1 });
+  update({ status: "out", email: null, picture: null, userId: null, synced: state.synced + 1 });
 }
 
 /** 계정과 서버의 기록을 지운다. 이 기기의 기록은 로그인하기 전처럼 남는다. */
@@ -179,7 +189,7 @@ export async function deleteAccount() {
     return;
   }
   await getAccountClient().auth.signOut({ scope: "local" });
-  update({ status: "out", email: null, userId: null });
+  update({ status: "out", email: null, picture: null, userId: null });
 }
 
 /**

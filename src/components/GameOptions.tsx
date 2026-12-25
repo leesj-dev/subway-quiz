@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import { LineSymbol } from "@/components/LineSymbol";
 import { RollingDigits } from "@/components/ui/rolling-number";
-import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
 import { type GameSettings, type SoloMode, stepMinutes, withLines } from "@/lib/game";
 import { REGIONS } from "@/lib/regions";
@@ -27,11 +26,14 @@ const sameLines = (a: readonly string[], b: readonly string[]) =>
 export function LineOptions({
   settings,
   mode,
+  meta,
   onChange,
   readOnly,
 }: OptionProps & {
   /** 혼자 할 때의 방식. 노선에 따라 잡는 제한시간이 달라진다. */
   mode?: SoloMode;
+  /** '노선' 옆에 옅게 붙는 말. */
+  meta?: React.ReactNode;
 }) {
   const { lines, groups } = REGIONS[settings.region];
   const choices = [{ label: "전체", lines: lines.map((l) => l.id) }, ...groups];
@@ -49,28 +51,41 @@ export function LineOptions({
   };
 
   return (
-    <div className="flex flex-col gap-2.5">
-      {!single && !readOnly ? (
-        <Segmented
-          aria-label="노선 묶음"
-          value={current}
-          options={choices.map(({ label }) => ({ value: label, label }))}
-          onChange={(label) =>
-            onChange(
-              withLines(settings, choices.find((c) => c.label === label)?.lines ?? [], mode),
-            )
-          }
-          // 고른 묶음을 다시 누르면 모두 끈다.
-          onClear={() => onChange(withLines(settings, [], mode))}
-          className={cn(groups.length < 2 && "w-fit")}
-        />
-      ) : null}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex min-h-12 items-center justify-between gap-3 text-[15px] font-bold tracking-tight whitespace-nowrap">
+        <p>
+          노선
+          {meta ? <span className="tnum ml-2 text-muted-foreground">{meta}</span> : null}
+        </p>
+        {!single && !readOnly ? (
+          <div role="group" aria-label="노선 묶음" className="-mr-2.5 flex">
+            {choices.map((choice) => {
+              const on = choice.label === current;
+              return (
+                <button
+                  key={choice.label}
+                  type="button"
+                  aria-pressed={on}
+                  // 고른 묶음을 다시 누르면 모두 끈다.
+                  onClick={() => onChange(withLines(settings, on ? [] : choice.lines, mode))}
+                  className={cn(
+                    "h-10 touch-manipulation rounded-full px-2.5 transition-colors",
+                    on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {choice.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
       {/* 동그라미 사이의 틈까지 버튼이라 촘촘해도 잘못 누르지 않는다. */}
       <div
         className={cn(
           "-mx-1",
-          lines.length > 8 ? "grid grid-cols-8" : "flex flex-wrap",
+          lines.length > 8 ? "grid grid-cols-8" : "flex",
         )}
       >
         {lines.map((line) => {
@@ -87,7 +102,8 @@ export function LineOptions({
               onClick={() => pick(line.id)}
               className={cn(
                 "touch-manipulation rounded-full p-1 transition-[filter,opacity] duration-150 enabled:active:brightness-90",
-                lines.length <= 8 && "size-12",
+                // 좁으면 동그라미를 줄여서라도 한 줄에 둔다.
+                lines.length <= 8 && "max-w-12 min-w-0 flex-1",
                 on
                   ? "enabled:hover:brightness-90"
                   : "opacity-28 grayscale enabled:hover:opacity-45",
