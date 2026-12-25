@@ -18,9 +18,12 @@ export type ResultPlayer = {
 };
 
 /** 여럿이 했으면 등수를, 혼자 했으면 어떻게 끝났는지를 제목으로 쓴다. */
-function titleFor(players: ResultPlayer[] | undefined, complete: boolean) {
+function titleFor(players: ResultPlayer[] | undefined, complete: boolean, stopped: boolean) {
   const mine = players?.find((p) => p.isMe)?.score ?? 0;
-  if (!players || players.length < 2) return complete ? "완주" : "시간 종료";
+  if (!players || players.length < 2) {
+    if (complete) return "완주";
+    return stopped ? "게임 종료" : "시간 종료";
+  }
   const above = players.filter((p) => p.score > mine).length;
   const tied = players.filter((p) => p.score === mine).length > 1;
   if (players.length > 2) return `${tied ? "공동 " : ""}${above + 1}등`;
@@ -35,6 +38,7 @@ export function ResultScreen({
   solved,
   total,
   previousBest,
+  stopped = false,
   players,
   shares,
   initialLine,
@@ -50,6 +54,8 @@ export function ResultScreen({
   total: number;
   /** 같은 설정으로 세운 이전 최고 기록. 멀티플레이면 null. */
   previousBest: number | null;
+  /** 시간이 남았는데 직접 끝냈는지. */
+  stopped?: boolean;
   players?: ResultPlayer[];
   /** 땅따먹기: 노선마다 누가 몇 역을 차지했는지. 막대를 그 사람들 색으로 나눠 칠한다. */
   shares?: Record<string, { color: string; count: number }[]>;
@@ -108,7 +114,7 @@ export function ResultScreen({
         <section className="flex flex-col lg:w-[340px] lg:shrink-0">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-2xl leading-none font-bold tracking-tight whitespace-nowrap lg:text-[28px]">
-              {titleFor(players, total > 0 && solved >= total)}
+              {titleFor(players, total > 0 && solved >= total, stopped)}
             </h2>
             <div className="lg:hidden">{showMapButton(picked)}</div>
           </div>

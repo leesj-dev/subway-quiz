@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Popover } from "@base-ui/react/popover";
-import { ListChecks, LogOut, Settings2, X } from "lucide-react";
+import { ListChecks, Settings2, X } from "lucide-react";
 
 import {
   AnswerPlate,
@@ -44,6 +44,9 @@ export type MultiContext = MatchView & {
 const DOCK_MS = 320;
 /** 키보드 바로 위에 띄울 때 남기는 틈. */
 const DOCK_GAP = 8;
+
+/** 휴대폰의 시계 옆 버튼. 점수보다 튀지 않게 작게 그리고, 누르는 범위만 위아래로 넓힌다. */
+const SMALL_TOOL = "relative h-7 w-9 before:absolute before:-inset-y-2 before:inset-x-0";
 
 type Answer = { id: string; lines: string[] };
 
@@ -259,6 +262,9 @@ export function GameScreen({
   const finish = useCallback(() => {
     if (!engine) return;
     setEnded(true);
+    // 끝낼지 묻던 창이 떠 있었으면 닫고, 뒤로 가기로 바뀐 주소도 되돌린다.
+    setLeaving(false);
+    stay();
     setSelected(null);
     setMissed(engine.missedByLine());
     engine.revealMissed();
@@ -434,9 +440,9 @@ export function GameScreen({
   );
 
   const selectedLine = playableLines.find((l) => l.id === selected) ?? null;
-  const exitLabel = multi ? "방 나가기" : "나가기";
+  const exitLabel = multi ? "방 나가기" : ended ? "처음으로" : "게임 끝내기";
 
-  // 하던 게임이 있으면 나가기 전에 한 번 묻는다.
+  // 하던 게임이 있으면 한 번 묻는다. 혼자 할 때는 그대로 끝내고 결과를 보여 준다.
   const requestExit = () => {
     setMenuOpen(false);
     if (ended || (!multi && solved === 0)) onExit();
@@ -491,7 +497,7 @@ export function GameScreen({
           )}
         >
           {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 남은 시간만큼 줄어든다. */}
-          <div className="flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
+          <div className="relative flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
             <div className="flex min-w-0 flex-1 items-baseline">
               <RollingCount
                 value={solved}
@@ -508,21 +514,26 @@ export function GameScreen({
               <span
                 role="timer"
                 className={cn(
-                  "tnum ml-auto text-xl leading-none font-semibold tracking-[-0.02em] lg:text-2xl",
+                  "tnum text-xl leading-none font-semibold tracking-[-0.02em]",
+                  // 휴대폰에서는 점수 자릿수와 상관없이 화면 한가운데에 둔다.
+                  "absolute top-1/2 left-1/2 -translate-1/2 lg:static lg:ml-auto lg:translate-none lg:text-2xl",
                   urgent && "text-destructive",
                 )}
               >
                 {clock}
               </span>
             </div>
-            <button
-              type="button"
-              aria-label="메뉴"
-              onClick={() => setMenuOpen(true)}
-              className="-mr-1 grid size-10 shrink-0 touch-manipulation place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
-            >
-              <Settings2 className="size-[18px]" />
-            </button>
+            <MapTools className="shrink-0 touch-manipulation p-0.5 lg:hidden">
+              <MapTool label="화면 설정" className={SMALL_TOOL} onClick={() => setMenuOpen(true)}>
+                <Settings2 className="size-4" />
+              </MapTool>
+              <MapTool label="테마 전환" className={SMALL_TOOL} onClick={toggleTheme}>
+                <ThemeIcon className="size-4" />
+              </MapTool>
+              <MapTool label={exitLabel} className={SMALL_TOOL} onClick={requestExit}>
+                <X className="size-4" />
+              </MapTool>
+            </MapTools>
           </div>
           <div className="mb-1 lg:mt-3 lg:mb-0 lg:shrink-0 lg:px-2.5">
             <div className="relative h-1 overflow-hidden rounded-full bg-foreground/13">
@@ -666,34 +677,20 @@ export function GameScreen({
             hasLineMap={lineMap !== null}
             onChange={changeView}
           />
-          <div className="mt-3 flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={toggleTheme}>
-              <ThemeIcon />
-              <span className="dark:hidden">다크 모드</span>
-              <span className="hidden dark:inline">라이트 모드</span>
-            </Button>
-            <Button variant="secondary" className="flex-1" onClick={requestExit}>
-              <LogOut />
-              {exitLabel}
-            </Button>
-          </div>
         </Sheet>
 
+        {/* 묻는 동안에도 시계는 간다. 그사이 시간이 다 되면 창을 닫고 결과로 넘어간다. */}
         <Confirm
           open={leaving}
           onOpenChange={(open) => {
             setLeaving(open);
             if (!open) stay();
           }}
-          title={multi ? "방에서 나갈까요?" : "게임을 그만둘까요?"}
-          description={
-            multi
-              ? "진행 중인 게임에서 빠지게 됩니다."
-              : `지금까지 맞힌 ${solved}역은 기록에 남지 않습니다.`
-          }
+          title={multi ? "방에서 나갈까요?" : "게임을 끝낼까요?"}
+          description={multi ? "진행 중인 게임에서 빠지게 됩니다." : undefined}
           cancelLabel="계속하기"
-          confirmLabel="나가기"
-          onConfirm={onExit}
+          confirmLabel={multi ? "나가기" : "끝내기"}
+          onConfirm={multi ? onExit : finish}
         />
 
         {starting && multi ? (
@@ -719,6 +716,7 @@ export function GameScreen({
           solved={solved}
           total={total}
           previousBest={previousBest}
+          stopped={!timeUp}
           players={resultPlayers}
           shares={shares}
           initialLine={showedMap ? selected : null}
