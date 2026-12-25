@@ -187,7 +187,7 @@ python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가
 | 파일 | 주소 끝 | 쓰는 곳 |
 | --- | --- | --- |
 | `apple-touch-icon.png` | `#icon-180` | 아이폰 |
-| `icon-192.png`, `icon-512.png` | `#icon-192`, `#icon-512` | 안드로이드 (`manifest.webmanifest`) |
+| `icon-192.png`, `icon-512.png` | `#icon-192`, `#icon-512` | 안드로이드 (`manifest.webmanifest`), 192는 사파리 탭과 구글 검색도 |
 | `icon-maskable-512.png` | `#maskable-512` | 안드로이드에서 둥글게 잘리는 아이콘 |
 
 ## 노선도 출처
