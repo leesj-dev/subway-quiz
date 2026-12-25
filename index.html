@@ -26,11 +26,12 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-visual"
     />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1c20" />
+    <!-- 바탕색(--background)과 같은 색. 아래 스크립트가 테마에 맞춰 바꾼다. -->
+    <meta name="theme-color" content="#f8f9fb" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- CSS를 다 읽은 뒤에야 받기 시작하면 시스템 폰트가 보이는 시간이 길어진다. -->
     <link
       rel="preload"
@@ -44,6 +45,12 @@
       직접 고른 적이 없으면 시스템 테마를 따르고, 켜 둔 동안 바뀌어도 바로 반영한다.
     -->
     <script>
+      // 테마가 어떻게 바뀌든 주소창 색이 따라간다.
+      const tint = () => {
+        document.querySelector('meta[name="theme-color"]').content =
+          document.documentElement.classList.contains("dark") ? "#0c0d11" : "#f8f9fb";
+      };
+      new MutationObserver(tint).observe(document.documentElement, { attributeFilter: ["class"] });
       try {
         const system = window.matchMedia("(prefers-color-scheme: dark)");
         const apply = () => {
@@ -52,6 +59,7 @@
           document.documentElement.classList.toggle("dark", dark);
         };
         apply();
+        tint();
         system.addEventListener("change", apply);
       } catch {}
     </script>

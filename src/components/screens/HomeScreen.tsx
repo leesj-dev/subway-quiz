@@ -70,6 +70,14 @@ export function HomeScreen({
                 서버 설정이 없어 멀티플레이는 쓸 수 없습니다.
               </p>
             ) : null}
+            <a
+              href="https://github.com/leesj-dev/subway-quiz"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1.5 -mb-3 flex h-10 w-fit touch-manipulation items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              © 2023-2026 이승준
+            </a>
           </div>
         </div>
       </div>

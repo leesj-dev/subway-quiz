@@ -24,10 +24,13 @@
         box-shadow: 0 0 0 10px var(--background); color: #17191f;
       }
       #plate svg { display: block; width: 484px; }
-      #icon { display: none; width: 180px; height: 180px; background: #f6f7f9; }
-      #icon img { display: block; width: 180px; height: 180px; }
+      #icon { display: none; place-items: center; width: var(--size); height: var(--size); background: #f8f9fb; }
+      #icon img { display: block; width: 100%; height: 100%; }
+      /* 안드로이드가 둥글게 잘라도 역이 남게 줄이고, 노선은 양 끝까지 잇는다. */
+      :root.maskable #icon { background: linear-gradient(#14b258, #14b258) center / 100% 16.40625% no-repeat #f8f9fb; }
+      :root.maskable #icon img { width: 75%; height: 75%; }
       :root.icon #share { display: none; }
-      :root.icon #icon { display: block; }
+      :root.icon #icon { display: grid; }
     </style>
   </head>
   <body>
@@ -48,7 +51,12 @@
       import { TitleMark } from "/src/components/TitleMark.tsx";
       import { createHomeScene } from "/src/lib/homeScene.ts";
 
-      if (location.hash === "#icon") document.documentElement.classList.add("icon");
+      // #icon-180, #maskable-512처럼 모양과 크기를 적는다.
+      const [, kind, size] = location.hash.match(/^#(icon|maskable)-(\d+)$/) ?? [];
+      if (kind) {
+        document.documentElement.classList.add("icon", kind);
+        document.documentElement.style.setProperty("--size", `${size}px`);
+      }
       else {
         createRoot(document.getElementById("plate")).render(createElement(TitleMark));
         const [stage, ground, air, title, controls] = ["stage", "ground", "air", "title", "controls"].map(

@@ -127,6 +127,7 @@ src/
     LinePicker.tsx     노선 버튼 (데스크톱은 격자, 모바일은 한 줄)
     AnswerPlate.tsx    역 이름 입력칸 (한글 조합 처리 포함)
     ResultScreen.tsx   결과 화면
+    ErrorScreen.tsx    예상 못 한 오류가 났을 때
     TitleMark.tsx      처음 화면 제목 (리틱체 Wide Bold의 외곽선)
     GameOptions.tsx    싱글/멀티가 공유하는 판 설정
     screens/           처음 화면 · 설정 · 멀티 입구 · 대기실
@@ -145,6 +146,8 @@ src/
 public/maps/           노선도 SVG
 assets/circles/        노선 심볼 원본
 public/share.png       링크 미리보기 이미지
+public/404.html        없는 주소로 들어왔을 때 (앱과 따로 뜸)
+public/manifest.webmanifest  홈 화면에 추가할 때 쓰는 이름과 아이콘
 scripts/               노선도 전처리와 미리보기 이미지 원본 (한 번 돌리고 결과를 커밋)
 supabase/migrations/   멀티플레이 스키마
 ```
@@ -179,7 +182,13 @@ python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가
   --screenshot=public/share.png http://localhost:3000/scripts/share_image.html
 ```
 
-홈 화면 아이콘(`public/apple-touch-icon.png`)은 주소 끝에 `#icon`을 붙이고 크기를 `180,180`으로 해서 뽑습니다.
+홈 화면 아이콘은 주소 끝에 아래 값을 붙이고 `--window-size`를 같은 크기로 해서 뽑습니다.
+
+| 파일 | 주소 끝 | 쓰는 곳 |
+| --- | --- | --- |
+| `apple-touch-icon.png` | `#icon-180` | 아이폰 |
+| `icon-192.png`, `icon-512.png` | `#icon-192`, `#icon-512` | 안드로이드 (`manifest.webmanifest`) |
+| `icon-maskable-512.png` | `#maskable-512` | 안드로이드에서 둥글게 잘리는 아이콘 |
 
 ## 노선도 출처
 

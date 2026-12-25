@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 없는 주소로 들어왔을 때 Vercel이 보여 주는 화면. 앱 없이 혼자 뜬다. -->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>찾는 페이지가 없습니다 - 지하철 게임</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f9fb" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: Pretendard;
+        font-weight: 700;
+        font-display: swap;
+        src: url("/fonts/Pretendard-Bold.woff2") format("woff2");
+      }
+      :root { --background: #f8f9fb; --foreground: #15181e; --line: #14b258; color-scheme: light; }
+      :root.dark { --background: #0c0d11; --foreground: #f1f2f4; color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+        overflow-x: hidden; background: var(--background); color: var(--foreground);
+        font: 700 17px/1.4 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        letter-spacing: -0.02em;
+      }
+      /* 노선도의 종점. 왼쪽에서 온 노선이 여기서 끝난다. */
+      .line { position: relative; width: min(62vw, 560px); height: 14px; background: var(--line); }
+      .line::after {
+        content: ""; position: absolute; right: 0; top: 50%; width: 14px; height: 52px;
+        transform: translateY(-50%); background: var(--line);
+      }
+      main { padding: 48px max(20px, env(safe-area-inset-left)) 0; }
+      h1 { margin: 0 0 20px; font-size: clamp(28px, 7vw, 40px); line-height: 1.2; letter-spacing: -0.03em; }
+      a {
+        display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 26px;
+        background: var(--foreground); color: var(--background); text-decoration: none;
+      }
+      a:hover { opacity: 0.85; }
+      a:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
+      @media (min-width: 1024px) { main { padding-left: 56px; } }
+    </style>
+    <script>
+      try {
+        const saved = localStorage.getItem("sq:theme");
+        if (saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').content = "#0c0d11";
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="line" aria-hidden="true"></div>
+    <main>
+      <h1>찾는 페이지가 없습니다</h1>
+      <a href="/">처음으로</a>
+    </main>
+  </body>
+</html>
