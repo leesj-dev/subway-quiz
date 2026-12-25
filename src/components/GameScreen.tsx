@@ -394,8 +394,13 @@ export function GameScreen({
     );
   }, [multi, isTerritory, playableLines]);
 
-  const clock = formatClock(remaining);
-  const urgent = !ended && remaining <= 30;
+  // 출발 전에는 아직 센 시간이 없다. 0초가 아니라 제한시간이 다 남은 것으로 보여 준다.
+  const waiting = endsAt === null || (remaining === 0 && !timeUp && !ended);
+  const fullTime = settings.minutes * 60;
+  const clock = formatClock(waiting ? fullTime : remaining);
+  const urgent = !ended && !waiting && remaining <= 30;
+  // 막대는 다음 초의 자리까지 1초에 걸쳐 줄어들어 끊기지 않는다.
+  const timeLeft = waiting ? 1 : Math.min(1, Math.max(0, remaining - 1) / fullTime);
 
   // 노선을 고르면 바로 칠 수 있게 입력칸으로 넘어간다. 휴대폰 키보드는 손가락이 닿은
   // 그 순간에 포커스를 줘야만 올라오므로, 화면에 먼저 반영하고 이어서 포커스를 준다.
@@ -485,7 +490,7 @@ export function GameScreen({
             "lg:right-auto lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
           )}
         >
-          {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 전체에서 맞힌 만큼 찬다. */}
+          {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 남은 시간만큼 줄어든다. */}
           <div className="flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
             <div className="flex min-w-0 flex-1 items-baseline">
               <RollingCount
@@ -522,11 +527,15 @@ export function GameScreen({
           <div className="mb-1 lg:mt-3 lg:mb-0 lg:shrink-0 lg:px-2.5">
             <div className="relative h-1 overflow-hidden rounded-full bg-foreground/13">
               <div
-                className="absolute inset-0 origin-left bg-foreground transition-transform duration-500 ease-sheet"
+                className={cn(
+                  "absolute inset-0 origin-left transition-[transform,background-color] duration-1000 ease-linear",
+                  urgent ? "bg-destructive" : "bg-foreground",
+                )}
                 style={{
-                  transform: `scaleX(${total ? solved / total : 0})`,
-                  // 땅따먹기에서는 노선도에 칠해질 내 색.
-                  backgroundColor: multi && isTerritory ? multi.me.color : undefined,
+                  transform: `scaleX(${timeLeft})`,
+                  // 땅따먹기에서는 노선도에 칠해질 내 색. 얼마 안 남으면 시계와 함께 빨개진다.
+                  backgroundColor:
+                    multi && isTerritory && !urgent ? multi.me.color : undefined,
                 }}
               />
             </div>
