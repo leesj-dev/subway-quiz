@@ -6,7 +6,7 @@ import { LineSymbol } from "@/components/LineSymbol";
 import { RollingDigits } from "@/components/ui/rolling-number";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
-import type { GameSettings } from "@/lib/game";
+import { type GameSettings, stepMinutes, withLines } from "@/lib/game";
 import { REGIONS } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
@@ -30,14 +30,15 @@ export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
   const current = choices.find((c) => sameLines(c.lines, settings.lines))?.label ?? null;
   const single = lines.length === 1;
 
-  // 하나씩 켜고 꺼도 늘 노선도의 순서를 지킨다.
-  const toggle = (id: string) =>
-    onChange({
-      ...settings,
-      lines: lines
-        .map((l) => l.id)
-        .filter((l) => (l === id) !== settings.lines.includes(l)),
-    });
+  // 묶음이 통째로 켜져 있을 때 그 안의 노선을 누르면 그 노선만 남긴다. 한 노선만 고르기 쉽다.
+  // 그다음부터는 하나씩 켜고 끈다. 늘 노선도의 순서를 지킨다.
+  const pick = (id: string) => {
+    const solo = current !== null && settings.lines.length > 1 && settings.lines.includes(id);
+    const next = solo
+      ? [id]
+      : lines.map((l) => l.id).filter((l) => (l === id) !== settings.lines.includes(l));
+    onChange(withLines(settings, next));
+  };
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -47,13 +48,12 @@ export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
           value={current}
           options={choices.map(({ label }) => ({ value: label, label }))}
           onChange={(label) =>
-            onChange({
-              ...settings,
-              lines: choices.find((c) => c.label === label)?.lines ?? [],
-            })
+            onChange(
+              withLines(settings, choices.find((c) => c.label === label)?.lines ?? []),
+            )
           }
           // 고른 묶음을 다시 누르면 모두 끈다.
-          onClear={() => onChange({ ...settings, lines: [] })}
+          onClear={() => onChange(withLines(settings, []))}
           className={cn(groups.length < 2 && "w-fit")}
         />
       ) : null}
@@ -76,7 +76,7 @@ export function LineOptions({ settings, onChange, readOnly }: OptionProps) {
               title={`${line.id} ${line.stationCount}역`}
               // 노선이 하나뿐인 지역에서는 끌 수 없다.
               disabled={readOnly || single}
-              onClick={() => toggle(line.id)}
+              onClick={() => pick(line.id)}
               className={cn(
                 "touch-manipulation rounded-full p-1 transition-[filter,opacity] duration-150 enabled:active:brightness-90",
                 lines.length <= 8 && "size-12",
@@ -99,8 +99,6 @@ type Roll = { from: number; to: number; id: number };
 /** 제한시간과 역 눈금. */
 export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
   const { maxMinutes } = REGIONS[settings.region];
-  // 역이 적은 지역은 몇 분이면 끝나므로 1분씩, 나머지는 5분씩 움직인다.
-  const step = maxMinutes <= 15 ? 1 : 5;
   const { minutes } = settings;
   const [roll, setRoll] = useState<Roll | null>(null);
   const rolling = roll?.to === minutes ? roll : null;
@@ -126,18 +124,17 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
             value={minutes}
             min={1}
             max={maxMinutes}
-            step={step}
             onValueChange={(value, { reason }) => {
               if (value === null) return;
-              // 버튼은 5분 단위에 맞춰 움직인다. 1에서 늘리면 6이 아니라 5가 된다.
-              if (reason === "increment-press") setMinutes((Math.floor(minutes / step) + 1) * step, true);
-              else if (reason === "decrement-press") setMinutes((Math.ceil(minutes / step) - 1) * step, true);
+              // 버튼은 자주 쓰는 값들 사이를 오간다. 1분씩 맞추려면 숫자를 직접 적는다.
+              if (reason === "increment-press") setMinutes(stepMinutes(settings.region, minutes, 1), true);
+              else if (reason === "decrement-press") setMinutes(stepMinutes(settings.region, minutes, -1), true);
               else setMinutes(Math.round(value));
             }}
           >
             <NumberField.Group className="flex items-center rounded-full bg-secondary p-[3px]">
               <NumberField.Decrement
-                aria-label={`${step}분 줄이기`}
+                aria-label="제한시간 줄이기"
                 className="grid size-9 touch-manipulation place-items-center rounded-full transition-colors select-none hover:bg-accent active:bg-foreground/15 data-disabled:text-muted-foreground/50"
               >
                 <Minus className="size-4" />
@@ -167,7 +164,7 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
                 분
               </label>
               <NumberField.Increment
-                aria-label={`${step}분 늘리기`}
+                aria-label="제한시간 늘리기"
                 className="grid size-9 touch-manipulation place-items-center rounded-full transition-colors select-none hover:bg-accent active:bg-foreground/15 data-disabled:text-muted-foreground/50"
               >
                 <Plus className="size-4" />

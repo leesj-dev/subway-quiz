@@ -37,7 +37,6 @@ export type Region = {
   aliases: Record<string, string>;
   /** 제한시간 상한(분). */
   maxMinutes: number;
-  defaultMinutes: number;
   /** '전체' 말고 따로 묶어 둘 노선들. */
   groups: LineGroup[];
 };
@@ -66,7 +65,6 @@ export const REGIONS: Record<RegionId, Region> = {
     stationMasks: SEOUL_STATION_MASKS,
     aliases: { ...SEOUL_ALIASES, ...MANUAL_ALIASES.seoul },
     maxMinutes: 99,
-    defaultMinutes: 90,
     groups: [
       numbered(9),
       {
@@ -103,7 +101,6 @@ export const REGIONS: Record<RegionId, Region> = {
     stationMasks: BUSAN_STATION_MASKS,
     aliases: { ...BUSAN_ALIASES, ...MANUAL_ALIASES.busan },
     maxMinutes: 60,
-    defaultMinutes: 20,
     groups: [numbered(4)],
   },
   daegu: {
@@ -114,7 +111,6 @@ export const REGIONS: Record<RegionId, Region> = {
     stationMasks: DAEGU_STATION_MASKS,
     aliases: { ...DAEGU_ALIASES, ...MANUAL_ALIASES.daegu },
     maxMinutes: 45,
-    defaultMinutes: 15,
     groups: [numbered(3)],
   },
   gwangju: {
@@ -125,7 +121,6 @@ export const REGIONS: Record<RegionId, Region> = {
     stationMasks: GWANGJU_STATION_MASKS,
     aliases: { ...GWANGJU_ALIASES, ...MANUAL_ALIASES.gwangju },
     maxMinutes: 15,
-    defaultMinutes: 3,
     groups: [],
   },
   daejeon: {
@@ -136,7 +131,6 @@ export const REGIONS: Record<RegionId, Region> = {
     stationMasks: DAEJEON_STATION_MASKS,
     aliases: { ...DAEJEON_ALIASES, ...MANUAL_ALIASES.daejeon },
     maxMinutes: 15,
-    defaultMinutes: 3,
     groups: [],
   },
 };

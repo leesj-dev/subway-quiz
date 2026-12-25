@@ -1,4 +1,4 @@
-import { REGIONS, type RegionId } from "@/lib/regions";
+import { countStations, REGIONS, type RegionId } from "@/lib/regions";
 
 /** 방장이 고르는 멀티플레이 규칙. */
 export type MultiMode = "territory" | "versus";
@@ -39,11 +39,46 @@ export const DEFAULT_VIEW: ViewSettings = {
   zoomOnSelect: true,
 };
 
+/** 제한시간으로 자주 고르는 값(분). +/- 버튼은 이 값들 사이를 오간다. */
+const MINUTE_STOPS = [1, 2, 3, 4, 5, 7, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90];
+
+/** 그 지역에서 고를 수 있는 값들. 상한은 늘 끝에 넣는다. */
+const minuteStops = (region: RegionId) => {
+  const { maxMinutes } = REGIONS[region];
+  return [...MINUTE_STOPS.filter((m) => m < maxMinutes), maxMinutes];
+};
+
+/** +/- 버튼을 눌렀을 때의 제한시간. 직접 적은 어중간한 값에서는 가까운 다음 값으로 간다. */
+export function stepMinutes(region: RegionId, minutes: number, way: 1 | -1): number {
+  const stops = minuteStops(region);
+  return way > 0
+    ? (stops.find((m) => m > minutes) ?? stops[stops.length - 1])
+    : (stops.findLast((m) => m < minutes) ?? stops[0]);
+}
+
+/**
+ * 고른 노선의 역 수에 맞는 제한시간.
+ * 역이 적을수록 역마다 주는 시간이 조금씩 늘어난다. 655역은 역당 8초, 20역은 12초쯤이다.
+ */
+export function suggestMinutes(region: RegionId, lines: readonly string[]): number {
+  const wanted = 0.274 * countStations(REGIONS[region], lines) ** 0.893;
+  const stops = minuteStops(region);
+  return stops.find((m) => m >= wanted) ?? stops[stops.length - 1];
+}
+
+/** 노선을 바꾼다. 제한시간은 역 수를 따라가되, 직접 고친 값이면 그대로 둔다. */
+export function withLines(settings: GameSettings, lines: string[]): GameSettings {
+  const { region, minutes } = settings;
+  const untouched = minutes === suggestMinutes(region, settings.lines);
+  return { ...settings, lines, minutes: untouched ? suggestMinutes(region, lines) : minutes };
+}
+
 export function defaultSettings(region: RegionId = "seoul"): GameSettings {
+  const lines = REGIONS[region].lines.map((l) => l.id);
   return {
     region,
-    lines: REGIONS[region].lines.map((l) => l.id),
-    minutes: REGIONS[region].defaultMinutes,
+    lines,
+    minutes: suggestMinutes(region, lines),
     showMarks: true,
   };
 }
