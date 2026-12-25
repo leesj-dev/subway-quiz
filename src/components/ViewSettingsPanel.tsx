@@ -8,13 +8,28 @@ import type { ViewSettings } from "@/lib/game";
  */
 export function ViewSettingsPanel({
   value,
+  hasLineMap,
   onChange,
 }: {
   value: ViewSettings;
+  /** 한 노선만 하는 중이라 그 노선만 그린 노선도를 쓸 수 있는지. */
+  hasLineMap: boolean;
   onChange: (next: ViewSettings) => void;
 }) {
   return (
     <div className="divide-y">
+      {hasLineMap ? (
+        <SettingRow
+          label="이 노선만 크게 보기"
+          control={
+            <Switch
+              checked={value.lineMap}
+              aria-label="이 노선만 크게 보기"
+              onCheckedChange={(v) => onChange({ ...value, lineMap: v })}
+            />
+          }
+        />
+      ) : null}
       <div className="flex items-center gap-3 py-1">
         <div className="w-16 shrink-0 text-[15px] font-bold">투명도</div>
         <Slider
@@ -37,16 +52,18 @@ export function ViewSettingsPanel({
           />
         }
       />
-      <SettingRow
-        label="노선 선택 시 확대"
-        control={
-          <Switch
-            checked={value.zoomOnSelect}
-            aria-label="노선 선택 시 확대"
-            onCheckedChange={(v) => onChange({ ...value, zoomOnSelect: v })}
-          />
-        }
-      />
+      {hasLineMap && value.lineMap ? null : (
+        <SettingRow
+          label="노선 선택 시 확대"
+          control={
+            <Switch
+              checked={value.zoomOnSelect}
+              aria-label="노선 선택 시 확대"
+              onCheckedChange={(v) => onChange({ ...value, zoomOnSelect: v })}
+            />
+          }
+        />
+      )}
     </div>
   );
 }

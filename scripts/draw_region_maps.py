@@ -204,9 +204,9 @@ BUSAN = RegionMap(
         *run("2호선", "동백 해운대 중동 장산", (428, -92), (544, -92), "b"),
         *run("3호선", "체육공원 강서구청 구포", (-434, -214), (-350, -214), "b"),
         *run("3호선", "숙등 남산정 만덕", (-262, -214), (-178, -214), "b"),
-        *run("3호선", "사직", (-134, -158), (-134, -158), "l"),
+        *run("3호선", "사직", (-134, -144), (-134, -144), "l"),
         *run("3호선", "종합운동장", (-92, -112), (-92, -112), "b"),
-        *run("3호선", "물만골 배산 망미", (52, -112), (192, -112), "b"),
+        *run("3호선", "물만골 배산 망미", (70, -112), (208, -112), "b"),
         *run("4호선", "수안 낙민 충렬사 명장 서동 금사", (42, -186), (232, -186), "t"),
         Station("반여농산물시장", 273, -186, "t", "4호선", rows=("반여농산물", "시장")),
         *run("4호선", "석대", (314, -186), (314, -186), "t"),
@@ -232,18 +232,18 @@ BUSAN = RegionMap(
     ],
     transfers=[
         Transfer("노포", [("양산선", 0, -474), ("1호선", 0, -466)], "l"),
-        Transfer("양산중앙", [("양산선", -308, -526), ("2호선", -308, -518)], "r", dy=11),
-        Transfer("덕천", [("2호선", -308, -222), ("3호선", -308, -214)], "r", dy=16),
-        Transfer("대저", [("부산김해경전철", -478, -214), ("3호선", -470, -214)], "r", dy=-12),
+        Transfer("양산중앙", [("양산선", -308, -526), ("2호선", -308, -518)], "r", dy=6),
+        Transfer("덕천", [("2호선", -308, -222), ("3호선", -308, -214)], "r", dy=-6),
+        Transfer("대저", [("부산김해경전철", -478, -214), ("3호선", -470, -214)], "t", dx=9.4),
         Transfer("수영", [("3호선", 240, -45), ("2호선", 248, -45)], "r"),
         Transfer("미남", [("3호선", -134, -186), ("4호선", -126, -186)], "l"),
         Transfer("벡스코", [("동해선", 384, -100), ("2호선", 384, -92)], "t"),
         Transfer("사상", [("부산김해경전철", -316, -38), ("2호선", -308, -38)], "r"),
-        Transfer("교대", [("1호선", 0, -156), ("동해선", 0, -148)], "r", dy=-11),
-        Transfer("동래", [("1호선", 0, -194), ("4호선", 0, -186)], "l", dy=-11),
-        Transfer("서면", [("2호선", 0, 0), ("1호선", 0, 8)], "l", dy=16),
-        Transfer("연산", [("1호선", 0, -120), ("3호선", 0, -112)], "r", dy=-11),
-        Transfer("거제", [("3호선", -46, -112), ("동해선", -46, -104)], "r", dy=15),
+        Transfer("교대", [("1호선", 0, -156), ("동해선", 0, -148)], "r", dy=-6),
+        Transfer("동래", [("1호선", 0, -194), ("4호선", 0, -186)], "l", dy=-6),
+        Transfer("서면", [("2호선", 0, 0), ("1호선", 0, 8)], "r", dy=6),
+        Transfer("연산", [("1호선", 0, -120), ("3호선", 0, -112)], "r", dy=-6),
+        Transfer("거제", [("3호선", -46, -112), ("동해선", -46, -104)], "r", dy=6),
     ],
 )
 
@@ -319,10 +319,10 @@ DAEGU = RegionMap(
         *run("대경선", "경산", (489, 100), (489, 100), "r"),
     ],
     transfers=[
-        Transfer("청라언덕", [("2호선", -70, 0), ("3호선", -70, 8)], "r", dy=16),
-        Transfer("반월당", [("2호선", 0, 0), ("1호선", 0, 8)], "r", dy=16),
-        Transfer("명덕", [("1호선", 0, 72), ("3호선", 0, 80)], "r", dy=-13),
-        Transfer("대구역", [("대경선", 0, -100), ("1호선", 0, -92)], "r", dy=16),
+        Transfer("청라언덕", [("2호선", -70, 0), ("3호선", -70, 8)], "r", dy=6),
+        Transfer("반월당", [("2호선", 0, 0), ("1호선", 0, 8)], "r", dy=6),
+        Transfer("명덕", [("1호선", 0, 72), ("3호선", 0, 80)], "r", dy=-6),
+        Transfer("대구역", [("대경선", 0, -100), ("1호선", 0, -92)], "r", dy=6),
         Transfer("동대구역", [("1호선", 156, -155), ("대경선", 156, -147)], "b"),
     ],
 )
@@ -403,7 +403,7 @@ def css_class(name: str) -> str:
     return f"\\3{escaped[0]}{escaped[1:]}" if escaped[0].isdigit() else escaped
 
 
-def trace(points: list[tuple]) -> tuple[str, list[Point]]:
+def trace(points: list[tuple], radius: float = RADIUS) -> tuple[str, list[Point]]:
     """꺾이는 점을 둥글린 path 문자열과, 검사용으로 촘촘히 찍은 점들."""
     ends = [(p[-2], p[-1]) for p in points]
     d = f"M{num(ends[0][0])},{num(ends[0][1])}"
@@ -452,9 +452,9 @@ def trace(points: list[tuple]) -> tuple[str, list[Point]]:
         v = ((q[0] - corner[0]) / b, (q[1] - corner[1]) / b)
         cross = u[0] * v[1] - u[1] * v[0]
         theta = math.acos(max(-1.0, min(1.0, u[0] * v[0] + u[1] * v[1])))
-        cut = RADIUS * math.tan(theta / 2)
+        cut = radius * math.tan(theta / 2)
         straight((corner[0] - u[0] * cut, corner[1] - u[1] * cut))
-        arc(RADIUS, 1 if cross > 0 else 0, (corner[0] + v[0] * cut, corner[1] + v[1] * cut))
+        arc(radius, 1 if cross > 0 else 0, (corner[0] + v[0] * cut, corner[1] + v[1] * cut))
     return d, samples
 
 
@@ -483,7 +483,7 @@ def mark(x: float, y: float, side: str | float, width: float) -> str:
 
 
 def label_origin(side: str | float, x: float, y: float, reach: float) -> tuple[float, float, str]:
-    """글자 기준점. reach는 선(심볼) 중심에서 가장자리까지의 거리."""
+    """글자 기준점. reach는 선 중심에서 가장자리까지의 거리."""
     if not isinstance(side, str):
         ux, uy = direction(side)
         return x + (reach + 4.6) * ux, y + (reach + 4.6) * uy + 3.4, "start" if ux > 0 else "end"
@@ -494,6 +494,13 @@ def label_origin(side: str | float, x: float, y: float, reach: float) -> tuple[f
     if side == "b":
         return x, y + reach + 11.6, "middle"
     return x, y - reach - 5.0, "middle"
+
+
+def transfer_origin(side: str, x: float, y: float, reach: float) -> tuple[float, float, str]:
+    """환승역 글자 기준점. 보통역보다 심볼에 조금 더 붙인다."""
+    ux, uy = SIDES[side]
+    x, y, anchor = label_origin(side, x, y, reach)
+    return x - ux * 1.7, y - uy * 1.2, anchor
 
 
 Box = tuple[float, float, float, float]
@@ -573,7 +580,7 @@ def draw(region: str, spec: RegionMap) -> str:
         )
         cx, cy = sum(xs) / len(xs), sum(ys) / len(ys)
         reach = (x1 - x0) / 2 if t.side in "rl" else (y1 - y0) / 2
-        x, y, anchor = label_origin(t.side, cx, cy, reach)
+        x, y, anchor = transfer_origin(t.side, cx, cy, reach)
         add_text(t.name, (t.name,), [d[0] for d in t.dots], x + t.dx, y + t.dy, anchor, t.side)
 
     out_lines: list[str] = []

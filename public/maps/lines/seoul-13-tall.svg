@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340.75 187" data-line="공항철도">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #0c95d3; stroke-width: 4.4; }
+      .mark { stroke: #0c95d3; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #055faa; }
+      .fill.\32호선 { fill: #14b258; }
+      .fill.\34호선 { fill: #05a9dc; }
+      .fill.\35호선 { fill: #9370b1; }
+      .fill.\36호선 { fill: #c67439; }
+      .fill.\39호선 { fill: #b0a38d; }
+      .fill.경의\·중앙선 { fill: #72c7a8; }
+      .fill.김포골드라인 { fill: #ac862e; }
+      .fill.서해선 { fill: #85c446; }
+      .fill.인천1호선 { fill: #88b2d8; }
+      .fill.인천2호선 { fill: #f89521; }
+      .fill.GTX-A { fill: #906090; }
+    </style></defs>
+    <rect class="white" width="340.75" height="187"/>
+    <g id="lines">
+        <g class="line 공항철도">
+            <path d="M22,137.5L22,42A20,20 0 0 1 42,22L123.78,22A20,20 0 0 1 143.78,42L143.78,145A20,20 0 0 0 163.78,165L230.84,165A20,20 0 0 0 250.84,145L250.84,49.5"/>
+            <path d="M22,137.5L22,165"/>
+            <path d="M250.84,49.5L250.84,22"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 공항철도" x="12" y="155" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#0c95d3" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#fff" d="m12.56,13.54H4.49v-1.01h3.03v-1.55h1.23v1.55h3.81v1.01Zm-.91,2.25c0,1.04-1.23,1.67-3.17,1.67s-3.16-.62-3.16-1.67,1.24-1.68,3.16-1.68,3.16.62,3.17,1.68Zm-.05-6.09c0,.7,0,1.46-.25,2.38l-1.22-.12c.2-.81.22-1.41.23-2.01h-4.96v-.98h6.2v.72Zm-5.05,6.09c0,.48.7.72,1.92.72s1.93-.24,1.93-.72-.71-.75-1.93-.75-1.92.25-1.92.75Z"/> <path fill="#fff" d="m18.39,10.39h-5.27v-.97h2.02v-.9h1.24v.9h2.01v.97Zm-.45,1.9c0,.96-.9,1.59-2.19,1.59s-2.21-.63-2.21-1.59.9-1.6,2.21-1.6,2.19.65,2.19,1.6Zm2.32,3.59c0,.98-1.17,1.57-3,1.57s-3.02-.6-3.01-1.57c0-1,1.14-1.59,3.01-1.59s3,.6,3,1.59Zm-5.5-3.59c0,.44.39.67.99.66.6,0,1.01-.22,1.01-.66s-.41-.69-1.01-.69-1,.24-.99.69Zm.72,3.59c0,.42.62.64,1.78.64s1.75-.22,1.75-.64-.62-.64-1.75-.64-1.79.21-1.78.64Zm4.68-5.04h1.2v1.04h-1.2v2.33h-1.25v-5.64h1.25v2.28Z"/> </g> </g> </g></svg>
+        <svg class="circle 공항철도" x="240.84" y="12" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#0c95d3" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0s12.85,5.75,12.85,12.85"/> <g> <path fill="#fff" d="m12.56,13.54H4.49v-1.01h3.03v-1.55h1.23v1.55h3.81v1.01Zm-.91,2.25c0,1.04-1.23,1.67-3.17,1.67s-3.16-.62-3.16-1.67,1.24-1.68,3.16-1.68,3.16.62,3.17,1.68Zm-.05-6.09c0,.7,0,1.46-.25,2.38l-1.22-.12c.2-.81.22-1.41.23-2.01h-4.96v-.98h6.2v.72Zm-5.05,6.09c0,.48.7.72,1.92.72s1.93-.24,1.93-.72-.71-.75-1.93-.75-1.92.25-1.92.75Z"/> <path fill="#fff" d="m18.39,10.39h-5.27v-.97h2.02v-.9h1.24v.9h2.01v.97Zm-.45,1.9c0,.96-.9,1.59-2.19,1.59s-2.21-.63-2.21-1.59.9-1.6,2.21-1.6,2.19.65,2.19,1.6Zm2.32,3.59c0,.98-1.17,1.57-3,1.57s-3.02-.6-3.01-1.57c0-1,1.14-1.59,3.01-1.59s3,.6,3,1.59Zm-5.5-3.59c0,.44.39.67.99.66.6,0,1.01-.22,1.01-.66s-.41-.69-1.01-.69-1,.24-.99.69Zm.72,3.59c0,.42.62.64,1.78.64s1.75-.22,1.75-.64-.62-.64-1.75-.64-1.79.21-1.78.64Zm4.68-5.04h1.2v1.04h-1.2v2.33h-1.25v-5.64h1.25v2.28Z"/> </g> </g> </g></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="22" cy="49.5" r="2.7"/>
+        <circle class="mark" cx="22" cy="71.5" r="2.7"/>
+        <circle class="mark" cx="22" cy="93.5" r="2.7"/>
+        <circle class="mark" cx="22" cy="115.5" r="2.7"/>
+        <circle class="mark" cx="22" cy="137.5" r="2.7"/>
+        <circle class="mark" cx="143.78" cy="49.5" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_검암" class="transfer">
+            <g class="fill 인천2호선"><rect x="115.11" y="66.8" width="21.17" height="9.4" rx="4.7"/><text x="125.7" y="73.85" fill="#1d1d1f">인천2</text></g>
+            <circle class="transferFill" cx="143.78" cy="71.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="143.78" cy="71.5" r="3.9"/>
+        </g>
+        <g id="환승역_계양" class="transfer">
+            <g class="fill 인천1호선"><rect x="115.11" y="88.8" width="21.17" height="9.4" rx="4.7"/><text x="125.7" y="95.85" fill="#1d1d1f">인천1</text></g>
+            <circle class="transferFill" cx="143.78" cy="93.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="143.78" cy="93.5" r="3.9"/>
+        </g>
+        <g id="환승역_김포공항" class="transfer">
+            <g class="fill 5호선"><rect x="116.28" y="100.4" width="9.4" height="9.4" rx="4.7"/><text x="120.98" y="107.45" fill="#ffffff">5</text></g>
+            <g class="fill 9호선"><rect x="126.88" y="100.4" width="9.4" height="9.4" rx="4.7"/><text x="131.58" y="107.45" fill="#ffffff">9</text></g>
+            <g class="fill 서해선"><rect x="119.41" y="110.8" width="16.88" height="9.4" rx="4.7"/><text x="127.84" y="117.85" fill="#ffffff">서해</text></g>
+            <g class="fill 김포골드라인"><rect x="107.53" y="121.2" width="28.76" height="9.4" rx="4.7"/><text x="121.91" y="128.25" fill="#ffffff">김포골드</text></g>
+            <circle class="transferFill" cx="143.78" cy="115.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="143.78" cy="115.5" r="3.9"/>
+        </g>
+        <g id="환승역_마곡나루" class="transfer">
+            <g class="fill 9호선"><rect x="126.88" y="132.8" width="9.4" height="9.4" rx="4.7"/><text x="131.58" y="139.85" fill="#ffffff">9</text></g>
+            <circle class="transferFill" cx="143.78" cy="137.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="143.78" cy="137.5" r="3.9"/>
+        </g>
+        <g id="환승역_서울역" class="transfer">
+            <g class="fill 1호선"><rect x="223.34" y="34.4" width="9.4" height="9.4" rx="4.7"/><text x="228.04" y="41.45" fill="#ffffff">1</text></g>
+            <g class="fill 4호선"><rect x="233.94" y="34.4" width="9.4" height="9.4" rx="4.7"/><text x="238.64" y="41.45" fill="#ffffff">4</text></g>
+            <g class="fill 경의·중앙선"><rect x="214.59" y="44.8" width="28.76" height="9.4" rx="4.7"/><text x="228.97" y="51.85" fill="#1d1d1f">경의중앙</text></g>
+            <g class="fill GTX-A"><rect x="216.9" y="55.2" width="26.45" height="9.4" rx="4.7"/><text x="230.12" y="62.25" fill="#ffffff">GTX-A</text></g>
+            <circle class="transferFill" cx="250.84" cy="49.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="250.84" cy="49.5" r="3.9"/>
+        </g>
+        <g id="환승역_공덕" class="transfer">
+            <g class="fill 5호선"><rect x="223.34" y="68.93" width="9.4" height="9.4" rx="4.7"/><text x="228.04" y="75.98" fill="#ffffff">5</text></g>
+            <g class="fill 6호선"><rect x="233.94" y="68.93" width="9.4" height="9.4" rx="4.7"/><text x="238.64" y="75.98" fill="#ffffff">6</text></g>
+            <g class="fill 경의·중앙선"><rect x="214.59" y="79.33" width="28.76" height="9.4" rx="4.7"/><text x="228.97" y="86.38" fill="#1d1d1f">경의중앙</text></g>
+            <circle class="transferFill" cx="250.84" cy="78.83" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="250.84" cy="78.83" r="3.9"/>
+        </g>
+        <g id="환승역_홍대입구" class="transfer">
+            <g class="fill 2호선"><rect x="233.94" y="98.27" width="9.4" height="9.4" rx="4.7"/><text x="238.64" y="105.32" fill="#ffffff">2</text></g>
+            <g class="fill 경의·중앙선"><rect x="214.59" y="108.67" width="28.76" height="9.4" rx="4.7"/><text x="228.97" y="115.72" fill="#1d1d1f">경의중앙</text></g>
+            <circle class="transferFill" cx="250.84" cy="108.17" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="250.84" cy="108.17" r="3.9"/>
+        </g>
+        <g id="환승역_디지털미디어시티" class="transfer">
+            <g class="fill 6호선"><rect x="233.94" y="127.6" width="9.4" height="9.4" rx="4.7"/><text x="238.64" y="134.65" fill="#ffffff">6</text></g>
+            <g class="fill 경의·중앙선"><rect x="214.59" y="138" width="28.76" height="9.4" rx="4.7"/><text x="228.97" y="145.05" fill="#1d1d1f">경의중앙</text></g>
+            <circle class="transferFill" cx="250.84" cy="137.5" r="3.9"/>
+            <circle class="transferBorder 공항철도" cx="250.84" cy="137.5" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="영종" class="station 공항철도" transform="translate(31.5 52.9)" visibility="hidden">영종</text>
+        <text id="운서" class="station 공항철도" transform="translate(31.5 74.9)" visibility="hidden">운서</text>
+        <text id="공항화물청사" class="station 공항철도" transform="translate(31.5 96.9)" visibility="hidden">공항화물청사</text>
+        <text id="인천공항1터미널" class="station 공항철도" transform="translate(31.5 118.9)" visibility="hidden">인천공항1터미널</text>
+        <text id="인천공항2터미널" class="station 공항철도" transform="translate(31.5 140.9)" visibility="hidden">인천공항2터미널</text>
+        <text id="청라국제도시" class="station 공항철도" transform="translate(153.28 52.9)" visibility="hidden">청라국제도시</text>
+        <text id="검암" class="station 인천2호선 공항철도" transform="translate(153.28 74.9)" visibility="hidden">검암</text>
+        <text id="계양" class="station 인천1호선 공항철도" transform="translate(153.28 96.9)" visibility="hidden">계양</text>
+        <text id="김포공항" class="station 5호선 9호선 김포골드라인 공항철도 서해선" transform="translate(153.28 118.9)" visibility="hidden">김포공항</text>
+        <text id="마곡나루" class="station 9호선 공항철도" transform="translate(153.28 140.9)" visibility="hidden">마곡나루</text>
+        <text id="서울역" class="station 1호선 4호선 경의·중앙선 공항철도 GTX-A" transform="translate(260.35 52.9)" visibility="hidden">서울역</text>
+        <text id="공덕" class="station 5호선 6호선 경의·중앙선 공항철도" transform="translate(260.35 82.23)" visibility="hidden">공덕</text>
+        <text id="홍대입구" class="station 2호선 경의·중앙선 공항철도" transform="translate(260.35 111.57)" visibility="hidden">홍대입구</text>
+        <text id="디지털미디어시티" class="station 6호선 경의·중앙선 공항철도" transform="translate(260.35 140.9)" visibility="hidden">디지털미디어시티</text>
+    </g>
+</svg>

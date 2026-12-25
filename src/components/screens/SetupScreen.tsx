@@ -69,7 +69,7 @@ export function SetupScreen({
           />
           <p className="mt-2 px-1 text-sm text-muted-foreground">{SOLO_MODE_INFO[mode].blurb}</p>
         </div>
-        <LineOptions settings={settings} onChange={onChange} />
+        <LineOptions settings={settings} mode={mode} onChange={onChange} />
         <RuleOptions settings={settings} onChange={onChange} />
       </div>
     </ScreenFrame>

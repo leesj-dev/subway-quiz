@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 357.04 537.35" data-line="7호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #687833; stroke-width: 4.4; }
+      .mark { stroke: #687833; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #055faa; }
+      .fill.\32호선 { fill: #14b258; }
+      .fill.\33호선 { fill: #f47d2e; }
+      .fill.\34호선 { fill: #05a9dc; }
+      .fill.\35호선 { fill: #9370b1; }
+      .fill.\36호선 { fill: #c67439; }
+      .fill.\39호선 { fill: #b0a38d; }
+      .fill.경의\·중앙선 { fill: #72c7a8; }
+      .fill.경춘선 { fill: #1c8c72; }
+      .fill.서해선 { fill: #85c446; }
+      .fill.수인\·분당선 { fill: #ffc316; }
+      .fill.신림선 { fill: #435c89; }
+      .fill.신분당선 { fill: #d31e47; }
+      .fill.인천1호선 { fill: #88b2d8; }
+      .fill.인천2호선 { fill: #f89521; }
+    </style></defs>
+    <rect class="white" width="357.04" height="537.35"/>
+    <g id="lines">
+        <g class="line 7호선">
+            <path d="M284.24,53.62L284.24,495.35A20,20 0 0 1 264.24,515.35L176.28,515.35A20,20 0 0 1 156.28,495.35L156.28,42A20,20 0 0 0 136.28,22L60.67,22A20,20 0 0 0 40.67,42L40.67,483.72"/>
+            <path d="M284.24,53.62L284.24,22"/>
+            <path d="M40.67,483.72L40.67,515.35"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 7호선" x="274.24" y="12" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#687833" d="m25.7,12.85c0,7.1-5.75,12.85-12.86,12.85S0,19.95,0,12.85,5.77,0,12.84,0c7.11-.01,12.86,5.75,12.86,12.85"/> <path fill="#fff" d="m14.06,9.96v-.06h-4.51v-1.56h6.49v1.59l-3.87,7.6h-1.98l3.87-7.57Z"/> </g> </g></svg>
+        <svg class="circle 7호선" x="30.67" y="505.35" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#687833" d="m25.7,12.85c0,7.1-5.75,12.85-12.86,12.85S0,19.95,0,12.85,5.77,0,12.84,0c7.11-.01,12.86,5.75,12.86,12.85"/> <path fill="#fff" d="m14.06,9.96v-.06h-4.51v-1.56h6.49v1.59l-3.87,7.6h-1.98l3.87-7.57Z"/> </g> </g></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="40.67" cy="53.62" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="107.39" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="134.27" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="161.15" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="214.91" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="268.67" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="295.56" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="322.44" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="349.32" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="376.2" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="403.08" r="2.7"/>
+        <circle class="mark" cx="40.67" cy="456.84" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="78.92" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="129.52" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="154.82" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="180.12" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="205.42" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="230.72" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="281.32" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="331.92" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="382.52" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="433.12" r="2.7"/>
+        <circle class="mark" cx="156.28" cy="458.42" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="53.62" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="104.22" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="129.52" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="180.12" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="205.42" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="230.72" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="281.32" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="306.62" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="357.22" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="382.52" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="407.82" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="433.12" r="2.7"/>
+        <circle class="mark" cx="284.24" cy="483.72" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_가산디지털단지" class="transfer">
+            <g class="fill 1호선"><rect x="23.77" y="75.81" width="9.4" height="9.4" rx="4.7"/><text x="28.47" y="82.86" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="40.67" cy="80.51" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="40.67" cy="80.51" r="3.9"/>
+        </g>
+        <g id="환승역_온수" class="transfer">
+            <g class="fill 1호선"><rect x="23.77" y="183.33" width="9.4" height="9.4" rx="4.7"/><text x="28.47" y="190.38" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="40.67" cy="188.03" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="40.67" cy="188.03" r="3.9"/>
+        </g>
+        <g id="환승역_부천종합운동장" class="transfer">
+            <g class="fill 서해선"><rect x="16.29" y="237.09" width="16.88" height="9.4" rx="4.7"/><text x="24.73" y="244.14" fill="#ffffff">서해</text></g>
+            <circle class="transferFill" cx="40.67" cy="241.79" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="40.67" cy="241.79" r="3.9"/>
+        </g>
+        <g id="환승역_부평구청" class="transfer">
+            <g class="fill 인천1호선"><rect x="12" y="425.26" width="21.17" height="9.4" rx="4.7"/><text x="22.59" y="432.31" fill="#1d1d1f">인천1</text></g>
+            <circle class="transferFill" cx="40.67" cy="429.96" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="40.67" cy="429.96" r="3.9"/>
+        </g>
+        <g id="환승역_석남" class="transfer">
+            <g class="fill 인천2호선"><rect x="12" y="479.02" width="21.17" height="9.4" rx="4.7"/><text x="22.59" y="486.07" fill="#1d1d1f">인천2</text></g>
+            <circle class="transferFill" cx="40.67" cy="483.72" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="40.67" cy="483.72" r="3.9"/>
+        </g>
+        <g id="환승역_대림" class="transfer">
+            <g class="fill 2호선"><rect x="139.38" y="48.92" width="9.4" height="9.4" rx="4.7"/><text x="144.08" y="55.97" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="156.28" cy="53.62" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="53.62" r="3.9"/>
+        </g>
+        <g id="환승역_보라매" class="transfer">
+            <g class="fill 신림선"><rect x="131.9" y="99.52" width="16.88" height="9.4" rx="4.7"/><text x="140.34" y="106.57" fill="#ffffff">신림</text></g>
+            <circle class="transferFill" cx="156.28" cy="104.22" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="104.22" r="3.9"/>
+        </g>
+        <g id="환승역_이수" class="transfer">
+            <g class="fill 4호선"><rect x="139.38" y="251.32" width="9.4" height="9.4" rx="4.7"/><text x="144.08" y="258.38" fill="#ffffff">4</text></g>
+            <circle class="transferFill" cx="156.28" cy="256.02" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="256.02" r="3.9"/>
+        </g>
+        <g id="환승역_고속터미널" class="transfer">
+            <g class="fill 3호선"><rect x="128.78" y="301.93" width="9.4" height="9.4" rx="4.7"/><text x="133.48" y="308.98" fill="#ffffff">3</text></g>
+            <g class="fill 9호선"><rect x="139.38" y="301.93" width="9.4" height="9.4" rx="4.7"/><text x="144.08" y="308.98" fill="#ffffff">9</text></g>
+            <circle class="transferFill" cx="156.28" cy="306.62" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="306.62" r="3.9"/>
+        </g>
+        <g id="환승역_논현" class="transfer">
+            <g class="fill 신분당선"><rect x="125.96" y="352.52" width="22.82" height="9.4" rx="4.7"/><text x="137.37" y="359.57" fill="#ffffff">신분당</text></g>
+            <circle class="transferFill" cx="156.28" cy="357.22" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="357.22" r="3.9"/>
+        </g>
+        <g id="환승역_강남구청" class="transfer">
+            <g class="fill 수인·분당선"><rect x="120.02" y="403.12" width="28.76" height="9.4" rx="4.7"/><text x="134.4" y="410.17" fill="#1d1d1f">수인분당</text></g>
+            <circle class="transferFill" cx="156.28" cy="407.82" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="407.82" r="3.9"/>
+        </g>
+        <g id="환승역_건대입구" class="transfer">
+            <g class="fill 2호선"><rect x="139.38" y="479.02" width="9.4" height="9.4" rx="4.7"/><text x="144.08" y="486.07" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="156.28" cy="483.72" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="156.28" cy="483.72" r="3.9"/>
+        </g>
+        <g id="환승역_도봉산" class="transfer">
+            <g class="fill 1호선"><rect x="267.34" y="74.22" width="9.4" height="9.4" rx="4.7"/><text x="272.04" y="81.27" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="284.24" cy="78.92" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="284.24" cy="78.92" r="3.9"/>
+        </g>
+        <g id="환승역_노원" class="transfer">
+            <g class="fill 4호선"><rect x="267.34" y="150.12" width="9.4" height="9.4" rx="4.7"/><text x="272.04" y="157.18" fill="#ffffff">4</text></g>
+            <circle class="transferFill" cx="284.24" cy="154.82" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="284.24" cy="154.82" r="3.9"/>
+        </g>
+        <g id="환승역_태릉입구" class="transfer">
+            <g class="fill 6호선"><rect x="267.34" y="251.32" width="9.4" height="9.4" rx="4.7"/><text x="272.04" y="258.38" fill="#ffffff">6</text></g>
+            <circle class="transferFill" cx="284.24" cy="256.02" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="284.24" cy="256.02" r="3.9"/>
+        </g>
+        <g id="환승역_상봉" class="transfer">
+            <g class="fill 경춘선"><rect x="259.86" y="322.02" width="16.88" height="9.4" rx="4.7"/><text x="268.3" y="329.07" fill="#ffffff">경춘</text></g>
+            <g class="fill 경의·중앙선"><rect x="247.98" y="332.42" width="28.76" height="9.4" rx="4.7"/><text x="262.36" y="339.47" fill="#1d1d1f">경의중앙</text></g>
+            <circle class="transferFill" cx="284.24" cy="331.92" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="284.24" cy="331.92" r="3.9"/>
+        </g>
+        <g id="환승역_군자" class="transfer">
+            <g class="fill 5호선"><rect x="267.34" y="453.72" width="9.4" height="9.4" rx="4.7"/><text x="272.04" y="460.77" fill="#ffffff">5</text></g>
+            <circle class="transferFill" cx="284.24" cy="458.42" r="3.9"/>
+            <circle class="transferBorder 7호선" cx="284.24" cy="458.42" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="남구로" class="station 7호선" transform="translate(50.17 57.02)" visibility="hidden">남구로</text>
+        <text id="가산디지털단지" class="station 1호선 7호선" transform="translate(50.17 83.91)" visibility="hidden">가산디지털단지</text>
+        <text id="철산" class="station 7호선" transform="translate(50.17 110.79)" visibility="hidden">철산</text>
+        <text id="광명사거리" class="station 7호선" transform="translate(50.17 137.67)" visibility="hidden">광명사거리</text>
+        <text id="천왕" class="station 7호선" transform="translate(50.17 164.55)" visibility="hidden">천왕</text>
+        <text id="온수" class="station 1호선 7호선" transform="translate(50.17 191.43)" visibility="hidden">온수</text>
+        <text id="까치울" class="station 7호선" transform="translate(50.17 218.31)" visibility="hidden">까치울</text>
+        <text id="부천종합운동장" class="station 7호선 서해선" transform="translate(50.17 245.19)" visibility="hidden">부천종합운동장</text>
+        <text id="춘의" class="station 7호선" transform="translate(50.17 272.07)" visibility="hidden">춘의</text>
+        <text id="신중동" class="station 7호선" transform="translate(50.17 298.96)" visibility="hidden">신중동</text>
+        <text id="부천시청" class="station 7호선" transform="translate(50.17 325.84)" visibility="hidden">부천시청</text>
+        <text id="상동" class="station 7호선" transform="translate(50.17 352.72)" visibility="hidden">상동</text>
+        <text id="삼산체육관" class="station 7호선" transform="translate(50.17 379.6)" visibility="hidden">삼산체육관</text>
+        <text id="굴포천" class="station 7호선" transform="translate(50.17 406.48)" visibility="hidden">굴포천</text>
+        <text id="부평구청" class="station 7호선 인천1호선" transform="translate(50.17 433.36)" visibility="hidden">부평구청</text>
+        <text id="산곡" class="station 7호선" transform="translate(50.17 460.24)" visibility="hidden">산곡</text>
+        <text id="석남" class="station 7호선 인천2호선" transform="translate(50.17 487.12)" visibility="hidden">석남</text>
+        <text id="대림" class="station 2호선 7호선" transform="translate(165.78 57.02)" visibility="hidden">대림</text>
+        <text id="신풍" class="station 7호선" transform="translate(165.78 82.33)" visibility="hidden">신풍</text>
+        <text id="보라매" class="station 7호선 신림선" transform="translate(165.78 107.62)" visibility="hidden">보라매</text>
+        <text id="신대방삼거리" class="station 7호선" transform="translate(165.78 132.92)" visibility="hidden">신대방삼거리</text>
+        <text id="장승배기" class="station 7호선" transform="translate(165.78 158.22)" visibility="hidden">장승배기</text>
+        <text id="상도" class="station 7호선" transform="translate(165.78 183.53)" visibility="hidden">상도</text>
+        <text id="숭실대입구" class="station 7호선" transform="translate(165.78 208.82)" visibility="hidden">숭실대입구</text>
+        <text id="남성" class="station 7호선" transform="translate(165.78 234.12)" visibility="hidden">남성</text>
+        <text id="이수" class="station 4호선 7호선" transform="translate(165.78 259.42)" visibility="hidden">총신대입구(이수)</text>
+        <text id="내방" class="station 7호선" transform="translate(165.78 284.72)" visibility="hidden">내방</text>
+        <text id="고속터미널" class="station 3호선 7호선 9호선" transform="translate(165.78 310.02)" visibility="hidden">고속터미널</text>
+        <text id="반포" class="station 7호선" transform="translate(165.78 335.32)" visibility="hidden">반포</text>
+        <text id="논현" class="station 7호선 신분당선" transform="translate(165.78 360.62)" visibility="hidden">논현</text>
+        <text id="학동" class="station 7호선" transform="translate(165.78 385.92)" visibility="hidden">학동</text>
+        <text id="강남구청" class="station 7호선 수인·분당선" transform="translate(165.78 411.22)" visibility="hidden">강남구청</text>
+        <text id="청담" class="station 7호선" transform="translate(165.78 436.52)" visibility="hidden">청담</text>
+        <text id="자양" class="station 7호선" transform="translate(165.78 461.82)" visibility="hidden">자양</text>
+        <text id="건대입구" class="station 2호선 7호선" transform="translate(165.78 487.12)" visibility="hidden">건대입구</text>
+        <text id="장암" class="station 7호선" transform="translate(293.74 57.02)" visibility="hidden">장암</text>
+        <text id="도봉산" class="station 1호선 7호선" transform="translate(293.74 82.33)" visibility="hidden">도봉산</text>
+        <text id="수락산" class="station 7호선" transform="translate(293.74 107.62)" visibility="hidden">수락산</text>
+        <text id="마들" class="station 7호선" transform="translate(293.74 132.92)" visibility="hidden">마들</text>
+        <text id="노원" class="station 4호선 7호선" transform="translate(293.74 158.22)" visibility="hidden">노원</text>
+        <text id="중계" class="station 7호선" transform="translate(293.74 183.53)" visibility="hidden">중계</text>
+        <text id="하계" class="station 7호선" transform="translate(293.74 208.82)" visibility="hidden">하계</text>
+        <text id="공릉" class="station 7호선" transform="translate(293.74 234.12)" visibility="hidden">공릉</text>
+        <text id="태릉입구" class="station 6호선 7호선" transform="translate(293.74 259.42)" visibility="hidden">태릉입구</text>
+        <text id="먹골" class="station 7호선" transform="translate(293.74 284.72)" visibility="hidden">먹골</text>
+        <text id="중화" class="station 7호선" transform="translate(293.74 310.02)" visibility="hidden">중화</text>
+        <text id="상봉" class="station 7호선 경의·중앙선 경춘선" transform="translate(293.74 335.32)" visibility="hidden">상봉</text>
+        <text id="면목" class="station 7호선" transform="translate(293.74 360.62)" visibility="hidden">면목</text>
+        <text id="사가정" class="station 7호선" transform="translate(293.74 385.92)" visibility="hidden">사가정</text>
+        <text id="용마산" class="station 7호선" transform="translate(293.74 411.22)" visibility="hidden">용마산</text>
+        <text id="중곡" class="station 7호선" transform="translate(293.74 436.52)" visibility="hidden">중곡</text>
+        <text id="군자" class="station 5호선 7호선" transform="translate(293.74 461.82)" visibility="hidden">군자</text>
+        <text id="어린이대공원" class="station 7호선" transform="translate(293.74 487.12)" visibility="hidden">어린이대공원</text>
+    </g>
+</svg>

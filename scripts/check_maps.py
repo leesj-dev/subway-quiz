@@ -8,6 +8,7 @@
   - 별칭이 실제 역을 가리키는지, 다른 역 이름을 가리지 않는지
   - 환승역 심볼의 호선 조각이 역명 텍스트의 호선과 같은지
   - regions.ts · DB 제약 · 지도 파일의 지역 목록이 같은지
+  - 한 노선만 그린 노선도(maps/lines)의 역과 환승이 지역 노선도와 같은지
   - 호선별 역 수가 아래 '영업 중인 역 수'와 같은지
 """
 
@@ -123,6 +124,28 @@ def check_region(region: str, generated: str, regions_ts: str) -> list[str]:
     return errors
 
 
+def check_line_maps(region: str) -> list[str]:
+    """한 노선만 그린 노선도가 지역 노선도와 같은 역 · 같은 환승을 담고 있는지."""
+    stations = parse_stations((MAPS / f"{region}.svg").read_text(encoding="utf-8"))
+    errors = []
+    for i, line in enumerate(LINE_ORDER[region], 1):
+        expected = {sid: lines for sid, lines in stations if line in lines}
+        for shape in ("wide", "tall"):
+            path = MAPS / "lines" / f"{region}-{i}-{shape}.svg"
+            if not path.exists():
+                errors.append(f"노선도 없음: {path.name}")
+                continue
+            svg = path.read_text(encoding="utf-8")
+            found = parse_stations(svg)
+            if len(found) != len(expected) or dict(found) != expected:
+                errors.append(f"{path.name}: 역이나 환승 노선이 지역 노선도와 다름")
+            if f'data-line="{line}"' not in svg:
+                errors.append(f"{path.name}: {line} 노선도가 아님")
+            if svg.count('visibility="hidden"') != len(found):
+                errors.append(f"{path.name}: 정답이 처음부터 보임")
+    return errors
+
+
 def main() -> None:
     generated = OUT.read_text(encoding="utf-8")
     regions_ts = (ROOT / "src/lib/regions.ts").read_text(encoding="utf-8")
@@ -140,6 +163,8 @@ def main() -> None:
 
     for region in LINE_ORDER:
         errors = check_region(region, generated, regions_ts)
+        if len(LINE_ORDER[region]) > 1:
+            errors += check_line_maps(region)
         total = len(parse_stations((MAPS / f"{region}.svg").read_text(encoding="utf-8")))
         print(f"{region}: {len(LINE_ORDER[region])}개 노선 {total}역 — {'실패' if errors else '통과'}")
         for error in errors:

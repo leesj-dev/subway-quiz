@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 255.05 372.9" data-line="3호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #FFB100; stroke-width: 4.4; }
+      .mark { stroke: #FFB100; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #D93F5C; }
+      .fill.\32호선 { fill: #00AA80; }
+    </style></defs>
+    <rect class="white" width="255.05" height="372.9"/>
+    <g id="lines">
+        <g class="line 3호선">
+            <path d="M22,57.75L22,330.9A20,20 0 0 0 42,350.9L89.7,350.9A20,20 0 0 0 109.7,330.9L109.7,42A20,20 0 0 1 129.7,22L153.7,22A20,20 0 0 1 173.7,42L173.7,315.15"/>
+            <path d="M22,57.75L22,22"/>
+            <path d="M173.7,315.15L173.7,350.9"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 3호선" x="12" y="12" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#FFB100" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.32,14.93h1.93c.04.69.7,1.14,1.59,1.14s1.57-.52,1.56-1.26c.01-.75-.66-1.28-1.74-1.28h-.85v-1.41h.85c.9,0,1.54-.5,1.54-1.22s-.53-1.18-1.35-1.18-1.49.46-1.51,1.16h-1.83c.03-1.59,1.46-2.68,3.34-2.68s3.2,1.13,3.19,2.59c.01,1.03-.71,1.76-1.74,1.94v.08c1.35.17,2.09.99,2.08,2.13.01,1.57-1.49,2.7-3.55,2.7s-3.47-1.12-3.5-2.72Z"/></svg>
+        <svg class="circle 3호선" x="163.7" y="340.9" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#FFB100" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.32,14.93h1.93c.04.69.7,1.14,1.59,1.14s1.57-.52,1.56-1.26c.01-.75-.66-1.28-1.74-1.28h-.85v-1.41h.85c.9,0,1.54-.5,1.54-1.22s-.53-1.18-1.35-1.18-1.49.46-1.51,1.16h-1.83c.03-1.59,1.46-2.68,3.34-2.68s3.2,1.13,3.19,2.59c.01,1.03-.71,1.76-1.74,1.94v.08c1.35.17,2.09.99,2.08,2.13.01,1.57-1.49,2.7-3.55,2.7s-3.47-1.12-3.5-2.72Z"/></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="22" cy="57.75" r="2.7"/>
+        <circle class="mark" cx="22" cy="86.35" r="2.7"/>
+        <circle class="mark" cx="22" cy="114.95" r="2.7"/>
+        <circle class="mark" cx="22" cy="143.55" r="2.7"/>
+        <circle class="mark" cx="22" cy="172.15" r="2.7"/>
+        <circle class="mark" cx="22" cy="200.75" r="2.7"/>
+        <circle class="mark" cx="22" cy="229.35" r="2.7"/>
+        <circle class="mark" cx="22" cy="257.95" r="2.7"/>
+        <circle class="mark" cx="22" cy="286.55" r="2.7"/>
+        <circle class="mark" cx="22" cy="315.15" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="86.35" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="143.55" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="172.15" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="200.75" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="229.35" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="257.95" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="286.55" r="2.7"/>
+        <circle class="mark" cx="109.7" cy="315.15" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="57.75" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="86.35" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="114.95" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="143.55" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="172.15" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="200.75" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="229.35" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="257.95" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="286.55" r="2.7"/>
+        <circle class="mark" cx="173.7" cy="315.15" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_명덕" class="transfer">
+            <g class="fill 1호선"><rect x="92.8" y="53.05" width="9.4" height="9.4" rx="4.7"/><text x="97.5" y="60.1" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="109.7" cy="57.75" r="3.9"/>
+            <circle class="transferBorder 3호선" cx="109.7" cy="57.75" r="3.9"/>
+        </g>
+        <g id="환승역_청라언덕" class="transfer">
+            <g class="fill 2호선"><rect x="92.8" y="110.25" width="9.4" height="9.4" rx="4.7"/><text x="97.5" y="117.3" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="109.7" cy="114.95" r="3.9"/>
+            <circle class="transferBorder 3호선" cx="109.7" cy="114.95" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="칠곡경대병원" class="station 3호선" transform="translate(31.5 61.15)" visibility="hidden">칠곡경대병원</text>
+        <text id="학정" class="station 3호선" transform="translate(31.5 89.75)" visibility="hidden">학정</text>
+        <text id="팔거" class="station 3호선" transform="translate(31.5 118.35)" visibility="hidden">팔거</text>
+        <text id="동천" class="station 3호선" transform="translate(31.5 146.95)" visibility="hidden">동천</text>
+        <text id="칠곡운암" class="station 3호선" transform="translate(31.5 175.55)" visibility="hidden">칠곡운암</text>
+        <text id="구암" class="station 3호선" transform="translate(31.5 204.15)" visibility="hidden">구암</text>
+        <text id="태전" class="station 3호선" transform="translate(31.5 232.75)" visibility="hidden">태전</text>
+        <text id="매천" class="station 3호선" transform="translate(31.5 261.35)" visibility="hidden">매천</text>
+        <text id="매천시장" class="station 3호선" transform="translate(31.5 289.95)" visibility="hidden">매천시장</text>
+        <text id="팔달" class="station 3호선" transform="translate(31.5 318.55)" visibility="hidden">팔달</text>
+        <text id="명덕" class="station 1호선 3호선" transform="translate(119.2 61.15)" visibility="hidden">명덕</text>
+        <text id="남산" class="station 3호선" transform="translate(119.2 89.75)" visibility="hidden">남산</text>
+        <text id="청라언덕" class="station 2호선 3호선" transform="translate(119.2 118.35)" visibility="hidden">청라언덕</text>
+        <text id="서문시장" class="station 3호선" transform="translate(119.2 146.95)" visibility="hidden">서문시장</text>
+        <text id="달성공원" class="station 3호선" transform="translate(119.2 175.55)" visibility="hidden">달성공원</text>
+        <text id="북구청" class="station 3호선" transform="translate(119.2 204.15)" visibility="hidden">북구청</text>
+        <text id="원대" class="station 3호선" transform="translate(119.2 232.75)" visibility="hidden">원대</text>
+        <text id="팔달시장" class="station 3호선" transform="translate(119.2 261.35)" visibility="hidden">팔달시장</text>
+        <text id="만평" class="station 3호선" transform="translate(119.2 289.95)" visibility="hidden">만평</text>
+        <text id="공단" class="station 3호선" transform="translate(119.2 318.55)" visibility="hidden">공단</text>
+        <text id="건들바위" class="station 3호선" transform="translate(183.2 61.15)" visibility="hidden">건들바위</text>
+        <text id="대봉교" class="station 3호선" transform="translate(183.2 89.75)" visibility="hidden">대봉교</text>
+        <text id="수성시장" class="station 3호선" transform="translate(183.2 118.35)" visibility="hidden">수성시장</text>
+        <text id="수성구민운동장" class="station 3호선" transform="translate(183.2 146.95)" visibility="hidden">수성구민운동장</text>
+        <text id="어린이세상" class="station 3호선" transform="translate(183.2 175.55)" visibility="hidden">어린이세상</text>
+        <text id="황금" class="station 3호선" transform="translate(183.2 204.15)" visibility="hidden">황금</text>
+        <text id="수성못" class="station 3호선" transform="translate(183.2 232.75)" visibility="hidden">수성못</text>
+        <text id="지산" class="station 3호선" transform="translate(183.2 261.35)" visibility="hidden">지산</text>
+        <text id="범물" class="station 3호선" transform="translate(183.2 289.95)" visibility="hidden">범물</text>
+        <text id="용지" class="station 3호선" transform="translate(183.2 318.55)" visibility="hidden">용지</text>
+    </g>
+</svg>

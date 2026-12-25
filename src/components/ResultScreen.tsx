@@ -23,9 +23,12 @@ export type ResultPlayer = {
 };
 
 /** 여럿이 했으면 등수를, 혼자 했으면 어떻게 끝났는지를 제목으로 쓴다. */
-function titleFor(players: ResultPlayer[] | undefined, complete: boolean) {
+function titleFor(players: ResultPlayer[] | undefined, complete: boolean, stopped: boolean) {
   const mine = players?.find((p) => p.isMe)?.score ?? 0;
-  if (!players || players.length < 2) return complete ? "완주" : "시간 종료";
+  if (!players || players.length < 2) {
+    if (complete) return "완주";
+    return stopped ? "게임 종료" : "시간 종료";
+  }
   const above = players.filter((p) => p.score > mine).length;
   const tied = players.filter((p) => p.score === mine).length > 1;
   if (players.length > 2) return `${tied ? "공동 " : ""}${above + 1}등`;
@@ -44,6 +47,7 @@ export function ResultScreen({
   total,
   previousBest,
   newBadges = [],
+  stopped = false,
   players,
   shares,
   initialLine,
@@ -69,6 +73,8 @@ export function ResultScreen({
   previousBest: number | null;
   /** 이 판에서 처음 얻은 배지. */
   newBadges?: string[];
+  /** 시간이 남았는데 직접 끝냈는지. */
+  stopped?: boolean;
   players?: ResultPlayer[];
   /** 땅따먹기: 노선마다 누가 몇 역을 차지했는지. 막대를 그 사람들 색으로 나눠 칠한다. */
   shares?: Record<string, { color: string; count: number }[]>;
@@ -91,7 +97,7 @@ export function ResultScreen({
   const ranked = players ? [...players].sort((a, b) => b.score - a.score) : null;
   const record = previousBest !== null && solved > previousBest;
 
-  const title = givenTitle ?? titleFor(players, total > 0 && solved >= total);
+  const title = givenTitle ?? titleFor(players, total > 0 && solved >= total, stopped);
 
   // ── 공유 ─────────────────────────────────────────────────────────────────
   const [card, setCard] = useState<ShareCard | null>(null);

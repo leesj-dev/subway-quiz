@@ -15,11 +15,14 @@ import { cn } from "@/lib/utils";
  */
 export function SubwayMap({
   region,
+  mapUrl = region.mapUrl,
   enabledLines,
   onReady,
   className,
 }: {
   region: Region;
+  /** 지역 노선도 대신 띄울 노선도. */
+  mapUrl?: string;
   enabledLines: readonly string[];
   onReady: (engine: MapEngineHandle) => void;
   className?: string;
@@ -103,7 +106,7 @@ export function SubwayMap({
     >
       <object
         ref={objectRef}
-        data={region.mapUrl}
+        data={mapUrl}
         type="image/svg+xml"
         aria-label={`${region.label} 도시철도 노선도`}
         className={cn(

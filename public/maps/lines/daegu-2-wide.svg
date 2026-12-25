@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 474.14 288" data-line="2호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #00AA80; stroke-width: 4.4; }
+      .mark { stroke: #00AA80; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\31호선 { fill: #D93F5C; }
+      .fill.\33호선 { fill: #FFB100; }
+    </style></defs>
+    <rect class="white" width="474.14" height="288"/>
+    <g id="lines">
+        <g class="line 2호선">
+            <path d="M56.17,38.4L432.14,38.4A20,20 0 0 1 452.14,58.4L452.14,114.4A20,20 0 0 1 432.14,134.4L42,134.4A20,20 0 0 0 22,154.4L22,210.4A20,20 0 0 0 42,230.4L417.97,230.4"/>
+            <path d="M56.17,38.4L22,38.4"/>
+            <path d="M417.97,230.4L452.14,230.4"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 2호선" x="12" y="28.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#00AA80" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z"/></svg>
+        <svg class="circle 2호선" x="442.14" y="220.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#00AA80" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z"/></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="56.17" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="96.37" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="136.57" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="176.77" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="216.97" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="257.17" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="297.37" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="337.57" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="377.77" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="417.97" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="56.17" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="96.37" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="136.57" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="176.77" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="216.97" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="337.57" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="377.77" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="417.97" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="56.17" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="101.4" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="146.62" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="191.85" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="237.07" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="282.3" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="327.52" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="372.75" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="417.97" cy="230.4" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_반월당" class="transfer">
+            <g class="fill 1호선"><rect x="252.47" y="117.5" width="9.4" height="9.4" rx="4.7"/><text x="257.17" y="124.55" fill="#ffffff">1</text></g>
+            <circle class="transferFill" cx="257.17" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="257.17" cy="134.4" r="3.9"/>
+        </g>
+        <g id="환승역_청라언덕" class="transfer">
+            <g class="fill 3호선"><rect x="292.67" y="117.5" width="9.4" height="9.4" rx="4.7"/><text x="297.37" y="124.55" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="297.37" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 2호선" cx="297.37" cy="134.4" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="문양" class="station 2호선" text-anchor="middle" transform="translate(56.17 55.5)" visibility="hidden">문양</text>
+        <text id="다사" class="station 2호선" text-anchor="middle" transform="translate(96.37 55.5)" visibility="hidden">다사</text>
+        <text id="대실" class="station 2호선" text-anchor="middle" transform="translate(136.57 55.5)" visibility="hidden">대실</text>
+        <text id="강창" class="station 2호선" text-anchor="middle" transform="translate(176.77 55.5)" visibility="hidden">강창</text>
+        <text id="계명대" class="station 2호선" text-anchor="middle" transform="translate(216.97 55.5)" visibility="hidden">계명대</text>
+        <text id="성서산업단지" class="station 2호선" text-anchor="middle" transform="translate(257.17 55.5)" visibility="hidden"><tspan x="0" y="0">성서</tspan><tspan x="0" y="10.5">산업단지</tspan></text>
+        <text id="이곡" class="station 2호선" text-anchor="middle" transform="translate(297.37 55.5)" visibility="hidden">이곡</text>
+        <text id="용산" class="station 2호선" text-anchor="middle" transform="translate(337.57 55.5)" visibility="hidden">용산</text>
+        <text id="죽전" class="station 2호선" text-anchor="middle" transform="translate(377.77 55.5)" visibility="hidden">죽전</text>
+        <text id="감삼" class="station 2호선" text-anchor="middle" transform="translate(417.97 55.5)" visibility="hidden">감삼</text>
+        <text id="만촌" class="station 2호선" text-anchor="middle" transform="translate(56.17 151.5)" visibility="hidden">만촌</text>
+        <text id="수성구청" class="station 2호선" text-anchor="middle" transform="translate(96.37 151.5)" visibility="hidden">수성구청</text>
+        <text id="범어" class="station 2호선" text-anchor="middle" transform="translate(136.57 151.5)" visibility="hidden">범어</text>
+        <text id="대구은행" class="station 2호선" text-anchor="middle" transform="translate(176.77 151.5)" visibility="hidden">대구은행</text>
+        <text id="경대병원" class="station 2호선" text-anchor="middle" transform="translate(216.97 151.5)" visibility="hidden">경대병원</text>
+        <text id="반월당" class="station 2호선 1호선" text-anchor="middle" transform="translate(257.17 151.5)" visibility="hidden">반월당</text>
+        <text id="청라언덕" class="station 2호선 3호선" text-anchor="middle" transform="translate(297.37 151.5)" visibility="hidden">청라언덕</text>
+        <text id="반고개" class="station 2호선" text-anchor="middle" transform="translate(337.57 151.5)" visibility="hidden">반고개</text>
+        <text id="내당" class="station 2호선" text-anchor="middle" transform="translate(377.77 151.5)" visibility="hidden">내당</text>
+        <text id="두류" class="station 2호선" text-anchor="middle" transform="translate(417.97 151.5)" visibility="hidden">두류</text>
+        <text id="담티" class="station 2호선" text-anchor="middle" transform="translate(56.17 247.5)" visibility="hidden">담티</text>
+        <text id="연호" class="station 2호선" text-anchor="middle" transform="translate(101.4 247.5)" visibility="hidden">연호</text>
+        <text id="수성알파시티" class="station 2호선" text-anchor="middle" transform="translate(146.62 247.5)" visibility="hidden"><tspan x="0" y="0">수성</tspan><tspan x="0" y="10.5">알파시티</tspan></text>
+        <text id="고산" class="station 2호선" text-anchor="middle" transform="translate(191.85 247.5)" visibility="hidden">고산</text>
+        <text id="신매" class="station 2호선" text-anchor="middle" transform="translate(237.07 247.5)" visibility="hidden">신매</text>
+        <text id="사월" class="station 2호선" text-anchor="middle" transform="translate(282.3 247.5)" visibility="hidden">사월</text>
+        <text id="정평" class="station 2호선" text-anchor="middle" transform="translate(327.52 247.5)" visibility="hidden">정평</text>
+        <text id="임당" class="station 2호선" text-anchor="middle" transform="translate(372.75 247.5)" visibility="hidden">임당</text>
+        <text id="영남대" class="station 2호선" text-anchor="middle" transform="translate(417.97 247.5)" visibility="hidden">영남대</text>
+    </g>
+</svg>

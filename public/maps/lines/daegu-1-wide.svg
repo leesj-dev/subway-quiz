@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scripts/draw_line_maps.py가 만든 파일. 직접 고치지 않는다. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500.25 288" data-line="1호선">
+    <defs><style>
+      @font-face { font-family: Pretendard; src: url('../../fonts/Pretendard-Bold.woff2'); font-weight: 700; }
+      .white, .transferFill, .mark { fill: #FFFFFF; }
+      .line { fill: none; stroke: #D93F5C; stroke-width: 4.4; }
+      .mark { stroke: #D93F5C; stroke-width: 1.3; }
+      .transferBorder { fill: none; stroke: #2c2522; stroke-width: 1.7; }
+      .station, .transfer text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 700; }
+      .station { font-size: 9.5px; }
+      .transfer text { font-size: 6.6px; text-anchor: middle; }
+      .fill.\32호선 { fill: #00AA80; }
+      .fill.\33호선 { fill: #FFB100; }
+      .fill.대경선 { fill: #0054A6; }
+    </style></defs>
+    <rect class="white" width="500.25" height="288"/>
+    <g id="lines">
+        <g class="line 1호선">
+            <path d="M52.54,230.4L458.25,230.4A20,20 0 0 0 478.25,210.4L478.25,154.4A20,20 0 0 0 458.25,134.4L42,134.4A20,20 0 0 1 22,114.4L22,58.4A20,20 0 0 1 42,38.4L447.71,38.4"/>
+            <path d="M52.54,230.4L22,230.4"/>
+            <path d="M447.71,38.4L478.25,38.4"/>
+        </g>
+    </g>
+    <g id="circles">
+        <svg class="circle 1호선" x="12" y="220.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#D93F5C" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z"/></svg>
+        <svg class="circle 1호선" x="468.25" y="28.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#D93F5C" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z"/></svg>
+    </g>
+    <g id="marks">
+        <circle class="mark" cx="52.54" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="92.05" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="131.57" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="171.09" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="210.61" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="250.12" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="289.64" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="329.16" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="368.68" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="408.19" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="447.71" cy="38.4" r="2.7"/>
+        <circle class="mark" cx="52.54" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="88.46" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="124.39" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="196.24" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="232.16" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="304.01" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="411.79" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="447.71" cy="134.4" r="2.7"/>
+        <circle class="mark" cx="52.54" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="88.46" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="124.39" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="160.31" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="196.24" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="232.16" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="268.09" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="304.01" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="339.94" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="375.86" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="411.79" cy="230.4" r="2.7"/>
+        <circle class="mark" cx="447.71" cy="230.4" r="2.7"/>
+    </g>
+    <g id="transfers">
+        <g id="환승역_동대구역" class="transfer">
+            <g class="fill 대경선"><rect x="151.87" y="117.5" width="16.88" height="9.4" rx="4.7"/><text x="160.31" y="124.55" fill="#ffffff">대경</text></g>
+            <circle class="transferFill" cx="160.31" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 1호선" cx="160.31" cy="134.4" r="3.9"/>
+        </g>
+        <g id="환승역_대구역" class="transfer">
+            <g class="fill 대경선"><rect x="259.65" y="117.5" width="16.88" height="9.4" rx="4.7"/><text x="268.09" y="124.55" fill="#ffffff">대경</text></g>
+            <circle class="transferFill" cx="268.09" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 1호선" cx="268.09" cy="134.4" r="3.9"/>
+        </g>
+        <g id="환승역_반월당" class="transfer">
+            <g class="fill 2호선"><rect x="335.24" y="117.5" width="9.4" height="9.4" rx="4.7"/><text x="339.94" y="124.55" fill="#ffffff">2</text></g>
+            <circle class="transferFill" cx="339.94" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 1호선" cx="339.94" cy="134.4" r="3.9"/>
+        </g>
+        <g id="환승역_명덕" class="transfer">
+            <g class="fill 3호선"><rect x="371.16" y="117.5" width="9.4" height="9.4" rx="4.7"/><text x="375.86" y="124.55" fill="#1d1d1f">3</text></g>
+            <circle class="transferFill" cx="375.86" cy="134.4" r="3.9"/>
+            <circle class="transferBorder 1호선" cx="375.86" cy="134.4" r="3.9"/>
+        </g>
+    </g>
+    <g id="stations">
+        <text id="해안" class="station 1호선" text-anchor="middle" transform="translate(52.54 55.5)" visibility="hidden">해안</text>
+        <text id="방촌" class="station 1호선" text-anchor="middle" transform="translate(92.05 55.5)" visibility="hidden">방촌</text>
+        <text id="용계" class="station 1호선" text-anchor="middle" transform="translate(131.57 55.5)" visibility="hidden">용계</text>
+        <text id="율하" class="station 1호선" text-anchor="middle" transform="translate(171.09 55.5)" visibility="hidden">율하</text>
+        <text id="신기" class="station 1호선" text-anchor="middle" transform="translate(210.61 55.5)" visibility="hidden">신기</text>
+        <text id="반야월" class="station 1호선" text-anchor="middle" transform="translate(250.12 55.5)" visibility="hidden">반야월</text>
+        <text id="각산" class="station 1호선" text-anchor="middle" transform="translate(289.64 55.5)" visibility="hidden">각산</text>
+        <text id="안심" class="station 1호선" text-anchor="middle" transform="translate(329.16 55.5)" visibility="hidden">안심</text>
+        <text id="대구한의대병원" class="station 1호선" text-anchor="middle" transform="translate(368.68 55.5)" visibility="hidden"><tspan x="0" y="0">대구한의대</tspan><tspan x="0" y="10.5">병원</tspan></text>
+        <text id="부호" class="station 1호선" text-anchor="middle" transform="translate(408.19 55.5)" visibility="hidden">부호</text>
+        <text id="하양" class="station 1호선" text-anchor="middle" transform="translate(447.71 55.5)" visibility="hidden">하양</text>
+        <text id="동촌" class="station 1호선" text-anchor="middle" transform="translate(52.54 151.5)" visibility="hidden">동촌</text>
+        <text id="아양교" class="station 1호선" text-anchor="middle" transform="translate(88.46 151.5)" visibility="hidden">아양교</text>
+        <text id="동구청" class="station 1호선" text-anchor="middle" transform="translate(124.39 151.5)" visibility="hidden">동구청</text>
+        <text id="동대구역" class="station 1호선 대경선" text-anchor="middle" transform="translate(160.31 151.5)" visibility="hidden">동대구역</text>
+        <text id="신천" class="station 1호선" text-anchor="middle" transform="translate(196.24 151.5)" visibility="hidden">신천</text>
+        <text id="칠성시장" class="station 1호선" text-anchor="middle" transform="translate(232.16 151.5)" visibility="hidden">칠성시장</text>
+        <text id="대구역" class="station 대경선 1호선" text-anchor="middle" transform="translate(268.09 151.5)" visibility="hidden">대구역</text>
+        <text id="중앙로" class="station 1호선" text-anchor="middle" transform="translate(304.01 151.5)" visibility="hidden">중앙로</text>
+        <text id="반월당" class="station 2호선 1호선" text-anchor="middle" transform="translate(339.94 151.5)" visibility="hidden">반월당</text>
+        <text id="명덕" class="station 1호선 3호선" text-anchor="middle" transform="translate(375.86 151.5)" visibility="hidden">명덕</text>
+        <text id="교대" class="station 1호선" text-anchor="middle" transform="translate(411.79 151.5)" visibility="hidden">교대</text>
+        <text id="영대병원" class="station 1호선" text-anchor="middle" transform="translate(447.71 151.5)" visibility="hidden">영대병원</text>
+        <text id="설화명곡" class="station 1호선" text-anchor="middle" transform="translate(52.54 247.5)" visibility="hidden">설화명곡</text>
+        <text id="화원" class="station 1호선" text-anchor="middle" transform="translate(88.46 247.5)" visibility="hidden">화원</text>
+        <text id="대곡" class="station 1호선" text-anchor="middle" transform="translate(124.39 247.5)" visibility="hidden">대곡</text>
+        <text id="진천" class="station 1호선" text-anchor="middle" transform="translate(160.31 247.5)" visibility="hidden">진천</text>
+        <text id="월배" class="station 1호선" text-anchor="middle" transform="translate(196.24 247.5)" visibility="hidden">월배</text>
+        <text id="상인" class="station 1호선" text-anchor="middle" transform="translate(232.16 247.5)" visibility="hidden">상인</text>
+        <text id="월촌" class="station 1호선" text-anchor="middle" transform="translate(268.09 247.5)" visibility="hidden">월촌</text>
+        <text id="송현" class="station 1호선" text-anchor="middle" transform="translate(304.01 247.5)" visibility="hidden">송현</text>
+        <text id="서부정류장" class="station 1호선" text-anchor="middle" transform="translate(339.94 247.5)" visibility="hidden"><tspan x="0" y="0">서부</tspan><tspan x="0" y="10.5">정류장</tspan></text>
+        <text id="대명" class="station 1호선" text-anchor="middle" transform="translate(375.86 247.5)" visibility="hidden">대명</text>
+        <text id="안지랑" class="station 1호선" text-anchor="middle" transform="translate(411.79 247.5)" visibility="hidden">안지랑</text>
+        <text id="현충로" class="station 1호선" text-anchor="middle" transform="translate(447.71 247.5)" visibility="hidden">현충로</text>
+    </g>
+</svg>

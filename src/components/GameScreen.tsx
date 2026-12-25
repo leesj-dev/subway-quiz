@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Popover } from "@base-ui/react/popover";
-import { ListChecks, LogOut, Settings2, SkipForward, X } from "lucide-react";
+import { ListChecks, Settings2, SkipForward, X } from "lucide-react";
 
 import {
   AnswerPlate,
@@ -35,7 +35,7 @@ import { guardBack, stay } from "@/lib/navigation";
 import { addPlay } from "@/lib/plays";
 import { addBadges } from "@/lib/progress";
 import { askedLines, isAnswer, shuffle, type Question } from "@/lib/quiz";
-import { countStations, REGIONS, resolveStationIds } from "@/lib/regions";
+import { countStations, lineMapUrl, REGIONS, resolveStationIds } from "@/lib/regions";
 import type { MatchSession, MatchView } from "@/lib/matchSession";
 import { readHighScore, writeHighScore } from "@/lib/storage";
 import { useCountdown } from "@/lib/useCountdown";
@@ -55,6 +55,9 @@ const DOCK_GAP = 8;
 
 /** 위치 맞히기에서 답을 보여 주고 다음 역으로 넘어가기까지. */
 const NEXT_MS = 650;
+
+/** 휴대폰의 시계 옆 버튼. 점수보다 튀지 않게 작게 그리고, 누르는 범위만 위아래로 넓힌다. */
+const SMALL_TOOL = "relative h-7 w-9 before:absolute before:-inset-y-2 before:inset-x-0";
 
 type Answer = { id: string; lines: string[] };
 
@@ -93,6 +96,17 @@ export function GameScreen({
   const [selected, setSelected] = useState<string | null>(onlyLine);
   const [view, setView] = useState<ViewSettings>(DEFAULT_VIEW);
   const [localAnswers, setLocalAnswers] = useState<Answer[]>([]);
+
+  // ── 노선도 고르기 ────────────────────────────────────────────────────────
+  // 한 노선만 할 때는 그 노선만 크게 그린 노선도를 쓴다. 모양은 시작할 때의 화면에 맞춘다.
+  const [wide] = useState(() => window.innerWidth > window.innerHeight);
+  const lineMap = onlyLine ? lineMapUrl(region, onlyLine, wide) : null;
+  const mapUrl = lineMap && view.lineMap ? lineMap : region.mapUrl;
+  // 이 노선도에서 다른 노선은 환승 표시로만 나온다. 빠진 노선으로 흐리게 하지 않도록 목록에서 뺀다.
+  const mapRegion = useMemo(
+    () => (mapUrl === region.mapUrl ? region : { ...region, lines: playableLines }),
+    [mapUrl, region, playableLines],
+  );
   const [ended, setEnded] = useState(false);
   // 끝난 뒤 결과 화면을 잠시 접고 노선도를 볼 수 있다.
   const [showMap, setShowMap] = useState(false);
@@ -153,9 +167,12 @@ export function GameScreen({
           (prev) => prev ?? shuffle(only ? all.filter(({ id }) => only.includes(id)) : all),
         );
       }
-      if (!multi) setSoloEndsAt(Date.now() + settings.minutes * 60_000);
+      if (multi) return;
+      // 하던 중에 노선도를 바꿨으면 시계는 그대로 두고 맞힌 역만 옮겨 적는다.
+      for (const { id } of localAnswers) next.reveal(id);
+      setSoloEndsAt((at) => at ?? Date.now() + settings.minutes * 60_000);
     },
-    [multi, isLocate, only, settings.minutes],
+    [multi, isLocate, only, localAnswers, settings.minutes],
   );
 
   const endsAt = multi ? multi.endsAt : soloEndsAt;
@@ -192,6 +209,7 @@ export function GameScreen({
           ? { top: 12, right: 72, bottom: covered + 8, left: 0 }
           : { top: header.offsetHeight + offsetTop, right: 0, bottom: covered + 12, left: 0 },
         duration,
+        height > 0,
       );
     },
     [engine],
@@ -247,6 +265,17 @@ export function GameScreen({
     }
   }, [engine, isTerritory, multi]);
 
+  const changeView = useCallback(
+    (next: ViewSettings) => {
+      setView(next);
+      if (!lineMap || next.lineMap === view.lineMap) return;
+      // 노선도가 통째로 바뀐다. 새 노선도가 뜨면 답안을 처음부터 다시 찍는다.
+      setEngine(null);
+      paintedRef.current.clear();
+    },
+    [lineMap, view.lineMap],
+  );
+
   // ── 배지 ─────────────────────────────────────────────────────────────────
   // 노선을 다 맞힌 순간에 준다. 그 뒤에 판을 그만두어도 남는다. 틀린 역만 다시 푸는 판에서는 주지 않는다.
   const earned = useRef<string[]>([]);
@@ -285,6 +314,9 @@ export function GameScreen({
   const finish = useCallback(() => {
     if (!engine) return;
     setEnded(true);
+    // 끝낼지 묻던 창이 떠 있었으면 닫고, 뒤로 가기로 바뀐 주소도 되돌린다.
+    setLeaving(false);
+    stay();
     setSelected(null);
     let missedIds: string[];
     if (isLocate) {
@@ -548,8 +580,13 @@ export function GameScreen({
     );
   }, [multi, isTerritory, playableLines]);
 
-  const clock = formatClock(remaining);
-  const urgent = !ended && remaining <= 30;
+  // 출발 전에는 아직 센 시간이 없다. 0초가 아니라 제한시간이 다 남은 것으로 보여 준다.
+  const waiting = endsAt === null || (remaining === 0 && !timeUp && !ended);
+  const fullTime = settings.minutes * 60;
+  const clock = formatClock(waiting ? fullTime : remaining);
+  const urgent = !ended && !waiting && remaining <= 30;
+  // 막대는 다음 초의 자리까지 1초에 걸쳐 줄어들어 끊기지 않는다.
+  const timeLeft = waiting ? 1 : Math.min(1, Math.max(0, remaining - 1) / fullTime);
 
   // 노선을 고르면 바로 칠 수 있게 입력칸으로 넘어간다. 휴대폰 키보드는 손가락이 닿은
   // 그 순간에 포커스를 줘야만 올라오므로, 화면에 먼저 반영하고 이어서 포커스를 준다.
@@ -590,13 +627,13 @@ export function GameScreen({
       : (playableLines.find((l) => l.id === selected) ?? null);
   /** 점수 옆에 적는 수. 위치 맞히기에서는 지금까지 물어본 역의 수다. */
   const outOf = isLocate ? solved + skipped.length : total;
-  const progress = isLocate ? outOf / (questions?.length || 1) : total ? solved / total : 0;
-  const exitLabel = multi ? "방 나가기" : "나가기";
+  const exitLabel = multi ? "방 나가기" : ended ? "처음으로" : "게임 끝내기";
 
-  // 하던 게임이 있으면 나가기 전에 한 번 묻는다.
+  // 하던 게임이 있으면 한 번 묻는다. 혼자 할 때는 그대로 끝내고 결과를 보여 준다.
   const requestExit = () => {
     setMenuOpen(false);
-    if (ended || (!multi && solved === 0)) onExit();
+    // 위치 맞히기에서 넘기기만 했어도 못 맞힌 역을 볼 수 있어야 한다.
+    if (ended || (!multi && solved + skipped.length === 0)) onExit();
     else setLeaving(true);
   };
 
@@ -631,8 +668,9 @@ export function GameScreen({
       {/* 결과 화면이 덮고 있는 동안에는 뒤의 버튼이 눌리지 않게 한다. */}
       <div className="contents" inert={ended && !showMap}>
         <SubwayMap
-          key={`${settings.region}:${settings.lines.join(",")}`}
-          region={region}
+          key={`${mapUrl}:${settings.lines.join(",")}`}
+          region={mapRegion}
+          mapUrl={mapUrl}
           enabledLines={settings.lines}
           onReady={handleEngineReady}
           className="absolute inset-0 lg:left-[272px]"
@@ -646,8 +684,8 @@ export function GameScreen({
             "lg:right-auto lg:bottom-0 lg:flex lg:w-[272px] lg:flex-col lg:touch-auto lg:overflow-y-auto lg:bg-none lg:px-5 lg:pt-[clamp(16px,3.5vh,28px)] lg:pb-20 lg:[scrollbar-width:none]",
           )}
         >
-          {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 전체에서 맞힌 만큼 찬다. */}
-          <div className="flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
+          {/* 점수가 주인공이고 시간은 곁들인다. 아래 막대는 남은 시간만큼 줄어든다. */}
+          <div className="relative flex h-13 items-center gap-3 lg:h-auto lg:shrink-0 lg:px-2.5">
             <div className="flex min-w-0 flex-1 items-baseline">
               <RollingCount
                 value={solved}
@@ -664,30 +702,41 @@ export function GameScreen({
               <span
                 role="timer"
                 className={cn(
-                  "tnum ml-auto text-xl leading-none font-semibold tracking-[-0.02em] lg:text-2xl",
+                  "tnum text-xl leading-none font-semibold tracking-[-0.02em]",
+                  // 휴대폰에서는 점수 자릿수와 상관없이 화면 한가운데에 둔다.
+                  "absolute top-1/2 left-1/2 -translate-1/2 lg:static lg:ml-auto lg:translate-none lg:text-2xl",
                   urgent && "text-destructive",
                 )}
               >
                 {clock}
               </span>
             </div>
-            <button
-              type="button"
-              aria-label="메뉴"
-              onClick={() => setMenuOpen(true)}
-              className="-mr-1 grid size-10 shrink-0 touch-manipulation place-items-center rounded-full bg-secondary active:bg-accent lg:hidden"
-            >
-              <Settings2 className="size-[18px]" />
-            </button>
+            <MapTools className="shrink-0 touch-manipulation p-0.5 lg:hidden">
+              {isLocate ? null : (
+                <MapTool label="화면 설정" className={SMALL_TOOL} onClick={() => setMenuOpen(true)}>
+                  <Settings2 className="size-4" />
+                </MapTool>
+              )}
+              <MapTool label="테마 전환" className={SMALL_TOOL} onClick={toggleTheme}>
+                <ThemeIcon className="size-4" />
+              </MapTool>
+              <MapTool label={exitLabel} className={SMALL_TOOL} onClick={requestExit}>
+                <X className="size-4" />
+              </MapTool>
+            </MapTools>
           </div>
           <div className="mb-1 lg:mt-3 lg:mb-0 lg:shrink-0 lg:px-2.5">
             <div className="relative h-1 overflow-hidden rounded-full bg-foreground/13">
               <div
-                className="absolute inset-0 origin-left bg-foreground transition-transform duration-500 ease-sheet"
+                className={cn(
+                  "absolute inset-0 origin-left transition-[transform,background-color] duration-1000 ease-linear",
+                  urgent ? "bg-destructive" : "bg-foreground",
+                )}
                 style={{
-                  transform: `scaleX(${progress})`,
-                  // 땅따먹기에서는 노선도에 칠해질 내 색.
-                  backgroundColor: multi && isTerritory ? multi.me.color : undefined,
+                  transform: `scaleX(${timeLeft})`,
+                  // 땅따먹기에서는 노선도에 칠해질 내 색. 얼마 안 남으면 시계와 함께 빨개진다.
+                  backgroundColor:
+                    multi && isTerritory && !urgent ? multi.me.color : undefined,
                 }}
               />
             </div>
@@ -755,16 +804,19 @@ export function GameScreen({
               </Button>
             </div>
           ) : null}
-          <LineRail
-            lines={playableLines}
-            selected={selected}
-            solvedByLine={solvedByLine}
-            disabled={!playing && !ended}
-            onSelect={handleSelectLine}
-            expanded={picking}
-            onExpandedChange={setPicking}
-            className={cn("mb-1.5 lg:hidden", isLocate && !ended && "hidden")}
-          />
+          {/* 노선이 하나뿐이면 고를 것이 없고 진행률은 입력칸에도 있다. 그 자리를 노선도에 준다. */}
+          {onlyLine ? null : (
+            <LineRail
+              lines={playableLines}
+              selected={selected}
+              solvedByLine={solvedByLine}
+              disabled={!playing && !ended}
+              onSelect={handleSelectLine}
+              expanded={picking}
+              onExpandedChange={setPicking}
+              className={cn("mb-1.5 lg:hidden", isLocate && !ended && "hidden")}
+            />
+          )}
 
           {ended ? (
             <div className="flex h-14 items-center justify-center px-3 lg:h-16">
@@ -810,7 +862,11 @@ export function GameScreen({
                     aria-label="화면 설정"
                     className="w-80 origin-(--transform-origin) rounded-3xl bg-popover px-5 py-2 ring-1 ring-foreground/13 outline-none transition-[opacity,scale] duration-150 ease-sheet data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
                   >
-                    <ViewSettingsPanel value={view} onChange={setView} />
+                    <ViewSettingsPanel
+                      value={view}
+                      hasLineMap={lineMap !== null}
+                      onChange={changeView}
+                    />
                   </Popover.Popup>
                 </Popover.Positioner>
               </Popover.Portal>
@@ -824,36 +880,26 @@ export function GameScreen({
           </MapTool>
         </MapTools>
 
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen} title={isLocate ? "메뉴" : "화면 설정"}>
-          {isLocate ? null : <ViewSettingsPanel value={view} onChange={setView} />}
-          <div className="mt-3 flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={toggleTheme}>
-              <ThemeIcon />
-              <span className="dark:hidden">다크 모드</span>
-              <span className="hidden dark:inline">라이트 모드</span>
-            </Button>
-            <Button variant="secondary" className="flex-1" onClick={requestExit}>
-              <LogOut />
-              {exitLabel}
-            </Button>
-          </div>
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="화면 설정">
+          <ViewSettingsPanel
+            value={view}
+            hasLineMap={lineMap !== null}
+            onChange={changeView}
+          />
         </Sheet>
 
+        {/* 묻는 동안에도 시계는 간다. 그사이 시간이 다 되면 창을 닫고 결과로 넘어간다. */}
         <Confirm
           open={leaving}
           onOpenChange={(open) => {
             setLeaving(open);
             if (!open) stay();
           }}
-          title={multi ? "방에서 나갈까요?" : "게임을 그만둘까요?"}
-          description={
-            multi
-              ? "진행 중인 게임에서 빠지게 됩니다."
-              : `지금까지 맞힌 ${solved}역은 기록에 남지 않습니다.`
-          }
+          title={multi ? "방에서 나갈까요?" : "게임을 끝낼까요?"}
+          description={multi ? "진행 중인 게임에서 빠지게 됩니다." : undefined}
           cancelLabel="계속하기"
-          confirmLabel="나가기"
-          onConfirm={onExit}
+          confirmLabel={multi ? "나가기" : "끝내기"}
+          onConfirm={multi ? onExit : finish}
         />
 
         {starting && multi ? (
@@ -877,7 +923,16 @@ export function GameScreen({
             (multi ? MULTI_MODE_INFO[multi.settings.mode] : SOLO_MODE_INFO[soloMode]).label
           }`}
           condition={only ? "틀린 역만" : `${settings.minutes}분`}
-          title={isLocate && cleared && skipped.length > 0 ? "모두 풀었습니다" : undefined}
+          title={
+            // 물어본 역을 다 맞혔어도 남은 역이 있으면 완주가 아니다.
+            isLocate && !cleared
+              ? timeUp
+                ? "시간 종료"
+                : "게임 종료"
+              : isLocate && skipped.length > 0
+                ? "모두 풀었습니다"
+                : undefined
+          }
           lines={isLocate ? askedLines(playableLines, [...myAnswers, ...skipped]) : playableLines}
           solvedByLine={solvedByLine}
           missed={missed}
@@ -886,6 +941,7 @@ export function GameScreen({
           total={outOf}
           previousBest={previousBest}
           newBadges={newBadges}
+          stopped={!timeUp}
           players={resultPlayers}
           shares={shares}
           initialLine={showedMap ? selected : null}
