@@ -169,6 +169,10 @@ export function AnswerPlate({
             onCompositionEnd={() => {
               if (pending.current !== undefined) commit();
             }}
+            // 아이폰은 autoComplete="off"여도 '이름'이라는 말이나 일반 글자 칸을 보고
+            // 연락처 자동 완성을 띄운다. 검색 칸으로 두고 문구에서 '이름'을 뺀다.
+            type="search"
+            name="station-search"
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
@@ -180,8 +184,8 @@ export function AnswerPlate({
               e.preventDefault();
               focusWithoutScroll(e.currentTarget);
             }}
-            placeholder={!line ? "" : word ? "" : "역 이름"}
-            aria-label={line ? `${line.id} 역 이름` : "노선을 선택하세요"}
+            placeholder={!line ? "" : word ? "" : "역명"}
+            aria-label={line ? `${line.id} 역명` : "노선을 선택하세요"}
             // 줄 높이를 글자 크기로 고정한다. 폰트에 없는 글자가 섞여도 글줄이 밀리지 않는다.
             className={cn(
               "size-full min-w-0 bg-transparent text-[20px] leading-[1.4] font-bold tracking-tight outline-none lg:text-2xl lg:leading-[1.4]",

@@ -9,7 +9,7 @@ import { REGIONS } from "@/lib/regions";
   어떤 순서로 와도 답은 정확히 한 번 나가고 입력칸은 비어야 한다.
 */
 const onSubmit = vi.fn();
-const field = () => screen.getByRole<HTMLInputElement>("textbox");
+const field = () => screen.getByRole<HTMLInputElement>("searchbox");
 const pass = (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);

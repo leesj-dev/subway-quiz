@@ -114,6 +114,14 @@
 }
 
 @layer base {
+  /* 자동 완성을 피하려고 검색 칸으로 둔 입력칸. 브라우저가 그리는 모양과 지우기 단추를 없앤다. */
+  input[type="search"] {
+    appearance: none;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+
   * {
     border-color: var(--border);
   }

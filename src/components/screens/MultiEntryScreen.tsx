@@ -66,6 +66,10 @@ export function MultiEntryScreen({
       <label className="mt-4 block lg:mt-0">
         <FieldLabel>닉네임</FieldLabel>
         <input
+          // 검색 칸으로 두어야 아이폰이 연락처 자동 완성을 띄우지 않는다.
+          type="search"
+          name="player-search"
+          enterKeyHint="done"
           value={name}
           maxLength={12}
           autoComplete="off"
@@ -87,6 +91,9 @@ export function MultiEntryScreen({
         <div className="flex h-13 items-center rounded-full bg-secondary pr-1.5 pl-5 focus-within:ring-2 focus-within:ring-foreground">
           <input
             id="room-code"
+            type="search"
+            name="room-search"
+            enterKeyHint="go"
             value={code}
             inputMode="text"
             autoCapitalize="characters"

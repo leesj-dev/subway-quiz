@@ -1,6 +1,7 @@
 /**
  * 처음 화면 배경. 실제 노선도 SVG의 선과 환승역을 크게 확대해 비스듬히 눕히고,
- * 그 위로 열차를 굴린다. 역 위치·노선 색·역명은 전부 게임에서 쓰는 노선도에서 읽는다.
+ * 그 위로 열차를 굴린다. 역 위치와 노선 색은 게임에서 쓰는 노선도에서 읽는다.
+ * 역명은 게임의 정답이므로 여기에 적지 않는다.
  */
 import type { LineMeta } from "@/lib/data/generated";
 import { lineOf, loadDrawing } from "@/lib/drawing";
@@ -22,16 +23,14 @@ type Track = {
   origin: number;
   samples: Point[];
   loop: boolean;
-  stops: { at: number; station: Station }[];
+  /** 열차가 서는 자리. */
+  stops: { at: number }[];
 };
 
 type Station = Point & {
   name: string;
-  label: (Point & { align: CanvasTextAlign }) | null;
   capsule: Path2D | null;
   dots: { path: Path2D; color: string }[];
-  /** 마지막으로 열차가 선 시각. 역명이 이때부터 타자 치듯 나타난다. */
-  arrivedAt: number;
 };
 
 type Train = {
@@ -71,7 +70,6 @@ const TOP_SPEED = 54;
 const ACCELERATION = 60;
 const REVEAL_SECONDS = 1.7;
 const HIDE_SECONDS = 0.35;
-const NAME_SECONDS = 4.2;
 
 /** 화면 가운데에 놓을, 노선이 많이 얽힌 역. */
 const FOCUS: Record<RegionId, string> = {
@@ -132,21 +130,15 @@ function stretch(path: Path2D, by: number, y0 = 0) {
 function buildScene(id: RegionId, doc: Document): Scene {
   const colors = new Map(REGIONS[id].lines.map((l: LineMeta) => [l.id, l.color]));
 
-  const labels = new Map<string, Point & { align: CanvasTextAlign }>();
-  const labelLines = new Map<string, string[]>();
+  // 이름은 가운데에 놓을 역(FOCUS)을 찾는 데만 쓴다.
+  const labels = new Map<string, Point & { centered: boolean }>();
   for (const el of doc.querySelectorAll("text.station")) {
     const [x, y] = (el.getAttribute("transform")?.match(/-?[\d.]+/g) ?? []).map(Number);
-    const anchor = el.getAttribute("text-anchor");
-    labels.set(el.id, {
-      x,
-      y,
-      align: anchor === "middle" ? "center" : anchor === "end" ? "right" : "left",
-    });
-    labelLines.set(el.id, lineOf(el));
+    labels.set(el.id, { x, y, centered: el.getAttribute("text-anchor") === "middle" });
   }
 
   const stations: Station[] = [];
-  const dotsByLine = new Map<string, (Point & { station: Station })[]>();
+  const dotsByLine = new Map<string, Point[]>();
   for (const el of doc.querySelectorAll("g.transfer")) {
     const body = el.querySelector(".transferFill");
     if (!body) continue;
@@ -156,16 +148,14 @@ function buildScene(id: RegionId, doc: Document): Scene {
       x: capsule.x,
       y: capsule.y,
       name: name.split("_")[0],
-      label: labels.get(name) ?? null,
       capsule: capsule.path,
       dots: [],
-      arrivedAt: -Infinity,
     };
     for (const dot of el.querySelectorAll(".fill")) {
       const [line] = lineOf(dot);
       const shape = readShape(dot);
       station.dots.push({ path: shape.path, color: colors.get(line) ?? "#888" });
-      dotsByLine.set(line, [...(dotsByLine.get(line) ?? []), { x: shape.x, y: shape.y, station }]);
+      dotsByLine.set(line, [...(dotsByLine.get(line) ?? []), { x: shape.x, y: shape.y }]);
     }
     stations.push(station);
   }
@@ -181,7 +171,7 @@ function buildScene(id: RegionId, doc: Document): Scene {
       for (const [name, label] of labels) {
         const gap = Math.hypot(
           label.x - mark.x,
-          (label.y - mark.y) * (label.align === "center" ? 1 : 1.6),
+          (label.y - mark.y) * (label.centered ? 1 : 1.6),
         );
         if (gap < best) [nearest, best] = [name, gap];
       }
@@ -189,13 +179,11 @@ function buildScene(id: RegionId, doc: Document): Scene {
         x: mark.x,
         y: mark.y,
         name: nearest.split("_")[0],
-        label: labels.get(nearest) ?? null,
         capsule: null,
         dots: [],
-        arrivedAt: -Infinity,
       };
       stations.push(station);
-      return { x: mark.x, y: mark.y, station };
+      return { x: mark.x, y: mark.y };
     });
     dotsByLine.set(line, stops);
   }
@@ -257,7 +245,7 @@ function buildScene(id: RegionId, doc: Document): Scene {
         origin: nearest(focus).at,
         loop: length > 100 && distance(samples[0], samples[samples.length - 1]) < SAMPLE * 2,
         stops: (dotsByLine.get(line) ?? [])
-          .map((dot) => ({ ...nearest(dot), station: dot.station }))
+          .map(nearest)
           .filter((stop) => stop.gap < 4)
           .sort((a, b) => a.at - b.at),
       });
@@ -299,7 +287,7 @@ type Projected = Point & {
 
 /**
  * 두 겹으로 그린다. ground는 노선도를 그려 CSS로 눕힌 바닥이라 펼쳐질 때만 다시 그리고,
- * air는 화면에 똑바로 선 겹이라 열차와 역명을 같은 원근으로 계산해 매 프레임 그린다.
+ * air는 화면에 똑바로 선 겹이라 열차를 같은 원근으로 계산해 매 프레임 그린다.
  */
 export function createHomeScene(
   stage: HTMLElement,
@@ -584,11 +572,7 @@ export function createHomeScene(
     }
     train.speed = 0;
     train.waitUntil = now + 0.9 + Math.random() * 0.5;
-    if (ahead && ahead.gap <= end) {
-      train.at = ahead.stop.at;
-      const { station } = ahead.stop;
-      if (now - station.arrivedAt > NAME_SECONDS) station.arrivedAt = now;
-    }
+    if (ahead && ahead.gap <= end) train.at = ahead.stop.at;
     if (end <= (ahead?.gap ?? Infinity) + 1) train.direction = direction > 0 ? -1 : 1;
   }
 
@@ -598,12 +582,6 @@ export function createHomeScene(
     const b = track.samples[Math.min(Math.floor(i) + 1, track.samples.length - 1)];
     const f = i - Math.floor(i);
     return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
-  }
-
-  function tracePolygon(points: Point[]) {
-    air.beginPath();
-    points.forEach((p, i) => (i ? air.lineTo(p.x, p.y) : air.moveTo(p.x, p.y)));
-    air.closePath();
   }
 
   /** 열차 모양은 눕히지 않는다. 선로가 화면에서 뻗는 방향과 원근 배율만 따른다. */
@@ -746,54 +724,10 @@ export function createHomeScene(
     }
   }
 
-  /** 제목이나 조작부와 겹치지 않는 자리인지. 역명은 이런 곳에만 적는다. */
-  function isClear({ x, y }: Point) {
-    if (layout === "wide") return x > width * 0.5;
-    if (layout === "flat") return x > text.right && y < text.controls - 20;
-    return y > text.bottom && y < text.controls - 20;
-  }
-
-  /** 열차가 서면 역에서 동그라미가 퍼지고, 역명이 타자 치듯 나타난다. */
-  function drawArrival(station: Station, now: number) {
-    const since = now - station.arrivedAt;
-    if (since > NAME_SECONDS || !project(station).ahead) return;
-
-    if (since < 0.9) {
-      const t = since / 0.9;
-      const ring = Array.from({ length: 32 }, (_, i) => {
-        const angle = (i / 32) * Math.PI * 2;
-        const r = 8 + 14 * (1 - (1 - t) ** 3);
-        return project({ x: station.x + Math.cos(angle) * r, y: station.y + Math.sin(angle) * r });
-      });
-      air.globalAlpha = 0.5 * (1 - t);
-      air.lineWidth = 3;
-      air.strokeStyle = ink;
-      tracePolygon(ring);
-      air.stroke();
-    }
-
-    if (!station.label) return;
-    const { x, y, align } = station.label;
-    const middle = project({ x, y: y - 3.7 });
-    if (!isClear(middle)) return;
-    const size = 10.5 * lens.zoom * middle.scale;
-    const typed = station.name.slice(0, Math.ceil(since / 0.11));
-    air.globalAlpha = clamp((NAME_SECONDS - since) / 0.4, 0, 1);
-    air.font = `700 ${size}px ${font}`;
-    air.textAlign = align;
-    air.lineJoin = "round";
-    air.lineWidth = size * 0.32;
-    air.strokeStyle = paper;
-    air.strokeText(typed, middle.x, middle.y + size * 0.35);
-    air.fillStyle = ink;
-    air.fillText(typed, middle.x, middle.y + size * 0.35);
-  }
-
   function drawAir(now: number, dt: number, alpha: number) {
     air.setTransform(airRatio, 0, 0, airRatio, 0, 0);
     air.clearRect(0, 0, width, height);
     if (!scene || !settled || alpha <= 0) return;
-    if (alpha === 1) for (const station of scene.stations) drawArrival(station, now);
     trains
       .map((train) => ({ train, spot: pointAt(train.track, train.at) }))
       .filter(({ spot }) => inView(spot))
