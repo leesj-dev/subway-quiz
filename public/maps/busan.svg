@@ -142,11 +142,11 @@
         <path class="mark" d="M471.4,372.7L471.4,370.4A1.6,1.6 0 0 1 474.6,370.4L474.6,372.7Z"/>
         <path class="mark" d="M513.4,372.7L513.4,370.4A1.6,1.6 0 0 1 516.6,370.4L516.6,372.7Z"/>
         <path class="mark" d="M555.4,372.7L555.4,370.4A1.6,1.6 0 0 1 558.6,370.4L558.6,372.7Z"/>
-        <path class="mark" d="M598.3,424.4L600.6,424.4A1.6,1.6 0 0 1 600.6,427.6L598.3,427.6Z"/>
+        <path class="mark" d="M598.3,438.4L600.6,438.4A1.6,1.6 0 0 1 600.6,441.6L598.3,441.6Z"/>
         <path class="mark" d="M641.4,474.7L641.4,472.4A1.6,1.6 0 0 1 644.6,472.4L644.6,474.7Z"/>
-        <path class="mark" d="M785.4,474.7L785.4,472.4A1.6,1.6 0 0 1 788.6,472.4L788.6,474.7Z"/>
-        <path class="mark" d="M855.4,474.7L855.4,472.4A1.6,1.6 0 0 1 858.6,472.4L858.6,474.7Z"/>
-        <path class="mark" d="M925.4,474.7L925.4,472.4A1.6,1.6 0 0 1 928.6,472.4L928.6,474.7Z"/>
+        <path class="mark" d="M803.4,474.7L803.4,472.4A1.6,1.6 0 0 1 806.6,472.4L806.6,474.7Z"/>
+        <path class="mark" d="M872.4,474.7L872.4,472.4A1.6,1.6 0 0 1 875.6,472.4L875.6,474.7Z"/>
+        <path class="mark" d="M941.4,474.7L941.4,472.4A1.6,1.6 0 0 1 944.6,472.4L944.6,474.7Z"/>
         <path class="mark" d="M778.6,395.3L778.6,397.6A1.6,1.6 0 0 1 775.4,397.6L775.4,395.3Z"/>
         <path class="mark" d="M816.6,395.3L816.6,397.6A1.6,1.6 0 0 1 813.4,397.6L813.4,395.3Z"/>
         <path class="mark" d="M854.6,395.3L854.6,397.6A1.6,1.6 0 0 1 851.4,397.6L851.4,395.3Z"/>
@@ -365,11 +365,11 @@
         <text id="숙등" class="station 3호선" text-anchor="middle" transform="translate(473 384)" visibility="hidden">숙등</text>
         <text id="남산정" class="station 3호선" text-anchor="middle" transform="translate(515 384)" visibility="hidden">남산정</text>
         <text id="만덕" class="station 3호선" text-anchor="middle" transform="translate(557 384)" visibility="hidden">만덕</text>
-        <text id="사직" class="station 3호선" text-anchor="end" transform="translate(594 429.4)" visibility="hidden">사직</text>
+        <text id="사직" class="station 3호선" text-anchor="end" transform="translate(594 443.4)" visibility="hidden">사직</text>
         <text id="종합운동장" class="station 3호선" text-anchor="middle" transform="translate(643 486)" visibility="hidden">종합운동장</text>
-        <text id="물만골" class="station 3호선" text-anchor="middle" transform="translate(787 486)" visibility="hidden">물만골</text>
-        <text id="배산" class="station 3호선" text-anchor="middle" transform="translate(857 486)" visibility="hidden">배산</text>
-        <text id="망미" class="station 3호선" text-anchor="middle" transform="translate(927 486)" visibility="hidden">망미</text>
+        <text id="물만골" class="station 3호선" text-anchor="middle" transform="translate(805 486)" visibility="hidden">물만골</text>
+        <text id="배산" class="station 3호선" text-anchor="middle" transform="translate(874 486)" visibility="hidden">배산</text>
+        <text id="망미" class="station 3호선" text-anchor="middle" transform="translate(943 486)" visibility="hidden">망미</text>
         <text id="수안" class="station 4호선" text-anchor="middle" transform="translate(777 390.6)" visibility="hidden">수안</text>
         <text id="낙민" class="station 4호선" text-anchor="middle" transform="translate(815 390.6)" visibility="hidden">낙민</text>
         <text id="충렬사" class="station 4호선" text-anchor="middle" transform="translate(853 390.6)" visibility="hidden">충렬사</text>
@@ -427,18 +427,18 @@
         <text id="개운포" class="station 동해선" transform="translate(1166 143.4)" visibility="hidden">개운포</text>
         <text id="태화강" class="station 동해선" transform="translate(1166 115.4)" visibility="hidden">태화강</text>
         <text id="북울산" class="station 동해선" transform="translate(1166 87.4)" visibility="hidden">북울산</text>
-        <text id="노포" class="station 양산선 1호선" text-anchor="end" transform="translate(725.5 117.4)" visibility="hidden">노포</text>
-        <text id="양산중앙" class="station 양산선 2호선" transform="translate(436.5 76.4)" visibility="hidden">양산중앙</text>
-        <text id="덕천" class="station 2호선 3호선" transform="translate(436.5 385.4)" visibility="hidden">덕천</text>
-        <text id="대저" class="station 부산김해경전철 3호선" transform="translate(275.4 361.4)" visibility="hidden">대저</text>
-        <text id="수영" class="station 3호선 2호선" transform="translate(993.4 542.4)" visibility="hidden">수영</text>
-        <text id="미남" class="station 3호선 4호선" text-anchor="end" transform="translate(590.6 401.4)" visibility="hidden">미남</text>
-        <text id="벡스코" class="station 동해선 2호선" text-anchor="middle" transform="translate(1119 473.2)" visibility="hidden">벡스코</text>
-        <text id="사상" class="station 부산김해경전철 2호선" transform="translate(437.4 549.4)" visibility="hidden">사상</text>
-        <text id="교대" class="station 1호선 동해선" transform="translate(744.5 424.4)" visibility="hidden">교대</text>
-        <text id="동래" class="station 1호선 4호선" text-anchor="end" transform="translate(725.5 386.4)" visibility="hidden">동래</text>
-        <text id="서면" class="station 2호선 1호선" text-anchor="end" transform="translate(725.5 607.4)" visibility="hidden">서면</text>
-        <text id="연산" class="station 1호선 3호선" transform="translate(744.5 460.4)" visibility="hidden">연산</text>
-        <text id="거제" class="station 3호선 동해선" transform="translate(698.5 494.4)" visibility="hidden">거제</text>
+        <text id="노포" class="station 양산선 1호선" text-anchor="end" transform="translate(727.2 117.4)" visibility="hidden">노포</text>
+        <text id="양산중앙" class="station 양산선 2호선" transform="translate(434.8 71.4)" visibility="hidden">양산중앙</text>
+        <text id="덕천" class="station 2호선 3호선" transform="translate(434.8 363.4)" visibility="hidden">덕천</text>
+        <text id="대저" class="station 부산김해경전철 3호선" text-anchor="middle" transform="translate(270.4 361.3)" visibility="hidden">대저</text>
+        <text id="수영" class="station 3호선 2호선" transform="translate(991.7 542.4)" visibility="hidden">수영</text>
+        <text id="미남" class="station 3호선 4호선" text-anchor="end" transform="translate(592.3 401.4)" visibility="hidden">미남</text>
+        <text id="벡스코" class="station 동해선 2호선" text-anchor="middle" transform="translate(1119 474.4)" visibility="hidden">벡스코</text>
+        <text id="사상" class="station 부산김해경전철 2호선" transform="translate(435.7 549.4)" visibility="hidden">사상</text>
+        <text id="교대" class="station 1호선 동해선" transform="translate(742.8 429.4)" visibility="hidden">교대</text>
+        <text id="동래" class="station 1호선 4호선" text-anchor="end" transform="translate(727.2 391.4)" visibility="hidden">동래</text>
+        <text id="서면" class="station 2호선 1호선" transform="translate(742.8 597.4)" visibility="hidden">서면</text>
+        <text id="연산" class="station 1호선 3호선" transform="translate(742.8 465.4)" visibility="hidden">연산</text>
+        <text id="거제" class="station 3호선 동해선" transform="translate(696.8 485.4)" visibility="hidden">거제</text>
     </g>
 </svg>

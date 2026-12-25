@@ -268,10 +268,10 @@
         <text id="왜관" class="station 대경선" text-anchor="middle" transform="translate(372 374)" visibility="hidden">왜관</text>
         <text id="서대구" class="station 대경선" text-anchor="middle" transform="translate(431 374)" visibility="hidden">서대구</text>
         <text id="경산" class="station 대경선" transform="translate(1056 563.4)" visibility="hidden">경산</text>
-        <text id="청라언덕" class="station 2호선 3호선" transform="translate(499.5 483.4)" visibility="hidden">청라언덕</text>
-        <text id="반월당" class="station 2호선 1호선" transform="translate(569.5 483.4)" visibility="hidden">반월당</text>
-        <text id="명덕" class="station 1호선 3호선" transform="translate(569.5 526.4)" visibility="hidden">명덕</text>
-        <text id="대구역" class="station 대경선 1호선" transform="translate(569.5 383.4)" visibility="hidden">대구역</text>
-        <text id="동대구역" class="station 1호선 대경선" text-anchor="middle" transform="translate(716 330.4)" visibility="hidden">동대구역</text>
+        <text id="청라언덕" class="station 2호선 3호선" transform="translate(497.8 473.4)" visibility="hidden">청라언덕</text>
+        <text id="반월당" class="station 2호선 1호선" transform="translate(567.8 473.4)" visibility="hidden">반월당</text>
+        <text id="명덕" class="station 1호선 3호선" transform="translate(567.8 533.4)" visibility="hidden">명덕</text>
+        <text id="대구역" class="station 대경선 1호선" transform="translate(567.8 373.4)" visibility="hidden">대구역</text>
+        <text id="동대구역" class="station 1호선 대경선" text-anchor="middle" transform="translate(716 329.2)" visibility="hidden">동대구역</text>
     </g>
 </svg>

@@ -465,6 +465,9 @@ SPECIAL = {
 # 앞에서부터 차례로 접은 모양 그대로 두는 노선.
 KEEP = {("seoul", "3호선"), ("seoul", "경의·중앙선")}
 
+# 접는 줄 수를 정해 두는 노선. 점수가 비슷해 역 이름을 조금만 옮겨도 모양이 바뀐다.
+FOLDS = {("seoul", "의정부경전철", "tall"): 4}
+
 # 방향을 정한 뒤에 붙이는 지선.
 BRANCHES = {
     ("seoul", "1호선"): lambda layout, shape: replace(layout, twigs={"광명": "금천구청", "서동탄": "병점"}),
@@ -884,7 +887,9 @@ def choose(sheet: Sheet, shape: str) -> tuple[str, float, list[str]]:
     else:
         names = ORDER[region][line].split()
         few = 3 if sheet.screen == TYPING_SCREEN else 5  # 한 줄에 놓는 최소 역 수
-        layouts = [plain(names, count, shape) for count in range(1, 8) if count == 1 or len(names) / count >= few]
+        fixed = FOLDS.get((region, line, shape))
+        counts = [fixed] if fixed else [n for n in range(1, 8) if n == 1 or len(names) / n >= few]
+        layouts = [plain(names, count, shape) for count in counts]
     gaps = [float(g) for g in range(96, 39, -4)]
     places = {n: s.place for n, s in sheet.info.items()}
     finish = BRANCHES.get((region, line), lambda layout, shape: layout)
