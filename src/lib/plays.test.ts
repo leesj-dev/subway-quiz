@@ -8,6 +8,7 @@ import {
   outcome,
   PLAYS_KEPT,
   readPlays,
+  removePlay,
   setupKey,
   stationName,
   summarize,
@@ -50,6 +51,30 @@ test("올린 판은 그 계정에 다시 올리지 않고, 올리는 사이에 �
   expect(unsentPlays("me", 10).map(({ id }) => id)).toEqual(["3"]);
   expect(unsentPlays("you", 10)).toHaveLength(3);
   expect(unsentPlays("you", 10)[0]).not.toHaveProperty("owner");
+});
+
+test("지운 판은 다시 끝나거나 서버에서 받아도 돌아오지 않고, 지웠다는 것을 올린다", () => {
+  addPlay(play("1"));
+  addPlay(play("2"));
+  mergePlays("me", unsentPlays("me", 10), []);
+  removePlay("1");
+  addPlay(play("1"));
+  expect(readPlays().map(({ id }) => id)).toEqual(["2"]);
+  const sent = unsentPlays("me", 10);
+  expect(sent).toEqual([{ id: "1", at: 1, deleted: true }]);
+  mergePlays("me", sent, [play("1")]);
+  expect(readPlays().map(({ id }) => id)).toEqual(["2"]);
+  expect(unsentPlays("me", 10)).toEqual([]);
+});
+
+test("올리는 사이에 지운 판은 다음에 지웠다고 올리고, 다른 기기에서 지운 판은 여기서도 지운다", () => {
+  addPlay(play("1"));
+  addPlay(play("2"));
+  const sent = unsentPlays("me", 10);
+  removePlay("1");
+  mergePlays("me", sent, [{ id: "2", at: 2, deleted: true }]);
+  expect(readPlays()).toEqual([]);
+  expect(unsentPlays("me", 10)).toEqual([{ id: "1", at: 1, deleted: true }]);
 });
 
 test("최근 것만 정해진 수만큼 둔다", () => {

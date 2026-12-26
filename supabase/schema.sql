@@ -529,7 +529,10 @@ create table public.progress (
 alter table public.progress enable row level security;
 revoke all on public.progress from anon, authenticated;
 
-/* 끝까지 한 판 하나. 내용(data)의 모양은 src/lib/plays.ts가 정한다. */
+/*
+ * 끝까지 한 판 하나. 내용(data)의 모양은 src/lib/plays.ts가 정한다.
+ * 지운 판은 줄을 남기고 내용만 {id, at, deleted}로 바꾼다. 그래야 다른 기기도 지운다.
+ */
 create table public.plays (
   user_id  uuid    not null references auth.users(id) on delete cascade,
   id       text    not null,
@@ -647,7 +650,9 @@ begin
   insert into public.plays (user_id, id, at, data)
   select v_user, e.value->>'id', (e.value->>'at')::bigint, e.value
   from jsonb_array_elements(p_plays) e
-  on conflict do nothing;
+  -- 이미 있는 판은 지울 때만 바꾼다. 순서를 새로 매겨야 이미 받아 간 기기도 다시 받는다.
+  on conflict (user_id, id) do update set data = excluded.data, seq = default
+  where excluded.data ? 'deleted' and not plays.data ? 'deleted';
 
   -- 최근 3000판만 둔다. src/lib/plays.ts의 PLAYS_KEPT와 같아야 한다.
   delete from public.plays where user_id = v_user and id in (
@@ -660,7 +665,11 @@ begin
   from (
     select p.data, p.seq from public.plays p
     where p.user_id = v_user and p.seq > coalesce(p_since, 0)
-      and p.id not in (select e.value->>'id' from jsonb_array_elements(p_plays) e)
+      -- 방금 받은 판은 빼되, 다른 기기에서 지운 판이면 지웠다고 알려 준다.
+      and (
+        p.data ? 'deleted'
+        or p.id not in (select e.value->>'id' from jsonb_array_elements(p_plays) e)
+      )
     order by p.seq limit 500
   ) n;
   if not v_more then

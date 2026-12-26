@@ -34,8 +34,17 @@ export type Play = {
 export const PLAYS_KEPT = 3000;
 
 const PLAYS_KEY = "sq:plays";
+/**
+ * 지운 판의 자리. 그냥 없애면 다른 기기나 서버에 남은 것이 되돌아오므로 지웠다는 것을 남겨 함께 주고받는다.
+ * 지역이 없어서 이것을 모르는 예전 앱도 모르는 지역의 판으로 여겨 건너뛴다.
+ */
+type Removed = Pick<Play, "id" | "at"> & { deleted: true };
+/** 서버와 주고받는 것. */
+export type PlayRecord = Play | Removed;
 /** owner는 이 판을 이미 올려 둔 계정. 다른 계정으로 로그인하면 다시 올린다. */
-type Stored = Play & { owner?: string };
+type Stored = PlayRecord & { owner?: string };
+
+const isRemoved = (play: PlayRecord): play is Removed => "deleted" in play;
 
 function read(): Stored[] {
   try {
@@ -50,7 +59,7 @@ function write(plays: Stored[]) {
   const kept = plays.sort((a, b) => a.at - b.at).slice(-PLAYS_KEPT);
   // 저장 공간이 모자라면 오래된 판의 못 맞힌 역부터 비운다. 점수와 시각은 남는다.
   for (let bare = 0; ; bare = Math.min(kept.length, bare + Math.ceil(kept.length / 4))) {
-    const slim = kept.map((play, i) => (i < bare ? { ...play, missed: [] } : play));
+    const slim = kept.map((play, i) => (i < bare && !isRemoved(play) ? { ...play, missed: [] } : play));
     try {
       window.localStorage.setItem(PLAYS_KEY, JSON.stringify(slim));
       return;
@@ -60,8 +69,9 @@ function write(plays: Stored[]) {
   }
 }
 
-/** 오래된 것부터. 이 앱이 모르는 지역의 판은 뺀다. */
-export const readPlays = (): Play[] => read().filter(({ region }) => REGION_IDS.includes(region));
+/** 오래된 것부터. 지운 판과 이 앱이 모르는 지역의 판은 뺀다. */
+export const readPlays = (): Play[] =>
+  read().filter((play): play is Play => !isRemoved(play) && REGION_IDS.includes(play.region));
 
 /** 끝난 판을 새로고침하면 같은 판이 또 끝난다. 이미 있는 판은 그대로 둔다. */
 export function addPlay(play: Play) {
@@ -69,8 +79,12 @@ export function addPlay(play: Play) {
   if (!plays.some(({ id }) => id === play.id)) write([...plays, play]);
 }
 
-/** 이 계정에 아직 올리지 않은 판. */
-export const unsentPlays = (owner: string, limit: number): Play[] =>
+/** 판 하나를 지운다. 따로 저장된 최고기록과 배지는 건드리지 않는다. */
+export const removePlay = (id: string) =>
+  write(read().map((play) => (play.id === id ? { id, at: play.at, deleted: true } : play)));
+
+/** 이 계정에 아직 올리지 않은 판. 올린 뒤에 지운 판도 들어간다. */
+export const unsentPlays = (owner: string, limit: number): PlayRecord[] =>
   read()
     .filter((play) => play.owner !== owner)
     .slice(0, limit)
@@ -81,13 +95,21 @@ export const unsentPlays = (owner: string, limit: number): Play[] =>
     });
 
 /** 올린 판에 표시하고, 받아 온 판을 더한다. */
-export function mergePlays(owner: string, sent: Play[], received: Play[]) {
+export function mergePlays(owner: string, sent: PlayRecord[], received: PlayRecord[]) {
   if (sent.length === 0 && received.length === 0) return;
-  const done = new Set(sent.map(({ id }) => id));
-  const plays = new Map(
-    read().map((play) => [play.id, done.has(play.id) ? { ...play, owner } : play]),
+  const done = new Map(sent.map((play) => [play.id, isRemoved(play)]));
+  // 올리는 사이에 지운 판은 지웠다는 것을 아직 올리지 못했다. 표시하지 않고 다음에 올린다.
+  const plays = new Map<string, Stored>(
+    read().map((play) => [
+      play.id,
+      done.get(play.id) === isRemoved(play) ? { ...play, owner } : play,
+    ]),
   );
-  for (const play of received) plays.set(play.id, { ...play, owner });
+  for (const play of received) {
+    const mine = plays.get(play.id);
+    if (mine && isRemoved(mine) && !isRemoved(play)) continue;
+    plays.set(play.id, { ...play, owner });
+  }
   write([...plays.values()]);
 }
 

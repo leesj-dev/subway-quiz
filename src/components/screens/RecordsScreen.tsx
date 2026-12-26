@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 
 import { AccountBar, DeleteAccount } from "@/components/AccountSection";
 import { BadgeIcon } from "@/components/BadgeIcon";
@@ -7,8 +7,10 @@ import { BadgeList } from "@/components/BadgeList";
 import { Crumbs } from "@/components/Crumbs";
 import { LineSymbol } from "@/components/LineSymbol";
 import { ScoreChart } from "@/components/ScoreChart";
+import { Confirm } from "@/components/ui/confirm";
 import { Segmented } from "@/components/ui/segmented";
-import { getAccount, subscribeAccount } from "@/lib/account";
+import { Select } from "@/components/ui/select";
+import { getAccount, subscribeAccount, syncAccount } from "@/lib/account";
 import { BADGE_COUNT, badgeOf } from "@/lib/badges";
 import { MULTI_MODE_INFO, SOLO_MODE_INFO } from "@/lib/game";
 import {
@@ -16,6 +18,7 @@ import {
   oftenMissed,
   outcome,
   readPlays,
+  removePlay,
   stationName,
   summarize,
   tracksOf,
@@ -31,15 +34,22 @@ const OUTCOMES = { win: "승리", draw: "무승부", loss: "패배" };
 
 /** 지금까지의 기록과 계정. 로그인하지 않아도 이 브라우저의 기록으로 모두 보인다. */
 export function RecordsScreen({ onBack }: { onBack: () => void }) {
-  // 동기화되면 synced가 바뀐다. 그때만 저장소를 새로 읽는다.
+  // 동기화되면 synced가, 여기서 판을 지우면 removed가 바뀐다. 그때만 저장소를 새로 읽는다.
   const { synced } = useSyncExternalStore(subscribeAccount, getAccount);
+  const [removed, setRemoved] = useState(0);
   const { plays, tracks, badges } = useMemo(() => {
     const all = readPlays();
     const progress = readProgress();
     return { plays: all, tracks: tracksOf(all, progress.scores), badges: progress.badges };
-    // 저장소가 바뀐 것은 synced로만 알 수 있다.
+    // 저장소가 바뀐 것은 이 둘로만 알 수 있다.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [synced]);
+  }, [synced, removed]);
+  const remove = (id: string) => {
+    removePlay(id);
+    setRemoved((n) => n + 1);
+    // 로그인했으면 서버에서도 지운다. 안 되면 다음에 동기화할 때 지워진다.
+    void syncAccount();
+  };
 
   return (
     <main className="mx-auto min-h-[100svh] w-full max-w-[560px] animate-fade-in px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:max-w-[1240px] lg:px-12 lg:pt-8">
@@ -82,7 +92,7 @@ export function RecordsScreen({ onBack }: { onBack: () => void }) {
             {plays.length > 0 ? (
               <>
                 <Card title="최근 플레이">
-                  <Recent plays={plays} />
+                  <Recent plays={plays} onRemove={remove} />
                 </Card>
                 <Often plays={plays} />
               </>
@@ -136,7 +146,7 @@ const More = ({ onClick, children }: { onClick: () => void; children: React.Reac
 
 /** 얼마나 맞혔는지. */
 const Meter = ({ ratio, className }: { ratio: number; className?: string }) => (
-  <span className={cn("block h-1.5 overflow-hidden rounded-full bg-secondary", className)}>
+  <span className={cn("block h-1.5 overflow-hidden rounded-full bg-foreground/8", className)}>
     <span
       className="block h-full rounded-full bg-foreground"
       style={{ width: `${Math.min(1, ratio) * 100}%` }}
@@ -189,40 +199,33 @@ function Tracks({ tracks }: { tracks: Track[] }) {
 
   return (
     <>
-      {/* 고른 것을 목록 위에 따로 그린다. 기본 목록 상자는 글자 일부만 흐리게 할 수 없다. */}
-      <div className="relative mb-6 flex h-11 items-center gap-2 rounded-full bg-secondary pr-11 pl-4.5 text-base tracking-tight has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
-        <Crumbs path={trackPath(track)} className="shrink-0 font-bold" />
-        <span className="tnum truncate text-[15px] text-muted-foreground">{trackDetail(track)}</span>
-        <select
-          aria-label="판 구성"
-          value={track.key}
-          onChange={(e) => setKey(e.target.value)}
-          className="absolute inset-0 size-full cursor-pointer touch-manipulation appearance-none rounded-full text-base opacity-0"
-        >
-          {tracks.map((t) => (
-            <option key={t.key} value={t.key}>
-              {trackPath(t).join(" > ")}, {trackDetail(t)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute top-3 right-4 size-5 text-muted-foreground" />
-      </div>
+      <Select
+        aria-label="판 구성"
+        value={track.key}
+        options={tracks.map((t) => ({
+          value: t.key,
+          text: `${trackPath(t).join(" ")} ${trackDetail(t)}`,
+          label: (
+            <>
+              <Crumbs path={trackPath(t)} className="shrink-0 font-bold" />
+              <span className="tnum truncate text-[15px] text-muted-foreground">
+                {trackDetail(t)}
+              </span>
+            </>
+          ),
+        }))}
+        onChange={setKey}
+        className="mb-6"
+      />
       {track.plays.length > 1 ? (
         <ScoreChart key={track.key} plays={track.plays} best={track.best} total={total} />
       ) : (
-        <>
-          <p className="tnum mb-4 flex items-baseline font-bold">
-            <span className="text-[52px] leading-[0.85] tracking-[-0.045em]">{track.best}</span>
-            <span className="ml-1 text-lg leading-none tracking-tight text-muted-foreground">
-              /{total}
-            </span>
-          </p>
-          <Empty>
-            {track.plays.length > 0
-              ? "같은 구성으로 한 판 더 하면 그래프가 그려집니다."
-              : "판마다의 기록을 남기기 전에 세운 최고기록입니다."}
-          </Empty>
-        </>
+        <p className="tnum flex items-baseline font-bold">
+          <span className="text-[52px] leading-[0.85] tracking-[-0.045em]">{track.best}</span>
+          <span className="ml-1 text-lg leading-none tracking-tight text-muted-foreground">
+            /{total}
+          </span>
+        </p>
       )}
     </>
   );
@@ -258,7 +261,36 @@ function Lines({ play }: { play: Play }) {
 
 const PAGE = 5;
 
-function Recent({ plays }: { plays: Play[] }) {
+/** 되돌릴 수 없으므로 한 번 묻는다. */
+function DeletePlay({ play, onRemove }: { play: Play; onRemove: (id: string) => void }) {
+  const [asking, setAsking] = useState(false);
+  // 혼자 한 판의 최고기록만 따로 저장돼 있다. 여럿이 한 판의 것은 남은 판에서 다시 계산한다.
+  const kept = outcome(play) ? "얻은 배지는" : "최고기록과 배지는";
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="기록 삭제"
+        onClick={() => setAsking(true)}
+        className="-mr-2 flex h-10 shrink-0 touch-manipulation items-center gap-1 rounded-full px-2 text-sm font-bold tracking-tight text-muted-foreground transition-colors hover:text-destructive"
+      >
+        <Trash2 className="size-[15px]" />
+        삭제
+      </button>
+      <Confirm
+        open={asking}
+        onOpenChange={setAsking}
+        title="이 기록을 삭제할까요?"
+        description={`되돌릴 수 없습니다. ${kept} 그대로 남습니다.`}
+        confirmLabel="삭제"
+        cancelLabel="취소"
+        onConfirm={() => onRemove(play.id)}
+      />
+    </>
+  );
+}
+
+function Recent({ plays, onRemove }: { plays: Play[]; onRemove: (id: string) => void }) {
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
   const recent = plays.slice(-limit).reverse();
@@ -270,15 +302,19 @@ function Recent({ plays }: { plays: Play[] }) {
           const result = outcome(play);
           const expanded = open === play.id;
           return (
-            <li key={play.id}>
+            // 펼친 내용이 누른 줄과 한 덩어리로 보이게 바탕을 함께 깐다.
+            <li
+              key={play.id}
+              className={cn(
+                "rounded-2xl transition-colors",
+                expanded ? "my-1 bg-secondary/60" : "hover:bg-secondary/60",
+              )}
+            >
               <button
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : play.id)}
-                className={cn(
-                  "flex w-full touch-manipulation items-center gap-4 rounded-2xl px-2.5 py-2.5 text-left transition-colors hover:bg-secondary/60",
-                  expanded && "bg-secondary/60",
-                )}
+                className="flex w-full touch-manipulation items-center gap-4 rounded-2xl px-2.5 py-2.5 text-left"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-base leading-snug font-bold tracking-tight">
@@ -311,21 +347,24 @@ function Recent({ plays }: { plays: Play[] }) {
                 </span>
               </button>
               {expanded ? (
-                <div className="animate-fade-in px-2.5 pt-2 pb-4 text-[15px] leading-normal">
-                  {play.missed.length > 0 ? (
-                    <>
+                <div className="animate-fade-in px-2.5 pb-3 text-[15px] leading-normal">
+                  <div className="flex min-h-10 items-center justify-between gap-3">
+                    {play.missed.length > 0 ? (
                       <h3 className="font-bold tracking-tight">못 맞힌 역 {play.missed.length}</h3>
-                      <ul className="scrollbar-thin mt-1 flex max-h-56 flex-wrap gap-x-3.5 gap-y-0.5 overflow-y-auto text-muted-foreground">
-                        {play.missed.map((id) => (
-                          <li key={id}>{stationName(id)}</li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <Empty>
-                      {play.score >= play.total ? "모두 맞혔습니다." : "못 맞힌 역이 남아 있지 않습니다."}
-                    </Empty>
-                  )}
+                    ) : (
+                      <Empty>
+                        {play.score >= play.total ? "모두 맞혔습니다." : "못 맞힌 역이 남아 있지 않습니다."}
+                      </Empty>
+                    )}
+                    <DeletePlay play={play} onRemove={onRemove} />
+                  </div>
+                  {play.missed.length > 0 ? (
+                    <ul className="scrollbar-thin flex max-h-56 flex-wrap gap-x-3.5 gap-y-0.5 overflow-y-auto text-muted-foreground">
+                      {play.missed.map((id) => (
+                        <li key={id}>{stationName(id)}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               ) : null}
             </li>
@@ -394,12 +433,7 @@ function Badges({ owned }: { owned: Record<string, number> }) {
   return (
     <Card title="배지" meta={`${mine.length}/${BADGE_COUNT}`} className="order-1 lg:order-none">
       {all ? (
-        <>
-          <p className="-mt-2 mb-5 text-sm text-muted-foreground">
-            배지를 누르면 얻는 방법을 볼 수 있습니다.
-          </p>
-          <BadgeList owned={owned} />
-        </>
+        <BadgeList owned={owned} />
       ) : mine.length > 0 ? (
         <ul className="flex flex-wrap gap-x-2 gap-y-4">
           {mine.map((badge) => (

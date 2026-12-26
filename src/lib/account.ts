@@ -1,7 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 
 import { open } from "@/lib/navigation";
-import { clearPlays, mergePlays, unsentPlays, type Play } from "@/lib/plays";
+import { clearPlays, mergePlays, unsentPlays, type PlayRecord } from "@/lib/plays";
 import { clearProgress, mergeProgress, readProgress, type Progress } from "@/lib/progress";
 import { ACCOUNT_KEY, getAccountClient, isMultiplayerConfigured } from "@/lib/supabase";
 
@@ -150,7 +150,7 @@ export async function syncAccount(): Promise<boolean> {
         p_since: readCursor(user),
       });
       if (error || state.userId !== user) return false;
-      const reply = data as Progress & { plays: Play[]; cursor: number; more: boolean };
+      const reply = data as Progress & { plays: PlayRecord[]; cursor: number; more: boolean };
       mergeProgress(reply);
       mergePlays(user, sent, reply.plays);
       window.localStorage.setItem(CURSOR_KEY, `${user}|${reply.cursor}`);
