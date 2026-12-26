@@ -67,7 +67,12 @@ export const BADGE_GROUPS: { label: string; badges: Badge[] }[] = [
   {
     label: "멀티플레이",
     badges: [
-      { id: winId("territory"), label: "땅따먹기 승리", hint: "땅따먹기에서 단독 1등 하기", kind: "win" },
+      {
+        id: winId("territory"),
+        label: "땅따먹기 승리",
+        hint: "땅따먹기에서 단독 1등 하기",
+        kind: "win",
+      },
       { id: winId("versus"), label: "대결 승리", hint: "대결에서 단독 1등 하기", kind: "win" },
     ],
   },
@@ -79,7 +84,11 @@ export const BADGE_COUNT = ALL.size;
 export const badgeOf = (id: string) => ALL.get(id);
 
 /** 지금까지 맞힌 것으로 얻는 노선·지역 배지. */
-export function solvedBadges(region: RegionId, solvedByLine: Record<string, number>, solved: number) {
+export function solvedBadges(
+  region: RegionId,
+  solvedByLine: Record<string, number>,
+  solved: number,
+) {
   const { lines, stationMasks } = REGIONS[region];
   const ids = lines
     .filter((line) => (solvedByLine[line.id] ?? 0) >= line.stationCount)

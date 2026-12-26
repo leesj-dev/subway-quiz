@@ -82,14 +82,7 @@ export const REGIONS: Record<RegionId, Region> = {
       },
       {
         label: "경전철",
-        lines: [
-          "신림선",
-          "우이신설선",
-          "의정부경전철",
-          "에버라인",
-          "김포골드라인",
-          "인천2호선",
-        ],
+        lines: ["신림선", "우이신설선", "의정부경전철", "에버라인", "김포골드라인", "인천2호선"],
       },
     ],
   },
@@ -148,10 +141,7 @@ export function lineMapUrl(region: Region, line: string, wide: boolean): string 
 /** 켠 호선들을 비트마스크로. */
 export function linesToMask(region: Region, enabled: readonly string[]): number {
   const set = new Set(enabled);
-  return region.lines.reduce(
-    (acc, line, i) => (set.has(line.id) ? acc | (1 << i) : acc),
-    0,
-  );
+  return region.lines.reduce((acc, line, i) => (set.has(line.id) ? acc | (1 << i) : acc), 0);
 }
 
 /**
@@ -167,11 +157,7 @@ export function countStations(region: Region, enabled: readonly string[]): numbe
 }
 
 /** 사용자 입력을 SVG 역 id 후보들로 바꾼다. 앞쪽 후보부터 시도한다. */
-export function resolveStationIds(
-  region: Region,
-  rawInput: string,
-  line: string,
-): string[] {
+export function resolveStationIds(region: Region, rawInput: string, line: string): string[] {
   const input = rawInput.trim().replace(/\s+/g, "");
   if (!input) return [];
   const canonical = region.aliases[input] ?? input;

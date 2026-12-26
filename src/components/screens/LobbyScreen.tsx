@@ -9,11 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
-import {
-  MULTI_MODE_INFO,
-  withRegion,
-  type GameSettings,
-} from "@/lib/game";
+import { MULTI_MODE_INFO, withRegion, type GameSettings } from "@/lib/game";
 import { countStations, REGION_IDS, REGIONS } from "@/lib/regions";
 import type { MatchSettings } from "@/lib/match";
 import type { MatchView } from "@/lib/matchSession";
@@ -258,7 +254,10 @@ function PlayerList({
       after.set(item.dataset.player, spot);
       if (calm || !old || (old.x === spot.x && old.y === spot.y)) continue;
       item.animate(
-        [{ transform: `translate(${old.x - spot.x}px, ${old.y - spot.y}px)` }, { transform: "none" }],
+        [
+          { transform: `translate(${old.x - spot.x}px, ${old.y - spot.y}px)` },
+          { transform: "none" },
+        ],
         { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     }
@@ -282,12 +281,13 @@ function PlayerList({
               !here.has(p.id) ? "animate-pop-out" : !first.has(p.id) && "animate-join",
             )}
           >
-            <span className="size-[0.75em] shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+            <span
+              className="size-[0.75em] shrink-0 rounded-full"
+              style={{ backgroundColor: p.color }}
+            />
             <span className="truncate">{p.name}</span>
             <span className="shrink-0 text-muted-foreground empty:hidden">
-              {[p.isHost && "방장", !p.online && "연결 끊김"]
-                .filter(Boolean)
-                .join(", ")}
+              {[p.isHost && "방장", !p.online && "연결 끊김"].filter(Boolean).join(", ")}
             </span>
             {onKick && p.id !== me && here.has(p.id) ? (
               <button

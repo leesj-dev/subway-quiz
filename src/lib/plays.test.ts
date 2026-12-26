@@ -39,7 +39,10 @@ test("같은 판은 한 번만 남기고, 시각 순서로 돌려준다", () => 
   addPlay(play("2"));
   addPlay(play("1"));
   addPlay(play("2", { score: 9 }));
-  expect(readPlays().map(({ id, score }) => [id, score])).toEqual([["1", 5], ["2", 5]]);
+  expect(readPlays().map(({ id, score }) => [id, score])).toEqual([
+    ["1", 5],
+    ["2", 5],
+  ]);
 });
 
 test("올린 판은 그 계정에 다시 올리지 않고, 올리는 사이에 끝난 판은 남는다", () => {
@@ -97,15 +100,18 @@ test("저장 공간이 모자라면 오래된 판의 못 맞힌 역부터 비운
 test("구성이 같은 판끼리 묶고, 판 기록이 없는 예전 최고기록도 보여 준다", () => {
   const lines = REGIONS.busan.lines.map(({ id }) => id);
   const old = setupKey({ region: "busan", lines, minutes: 20 }, "locate");
-  const tracks = tracksOf(
-    [play("1"), play("2", { mode: "versus" }), play("3", { score: 8 })],
-    { [old]: 40, "daejeon:1:3": 12, "nowhere:1:3": 4 },
+  const tracks = tracksOf([play("1"), play("2", { mode: "versus" }), play("3", { score: 8 })], {
+    [old]: 40,
+    "daejeon:1:3": 12,
+    "nowhere:1:3": 4,
+  });
+  expect(tracks.map(({ mode, region, best, plays }) => [mode, region, best, plays.length])).toEqual(
+    [
+      ["recall", "daejeon", 12, 2],
+      ["versus", "daejeon", 5, 1],
+      ["locate", "busan", 40, 0],
+    ],
   );
-  expect(tracks.map(({ mode, region, best, plays }) => [mode, region, best, plays.length])).toEqual([
-    ["recall", "daejeon", 12, 2],
-    ["versus", "daejeon", 5, 1],
-    ["locate", "busan", 40, 0],
-  ]);
   expect(tracks[2].lines).toEqual(lines);
 });
 
@@ -126,7 +132,14 @@ test("요약과 승패를 센다", () => {
     play("4", { rank: 2, tied: false, players: 3 }),
   ];
   expect(plays.map(outcome)).toEqual([null, "win", "draw", "loss"]);
-  expect(summarize(plays)).toEqual({ games: 4, solved: 20, seconds: 360, win: 1, draw: 1, loss: 1 });
+  expect(summarize(plays)).toEqual({
+    games: 4,
+    solved: 20,
+    seconds: 360,
+    win: 1,
+    draw: 1,
+    loss: 1,
+  });
 });
 
 test("두 번 이상 못 맞힌 역을 지역별로 많은 것부터 센다", () => {

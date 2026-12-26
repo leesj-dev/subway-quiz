@@ -17,30 +17,84 @@
         font-display: swap;
         src: url("/fonts/Pretendard-Bold.woff2") format("woff2");
       }
-      :root { --background: #f8f9fb; --foreground: #15181e; --line: #14b258; color-scheme: light; }
-      :root.dark { --background: #0c0d11; --foreground: #f1f2f4; color-scheme: dark; }
-      * { box-sizing: border-box; }
+      :root {
+        --background: #f8f9fb;
+        --foreground: #15181e;
+        --line: #14b258;
+        color-scheme: light;
+      }
+      :root.dark {
+        --background: #0c0d11;
+        --foreground: #f1f2f4;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
       body {
-        margin: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
-        overflow-x: hidden; background: var(--background); color: var(--foreground);
-        font: 700 17px/1.4 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-x: hidden;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          700 17px/1.4 Pretendard,
+          "Apple SD Gothic Neo",
+          "Malgun Gothic",
+          sans-serif;
         letter-spacing: -0.02em;
       }
       /* 노선도의 종점. 왼쪽에서 온 노선이 여기서 끝난다. */
-      .line { position: relative; width: min(62vw, 560px); height: 14px; background: var(--line); }
+      .line {
+        position: relative;
+        width: min(62vw, 560px);
+        height: 14px;
+        background: var(--line);
+      }
       .line::after {
-        content: ""; position: absolute; right: 0; top: 50%; width: 14px; height: 52px;
-        transform: translateY(-50%); background: var(--line);
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: 14px;
+        height: 52px;
+        transform: translateY(-50%);
+        background: var(--line);
       }
-      main { padding: 48px max(20px, env(safe-area-inset-left)) 0; }
-      h1 { margin: 0 0 20px; font-size: clamp(28px, 7vw, 40px); line-height: 1.2; letter-spacing: -0.03em; }
+      main {
+        padding: 48px max(20px, env(safe-area-inset-left)) 0;
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(28px, 7vw, 40px);
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+      }
       a {
-        display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 26px;
-        background: var(--foreground); color: var(--background); text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        height: 52px;
+        padding: 0 24px;
+        border-radius: 26px;
+        background: var(--foreground);
+        color: var(--background);
+        text-decoration: none;
       }
-      a:hover { opacity: 0.85; }
-      a:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
-      @media (min-width: 1024px) { main { padding-left: 56px; } }
+      a:hover {
+        opacity: 0.85;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--line);
+        outline-offset: 3px;
+      }
+      @media (min-width: 1024px) {
+        main {
+          padding-left: 56px;
+        }
+      }
     </style>
     <script>
       try {

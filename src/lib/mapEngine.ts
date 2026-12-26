@@ -38,14 +38,13 @@ const ASK_MS = 560;
 const ASK_SPAN = 400;
 /** 휴대폰에서도 맞힌 역의 이름은 읽혀야 하고, 큰 화면에서도 주변 노선이 보여야 한다. */
 const ASK_SCALE = { min: 1.15, max: 1.8 };
-type Path = (from: [number, number, number], to: [number, number, number]) => (
-  t: number,
-) => [number, number, number];
+type Path = (
+  from: [number, number, number],
+  to: [number, number, number],
+) => (t: number) => [number, number, number];
 
 /** 옮겨 가는 길. 기본값은 멀리 갈 때 크게 물러났다 다가와서, 노선도에서는 어지럽다. */
-const glideZoom = (
-  interpolateZoom as unknown as { rho: (rho: number) => Path }
-).rho(0.6);
+const glideZoom = (interpolateZoom as unknown as { rho: (rho: number) => Path }).rho(0.6);
 /** 배율을 바꾸지 않고 곧게 미끄러지는 길. */
 const straight: Path = (from, to) => (t) => [
   from[0] + (to[0] - from[0]) * t,
@@ -181,24 +180,22 @@ export async function createMapEngine(
 
   const enabled = new Set(enabledLines);
 
-  const stations = Array.from(
-    doc.getElementsByClassName("station"),
-  ) as SVGElement[];
+  const stations = Array.from(doc.getElementsByClassName("station")) as SVGElement[];
   const marks = Array.from(doc.getElementsByClassName("mark")) as SVGElement[];
-  const transfers = Array.from(
-    doc.getElementsByClassName("transfer"),
-  ) as SVGElement[];
+  const transfers = Array.from(doc.getElementsByClassName("transfer")) as SVGElement[];
 
   // 눈금은 숨길 수 있고, 숨긴 뒤에는 자리를 잴 수 없다. 처음에 한 번 재 둔다.
   const markSpots = marks.map((m) => centerOf((m as SVGGraphicsElement).getBBox()));
 
-  const linesOf = (el: Element) =>
-    Array.from(el.classList).filter((c) => c !== "station");
+  const linesOf = (el: Element) => Array.from(el.classList).filter((c) => c !== "station");
 
   /** 켠 호선이 하나도 안 지나는 역 = 이번 판에서 출제되지 않는 역. */
   const inPlay = new Map<string, boolean>();
   for (const el of stations) {
-    inPlay.set(el.id, linesOf(el).some((l) => enabled.has(l)));
+    inPlay.set(
+      el.id,
+      linesOf(el).some((l) => enabled.has(l)),
+    );
   }
 
   /**
@@ -212,8 +209,9 @@ export async function createMapEngine(
    */
   const lineRoots = new Map<string, SVGElement[]>();
   for (const { id } of region.lines) {
-    const all = (Array.from(doc.getElementsByClassName(id)) as SVGElement[])
-      .filter((el) => !el.classList.contains("station"));
+    const all = (Array.from(doc.getElementsByClassName(id)) as SVGElement[]).filter(
+      (el) => !el.classList.contains("station"),
+    );
     const set = new Set<Element>(all);
     lineRoots.set(
       id,
@@ -226,9 +224,7 @@ export async function createMapEngine(
     );
   }
 
-  const excludedLines = region.lines
-    .map((l) => l.id)
-    .filter((id) => !enabled.has(id));
+  const excludedLines = region.lines.map((l) => l.id).filter((id) => !enabled.has(id));
 
   let selected: string | null = null;
   let dimOpacity = sliderToOpacity(30);
@@ -254,18 +250,12 @@ export async function createMapEngine(
   const applyTransfers = () => {
     for (const station of transfers) {
       const children = Array.from(station.children) as SVGElement[];
-      const onSelected =
-        selected !== null && station.getElementsByClassName(selected).length > 0;
-      setOpacity(
-        children,
-        selected === null || onSelected ? FULL : String(dimOpacity),
-      );
+      const onSelected = selected !== null && station.getElementsByClassName(selected).length > 0;
+      setOpacity(children, selected === null || onSelected ? FULL : String(dimOpacity));
 
       if (selected !== null && onSelected && !showTransferColors) {
         setOpacity(
-          children.filter(
-            (c) => c.classList.contains("fill") && !c.classList.contains(selected!),
-          ),
+          children.filter((c) => c.classList.contains("fill") && !c.classList.contains(selected!)),
           String(dimOpacity),
         );
       }
@@ -429,7 +419,10 @@ export async function createMapEngine(
       }
       goal = camera;
       const at = performance.now();
-      trail = [...trail.filter((p) => at - p.at < 90), { at, x: camera.x, y: camera.y, k: camera.k }];
+      trail = [
+        ...trail.filter((p) => at - p.at < 90),
+        { at, x: camera.x, y: camera.y, k: camera.k },
+      ];
     })
     .on("end", (event: D3ZoomEvent<SVGSVGElement, unknown>) => {
       if (!event.sourceEvent) return;
@@ -523,8 +516,14 @@ export async function createMapEngine(
     framing = "user";
     partial = false;
     const { x, y } = centerOf(visibleArea());
-    root.transition().duration(calm.matches ? 0 : 220).call(behavior.scaleBy, factor, [x, y]);
-    const k = Math.min(behavior.scaleExtent()[1], Math.max(behavior.scaleExtent()[0], goal.k * factor));
+    root
+      .transition()
+      .duration(calm.matches ? 0 : 220)
+      .call(behavior.scaleBy, factor, [x, y]);
+    const k = Math.min(
+      behavior.scaleExtent()[1],
+      Math.max(behavior.scaleExtent()[0], goal.k * factor),
+    );
     goal = zoomIdentity
       .translate(x - ((x - goal.x) * k) / goal.k, y - ((y - goal.y) * k) / goal.k)
       .scale(k);
@@ -719,10 +718,10 @@ export async function createMapEngine(
         ],
         { duration, fill: "both" },
       );
-      circle.animate(
-        [{ opacity: view.getComputedStyle(circle).opacity }, { opacity: 0 }],
-        { duration, fill: "both" },
-      );
+      circle.animate([{ opacity: view.getComputedStyle(circle).opacity }, { opacity: 0 }], {
+        duration,
+        fill: "both",
+      });
       flight.onfinish = null;
       back.onfinish = finish;
     };
@@ -855,7 +854,9 @@ export async function createMapEngine(
             "stroke-width": 0.6,
           }),
           make("path", { d: band, fill: color }),
-          ...glass.map((g) => make("path", { d: g.path, fill: TRAIN.glassColor, opacity: g.opacity })),
+          ...glass.map((g) =>
+            make("path", { d: g.path, fill: TRAIN.glassColor, opacity: g.opacity }),
+          ),
         );
         if (i === 0 || length > TRAIN.length * scale * 4) trains.append(train);
         return { path, length, reversed, trail, train, flip: 1 };
@@ -881,8 +882,7 @@ export async function createMapEngine(
       for (const run of runs) {
         const { path, length, reversed, trail, train } = run;
         const at = t * length;
-        const pointAt = (d: number) =>
-          path.getPointAtLength(reversed ? length - d : d);
+        const pointAt = (d: number) => path.getPointAtLength(reversed ? length - d : d);
         const { x, y } = pointAt(at);
         // 차체 앞뒤 두 점을 이은 방향으로 눕힌다. 굽은 곳에서도 부드럽게 돈다.
         const reach = TRAIN.length * scale * 0.3;
@@ -997,7 +997,11 @@ export async function createMapEngine(
      */
     reveal(
       id: string,
-      { missed, color = missed ? GIVE_UP_FILL : undefined, pop }: {
+      {
+        missed,
+        color = missed ? GIVE_UP_FILL : undefined,
+        pop,
+      }: {
         missed?: boolean;
         color?: string;
         pop?: boolean;
@@ -1057,8 +1061,7 @@ export async function createMapEngine(
 
       for (const lineId of enabledLines) {
         const left = stations.filter(
-          (el) =>
-            el.classList.contains(lineId) && (only ? only.has(el.id) : !isRevealed(el)),
+          (el) => el.classList.contains(lineId) && (only ? only.has(el.id) : !isRevealed(el)),
         );
         missed[lineId] = [];
         if (left.length === 0) continue;

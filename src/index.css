@@ -101,8 +101,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui,
-    sans-serif;
+  --font-sans:
+    "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;
 
   /* iOS의 시트와 키보드가 움직이는 곡선. 아래에서 올라오는 것은 모두 이 곡선을 쓴다. */
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);

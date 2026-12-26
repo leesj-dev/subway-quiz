@@ -51,7 +51,12 @@ describe.each(REGION_IDS)("%s", (id) => {
       ]);
       expect(countStations(region, [line.id])).toBe(line.stationCount);
     }
-    expect(countStations(region, region.lines.map((l) => l.id))).toBe(stations.length);
+    expect(
+      countStations(
+        region,
+        region.lines.map((l) => l.id),
+      ),
+    ).toBe(stations.length);
   });
 });
 

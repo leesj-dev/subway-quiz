@@ -7,7 +7,7 @@ const key = (settings: GameSettings, mode: SoloMode) => SCORE_PREFIX + setupKey(
 
 export function readHighScore(settings: GameSettings, mode: SoloMode = "recall"): number {
   const raw = window.localStorage.getItem(key(settings, mode));
-  return raw ? (Number(raw) || 0) : 0;
+  return raw ? Number(raw) || 0 : 0;
 }
 
 export function writeHighScore(

@@ -235,7 +235,9 @@ const DAY = 86_400_000;
 
 /** 며칠 전인지. 일주일이 넘으면 날짜로 적는다. */
 function when(at: number) {
-  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / DAY);
+  const days = Math.round(
+    (new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / DAY,
+  );
   if (days <= 0) return "오늘";
   if (days === 1) return "어제";
   if (days < 7) return `${days}일 전`;
@@ -353,7 +355,9 @@ function Recent({ plays, onRemove }: { plays: Play[]; onRemove: (id: string) => 
                       <h3 className="font-bold tracking-tight">못 맞힌 역 {play.missed.length}</h3>
                     ) : (
                       <Empty>
-                        {play.score >= play.total ? "모두 맞혔습니다." : "못 맞힌 역이 남아 있지 않습니다."}
+                        {play.score >= play.total
+                          ? "모두 맞혔습니다."
+                          : "못 맞힌 역이 남아 있지 않습니다."}
                       </Empty>
                     )}
                     <DeletePlay play={play} onRemove={onRemove} />

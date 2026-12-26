@@ -3,11 +3,7 @@ import { flushSync } from "react-dom";
 import { Popover } from "@base-ui/react/popover";
 import { ListChecks, Settings2, SkipForward, X } from "lucide-react";
 
-import {
-  AnswerPlate,
-  type AnswerPlateHandle,
-  type Feedback,
-} from "@/components/AnswerPlate";
+import { AnswerPlate, type AnswerPlateHandle, type Feedback } from "@/components/AnswerPlate";
 import { Crumbs } from "@/components/Crumbs";
 import { LineList, LineRail, RAIL_FITS } from "@/components/LinePicker";
 import { LostNotice } from "@/components/LostNotice";
@@ -85,10 +81,7 @@ export function GameScreen({
     () => region.lines.filter((l) => settings.lines.includes(l.id)),
     [region, settings.lines],
   );
-  const total = useMemo(
-    () => countStations(region, settings.lines),
-    [region, settings.lines],
-  );
+  const total = useMemo(() => countStations(region, settings.lines), [region, settings.lines]);
 
   const [engine, setEngine] = useState<MapEngineHandle | null>(null);
   // 호선이 하나뿐이면 고를 것도 없다. 미리 골라 두고 해제도 막는다.
@@ -293,9 +286,7 @@ export function GameScreen({
   }, [award, only, settings.region, solvedByLine, solved]);
 
   // ── 종료 처리 ────────────────────────────────────────────────────────────
-  const [previousBest] = useState(() =>
-    multi || only ? null : readHighScore(settings, soloMode),
-  );
+  const [previousBest] = useState(() => (multi || only ? null : readHighScore(settings, soloMode)));
 
   // 시간이 다 됐는지. 여럿이 할 때는 막판 답안까지 모은 뒤에야 끝낸다.
   const [timeUp, setTimeUp] = useState(false);
@@ -308,9 +299,7 @@ export function GameScreen({
   const cleared = isLocate
     ? questions !== null && turn >= questions.length
     : !multi && total > 0 && solved >= total;
-  const remaining = useCountdown(timeUp || ended || cleared ? null : endsAt, () =>
-    setTimeUp(true),
-  );
+  const remaining = useCountdown(timeUp || ended || cleared ? null : endsAt, () => setTimeUp(true));
   const playing = Boolean(engine) && !timeUp && !ended && !starting && !cleared;
 
   const finish = useCallback(() => {
@@ -358,9 +347,7 @@ export function GameScreen({
       const rivals = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
       addPlay({
         // 끝난 방을 새로고침해도 같은 판인 줄 알 수 있게 방과 회차로 짓는다.
-        id: multi
-          ? `${multi.code}:${multi.round}:${multi.me.id}`
-          : crypto.randomUUID(),
+        id: multi ? `${multi.code}:${multi.round}:${multi.me.id}` : crypto.randomUUID(),
         at,
         mode: multi ? multi.settings.mode : soloMode,
         region: settings.region,
@@ -486,10 +473,7 @@ export function GameScreen({
 
       if (!selected) return;
 
-      const hit = engine.findStation(
-        resolveStationIds(region, raw, selected),
-        selected,
-      );
+      const hit = engine.findStation(resolveStationIds(region, raw, selected), selected);
       if (!hit) {
         flash({ kind: "wrong", word: raw, label: "오답" });
         return;
@@ -573,9 +557,8 @@ export function GameScreen({
         multi.players
           .map((p) => ({
             color: p.color,
-            count: multi.answers.filter(
-              (a) => a.player === p.id && a.lines.includes(line.id),
-            ).length,
+            count: multi.answers.filter((a) => a.player === p.id && a.lines.includes(line.id))
+              .length,
           }))
           .filter((share) => share.count > 0),
       ]),
@@ -660,11 +643,7 @@ export function GameScreen({
   const opponents = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
 
   return (
-    <div
-      ref={rootRef}
-      data-own-theme
-      className="fixed inset-0 overflow-hidden bg-background"
-    >
+    <div ref={rootRef} data-own-theme className="fixed inset-0 overflow-hidden bg-background">
       <h1 className="sr-only">{region.label} 지하철 게임</h1>
 
       {/* 결과 화면이 덮고 있는 동안에는 뒤의 버튼이 눌리지 않게 한다. */}
@@ -741,8 +720,7 @@ export function GameScreen({
                 style={{
                   transform: `scaleX(${timeLeft})`,
                   // 땅따먹기에서는 노선도에 칠해질 내 색. 얼마 안 남으면 시계와 함께 빨개진다.
-                  backgroundColor:
-                    multi && isTerritory && !urgent ? multi.me.color : undefined,
+                  backgroundColor: multi && isTerritory && !urgent ? multi.me.color : undefined,
                 }}
               />
             </div>
@@ -887,11 +865,7 @@ export function GameScreen({
         </MapTools>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen} title="화면 설정">
-          <ViewSettingsPanel
-            value={view}
-            hasLineMap={lineMap !== null}
-            onChange={changeView}
-          />
+          <ViewSettingsPanel value={view} hasLineMap={lineMap !== null} onChange={changeView} />
         </Sheet>
 
         {/* 묻는 동안에도 시계는 간다. 그사이 시간이 다 되면 창을 닫고 결과로 넘어간다. */}

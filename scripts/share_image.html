@@ -9,28 +9,102 @@
     <meta charset="utf-8" />
     <link rel="stylesheet" href="/src/index.css" />
     <style>
-      body { margin: 0; overflow: hidden; }
-      #share { position: relative; width: 1200px; height: 630px; overflow: hidden; }
-      #stage { position: absolute; inset: 0; background: var(--background); color: var(--foreground); mask: none !important; -webkit-mask: none !important; }
-      canvas { position: absolute; max-width: none; }
-      #air { inset: 0; width: 100%; height: 100%; }
-      #title { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
-      #controls { position: absolute; left: 600px; bottom: 0; width: 1px; height: 1px; }
-      #track { position: absolute; left: 0; right: 0; top: 282px; height: 52px; background: #14b258; box-shadow: 0 0 0 10px var(--background); }
-      #plate {
-        position: absolute; left: 50%; top: 308px; transform: translate(-50%, -50%);
-        display: grid; place-items: center; box-sizing: border-box; width: 760px; height: 324px;
-        border: 28px solid #14b258; border-radius: 999px; background: #fff;
-        box-shadow: 0 0 0 10px var(--background); color: #17191f;
+      body {
+        margin: 0;
+        overflow: hidden;
       }
-      #plate svg { display: block; width: 484px; }
-      #icon { display: none; place-items: center; width: var(--size); height: var(--size); background: #f8f9fb; }
-      #icon img { display: block; width: 100%; height: 100%; }
+      #share {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        background: var(--background);
+        color: var(--foreground);
+        mask: none !important;
+        -webkit-mask: none !important;
+      }
+      canvas {
+        position: absolute;
+        max-width: none;
+      }
+      #air {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #title {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 1px;
+      }
+      #controls {
+        position: absolute;
+        left: 600px;
+        bottom: 0;
+        width: 1px;
+        height: 1px;
+      }
+      #track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 282px;
+        height: 52px;
+        background: #14b258;
+        box-shadow: 0 0 0 10px var(--background);
+      }
+      #plate {
+        position: absolute;
+        left: 50%;
+        top: 308px;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 760px;
+        height: 324px;
+        border: 28px solid #14b258;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 0 0 10px var(--background);
+        color: #17191f;
+      }
+      #plate svg {
+        display: block;
+        width: 484px;
+      }
+      #icon {
+        display: none;
+        place-items: center;
+        width: var(--size);
+        height: var(--size);
+        background: #f8f9fb;
+      }
+      #icon img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
       /* 안드로이드가 둥글게 잘라도 역이 남게 줄이고, 노선은 양 끝까지 잇는다. */
-      :root.maskable #icon { background: linear-gradient(#14b258, #14b258) center / 100% 16.40625% no-repeat #f8f9fb; }
-      :root.maskable #icon img { width: 75%; height: 75%; }
-      :root.icon #share { display: none; }
-      :root.icon #icon { display: grid; }
+      :root.maskable #icon {
+        background: linear-gradient(#14b258, #14b258) center / 100% 16.40625% no-repeat #f8f9fb;
+      }
+      :root.maskable #icon img {
+        width: 75%;
+        height: 75%;
+      }
+      :root.icon #share {
+        display: none;
+      }
+      :root.icon #icon {
+        display: grid;
+      }
     </style>
   </head>
   <body>
@@ -56,12 +130,15 @@
       if (kind) {
         document.documentElement.classList.add("icon", kind);
         document.documentElement.style.setProperty("--size", `${size}px`);
-      }
-      else {
+      } else {
         createRoot(document.getElementById("plate")).render(createElement(TitleMark));
-        const [stage, ground, air, title, controls] = ["stage", "ground", "air", "title", "controls"].map(
-          (id) => document.getElementById(id),
-        );
+        const [stage, ground, air, title, controls] = [
+          "stage",
+          "ground",
+          "air",
+          "title",
+          "controls",
+        ].map((id) => document.getElementById(id));
         createHomeScene(stage, ground, air, { title, controls }).show("seoul");
       }
     </script>

@@ -169,10 +169,7 @@ function buildScene(id: RegionId, doc: Document): Scene {
       let nearest = "";
       let best = Infinity;
       for (const [name, label] of labels) {
-        const gap = Math.hypot(
-          label.x - mark.x,
-          (label.y - mark.y) * (label.centered ? 1 : 1.6),
-        );
+        const gap = Math.hypot(label.x - mark.x, (label.y - mark.y) * (label.centered ? 1 : 1.6));
         if (gap < best) [nearest, best] = [name, gap];
       }
       const station: Station = {
@@ -199,7 +196,9 @@ function buildScene(id: RegionId, doc: Document): Scene {
       const spans = [...text.querySelectorAll("tspan")];
       return spans.length > 0 ? spans : [text];
     });
-    const rows = texts.map((text) => text.textContent?.trim() ?? "").filter((row) => /[^·]/.test(row));
+    const rows = texts
+      .map((text) => text.textContent?.trim() ?? "")
+      .filter((row) => /[^·]/.test(row));
     badges.push({
       ...readShape(body),
       color: colors.get(lineOf(group)[0]) ?? "#888",
@@ -421,11 +420,7 @@ export function createHomeScene(
     const q = project(p);
     const margin = TRAIN.length * trainSize() * lens.zoom * q.scale * 0.7;
     return (
-      q.ahead &&
-      q.x > -margin &&
-      q.x < width + margin &&
-      q.y > -margin &&
-      q.y < height + margin
+      q.ahead && q.x > -margin && q.x < width + margin && q.y > -margin && q.y < height + margin
     );
   }
 
@@ -462,8 +457,7 @@ export function createHomeScene(
       const back = Math.min(room, Math.random() * 60);
       const place = (at - direction * back + track.length) % track.length;
       const taken = trains.some(
-        (other) =>
-          other !== train && other.track === track && Math.abs(other.at - place) < HEADWAY,
+        (other) => other !== train && other.track === track && Math.abs(other.at - place) < HEADWAY,
       );
       if (taken) continue;
       Object.assign(train, {

@@ -146,12 +146,7 @@ export const configureMatch = (code: string, me: Identity, settings: MatchSettin
     ...rules(settings),
   });
 
-export const startMatch = (
-  code: string,
-  me: Identity,
-  settings: MatchSettings,
-  total: number,
-) =>
+export const startMatch = (code: string, me: Identity, settings: MatchSettings, total: number) =>
   snapshot("match_start", {
     p_code: code,
     ...who(me),

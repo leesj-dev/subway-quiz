@@ -248,14 +248,11 @@ export class MatchSession {
 
     const pending = this.outbox.filter((a) => a.round === s.round);
     const answers = [...s.answers, ...this.fresh, ...pending].filter(
-      (a, i, all) =>
-        all.findIndex((b) => b.station === a.station && b.player === a.player) === i,
+      (a, i, all) => all.findIndex((b) => b.station === a.station && b.player === a.player) === i,
     );
     const territory = s.settings.mode === "territory";
     const scoreOf = (p: MatchPlayer) =>
-      territory || p.id === this.me.id
-        ? answers.filter((a) => a.player === p.id).length
-        : p.score;
+      territory || p.id === this.me.id ? answers.filter((a) => a.player === p.id).length : p.score;
     const isHost = s.hostId === this.me.id;
     if (!isHost) this.draft = null;
 
@@ -407,9 +404,7 @@ export class MatchSession {
       this.snapshot = {
         ...s,
         players: s.players.map((p) =>
-          p.id === answer.player
-            ? { ...p, score: Math.max(p.score, answer.score ?? 0) }
-            : p,
+          p.id === answer.player ? { ...p, score: Math.max(p.score, answer.score ?? 0) } : p,
         ),
       };
     }

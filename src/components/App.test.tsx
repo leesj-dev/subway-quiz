@@ -67,9 +67,15 @@ beforeEach(() => {
   server.leaveMatch.mockReset().mockResolvedValue(null);
   server.joinMatch.mockReset().mockImplementation(async () => lobby());
   server.kickPlayer.mockReset().mockImplementation(async () => lobby());
-  server.setMatchPublic.mockReset().mockImplementation(async () => ({ ...lobby(), isPublic: true }));
+  server.setMatchPublic
+    .mockReset()
+    .mockImplementation(async () => ({ ...lobby(), isPublic: true }));
   server.listMatches.mockReset().mockResolvedValue([]);
-  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
   vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
 });
 afterEach(() => {
@@ -111,7 +117,15 @@ test("다른 방의 초대 링크를 열면 하던 방으로 돌아가지 않는
 
 test("공개방 목록에서 누른 방에 들어간다", async () => {
   server.listMatches.mockResolvedValue([
-    { code: "QWERTY", mode: "versus", region: "daejeon", lines: ["1호선"], minutes: 3, host: "철수", players: 2 },
+    {
+      code: "QWERTY",
+      mode: "versus",
+      region: "daejeon",
+      lines: ["1호선"],
+      minutes: 3,
+      host: "철수",
+      players: 2,
+    },
   ]);
   await openApp("/multi");
   await act(async () => void fireEvent.click(await screen.findByText("철수")));

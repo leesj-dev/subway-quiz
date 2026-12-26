@@ -35,7 +35,10 @@ beforeEach(() => {
   client.auth.exchangeCodeForSession.mockResolvedValue({ error: null });
   client.auth.getSession.mockResolvedValue({ data: { session } });
   client.auth.signOut.mockResolvedValue({ error: null });
-  client.rpc.mockResolvedValue({ data: { scores: { "busan:1:5": 9 }, badges: {}, plays: [], cursor: 0, more: false }, error: null });
+  client.rpc.mockResolvedValue({
+    data: { scores: { "busan:1:5": 9 }, badges: {}, plays: [], cursor: 0, more: false },
+    error: null,
+  });
 });
 
 test("방 초대 링크의 ?code=는 로그인으로 읽지 않고, 로그인한 적이 없으면 서버를 부르지 않는다", async () => {
@@ -97,7 +100,10 @@ test("판 기록은 새로 한 것만 올리고, 받던 데부터 이어 받는�
   client.rpc.mockResolvedValue({ data: { ...reply, plays: [], cursor: 9 }, error: null });
   const account = await start("/");
   const sent = () => client.rpc.mock.calls.map(([, args]) => [args.p_plays.length, args.p_since]);
-  expect(sent()).toEqual([[1, 0], [0, 7]]);
+  expect(sent()).toEqual([
+    [1, 0],
+    [0, 7],
+  ]);
   const { readPlays } = await import("./plays");
   expect(readPlays().map(({ id }) => id)).toEqual(["other", "mine"]);
 

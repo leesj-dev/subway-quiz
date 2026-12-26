@@ -166,11 +166,7 @@ export function ResultScreen({
     ) : null;
 
   const showMapButton = (line: string | null) => (
-    <Button
-      variant="secondary"
-      className="shrink-0"
-      onClick={() => onShowMap(line)}
-    >
+    <Button variant="secondary" className="shrink-0" onClick={() => onShowMap(line)}>
       <MapIcon />
       노선도 보기
     </Button>
@@ -249,7 +245,11 @@ export function ResultScreen({
 
         <section className="-mx-2 mt-5 pb-4 lg:mx-0 lg:mt-0 lg:flex lg:min-h-0 lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-6 lg:pb-0">
           <ul
-            style={{ "--rows": lines.length > 12 ? Math.ceil(lines.length / 2) : lines.length } as React.CSSProperties}
+            style={
+              {
+                "--rows": lines.length > 12 ? Math.ceil(lines.length / 2) : lines.length,
+              } as React.CSSProperties
+            }
             className="flex flex-col gap-0.5 lg:grid lg:shrink-0 lg:auto-cols-fr lg:grid-flow-col lg:grid-rows-[repeat(var(--rows),auto)] lg:gap-x-4"
           >
             {lines.map((line, i) => {
@@ -392,10 +392,7 @@ function Shares({
       style={{ width: `${(taken / total) * 100}%`, ...style }}
     >
       {shares.map((share) => (
-        <span
-          key={share.color}
-          style={{ flexGrow: share.count, backgroundColor: share.color }}
-        />
+        <span key={share.color} style={{ flexGrow: share.count, backgroundColor: share.color }} />
       ))}
     </span>
   );

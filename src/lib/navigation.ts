@@ -18,8 +18,7 @@ const listeners = new Set<() => void>();
 /** 뒤로 가기를 가로채는 화면들. 마지막에 등록한 쪽이 받는다. */
 const guards: (() => void)[] = [];
 
-export const toPath = (pathname: string): Path =>
-  PATHS.find((path) => path === pathname) ?? "/";
+export const toPath = (pathname: string): Path => PATHS.find((path) => path === pathname) ?? "/";
 
 /** 방 주소에 적힌 코드. 내 기록 화면의 ?code=는 구글 로그인에서 돌아온 것이라 읽지 않는다. */
 export const getRoomCode = () =>

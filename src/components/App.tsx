@@ -71,7 +71,13 @@ export function App() {
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const { match, closed, kicked, connected, error: matchError } = useSyncExternalStore(
+  const {
+    match,
+    closed,
+    kicked,
+    connected,
+    error: matchError,
+  } = useSyncExternalStore(
     session?.subscribe ?? noSubscribe,
     session?.getState ?? (() => NO_MATCH),
   );
@@ -125,9 +131,7 @@ export function App() {
   // ── 방에 들어가 있는 동안 ────────────────────────────────────────────────
   if (session) {
     if (closed) {
-      return (
-        <Notice title={kicked ? "방장이 내보냈습니다" : "종료된 방입니다"} onHome={exit} />
-      );
+      return <Notice title={kicked ? "방장이 내보냈습니다" : "종료된 방입니다"} onHome={exit} />;
     }
     if (!match) return <Waiting />;
 

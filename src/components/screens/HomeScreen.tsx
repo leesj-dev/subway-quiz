@@ -167,7 +167,11 @@ function RegionLine({
               {label}
             </span>
             <span className="tnum text-xs text-muted-foreground">
-              {countStations(REGIONS[id], lines.map((l) => l.id))}역
+              {countStations(
+                REGIONS[id],
+                lines.map((l) => l.id),
+              )}
+              역
             </span>
           </button>
         );

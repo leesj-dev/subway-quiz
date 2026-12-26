@@ -1,6 +1,13 @@
 import { beforeEach, expect, test } from "vitest";
 
-import { BADGE_COUNT, BADGE_GROUPS, badgeOf, solvedBadges, streakBadges, winBadges } from "./badges";
+import {
+  BADGE_COUNT,
+  BADGE_GROUPS,
+  badgeOf,
+  solvedBadges,
+  streakBadges,
+  winBadges,
+} from "./badges";
 import { addBadges, clearProgress, mergeProgress, readProgress } from "./progress";
 import { REGIONS } from "./regions";
 
@@ -60,7 +67,10 @@ test("서버의 기록과 합칠 때 높은 점수와 먼저 얻은 배지를 �
   localStorage.setItem("sq:hs:busan:1:5", "10");
   localStorage.setItem("sq:hs:busan:2:5", "3");
   localStorage.setItem("sq:badges", JSON.stringify({ a: 200, mine: 5 }));
-  mergeProgress({ scores: { "busan:1:5": 7, "busan:2:5": 9, "x:1:1": 4 }, badges: { a: 100, b: 1 } });
+  mergeProgress({
+    scores: { "busan:1:5": 7, "busan:2:5": 9, "x:1:1": 4 },
+    badges: { a: 100, b: 1 },
+  });
   expect(readProgress()).toEqual({
     scores: { "busan:1:5": 10, "busan:2:5": 9, "x:1:1": 4 },
     badges: { a: 100, b: 1, mine: 5 },

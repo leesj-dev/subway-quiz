@@ -22,15 +22,7 @@ const dayOf = (at: number) =>
  * 가로는 날짜가 아니라 판의 순서다. 하루에 몰아서 하는 게임이라 날짜로 놓으면
  * 점이 한곳에 뭉친다.
  */
-export function ScoreChart({
-  plays,
-  best,
-  total,
-}: {
-  plays: Play[];
-  best: number;
-  total: number;
-}) {
+export function ScoreChart({ plays, best, total }: { plays: Play[]; best: number; total: number }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -106,7 +98,13 @@ export function ScoreChart({
           >
             {ticks.map((tick) => (
               <g key={tick}>
-                <line x1={PAD.left} x2={right} y1={y(tick)} y2={y(tick)} className="stroke-border" />
+                <line
+                  x1={PAD.left}
+                  x2={right}
+                  y1={y(tick)}
+                  y2={y(tick)}
+                  className="stroke-border"
+                />
                 <text
                   x={PAD.left - 8}
                   y={y(tick)}
@@ -127,7 +125,13 @@ export function ScoreChart({
                 className="stroke-muted-foreground"
               />
             ) : null}
-            <path d={line} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-foreground" />
+            <path
+              d={line}
+              fill="none"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              className="stroke-foreground"
+            />
             {plays.map((play, i) => (
               <circle
                 key={play.id}
@@ -137,7 +141,9 @@ export function ScoreChart({
                 strokeWidth={dense ? 0 : 2}
                 className={cn(
                   "stroke-card",
-                  bests[i].record ? "fill-foreground" : "fill-[color-mix(in_oklab,var(--muted-foreground)_60%,var(--card))]",
+                  bests[i].record
+                    ? "fill-foreground"
+                    : "fill-[color-mix(in_oklab,var(--muted-foreground)_60%,var(--card))]",
                 )}
               />
             ))}

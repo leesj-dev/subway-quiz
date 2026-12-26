@@ -60,7 +60,8 @@ export function ShareSheet({
       await navigator.share({ files: [ready.file] });
     } catch (e) {
       // 공유 창을 그냥 닫은 것은 오류가 아니다.
-      if ((e as Error).name !== "AbortError") setError("공유하지 못했습니다. 이미지를 저장해 주세요.");
+      if ((e as Error).name !== "AbortError")
+        setError("공유하지 못했습니다. 이미지를 저장해 주세요.");
     }
   };
 

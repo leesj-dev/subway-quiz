@@ -59,7 +59,9 @@ function write(plays: Stored[]) {
   const kept = plays.sort((a, b) => a.at - b.at).slice(-PLAYS_KEPT);
   // 저장 공간이 모자라면 오래된 판의 못 맞힌 역부터 비운다. 점수와 시각은 남는다.
   for (let bare = 0; ; bare = Math.min(kept.length, bare + Math.ceil(kept.length / 4))) {
-    const slim = kept.map((play, i) => (i < bare && !isRemoved(play) ? { ...play, missed: [] } : play));
+    const slim = kept.map((play, i) =>
+      i < bare && !isRemoved(play) ? { ...play, missed: [] } : play,
+    );
     try {
       window.localStorage.setItem(PLAYS_KEY, JSON.stringify(slim));
       return;

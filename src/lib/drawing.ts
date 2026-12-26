@@ -19,5 +19,4 @@ export function loadDrawing(id: RegionId) {
 }
 
 /** 요소에 붙은 호선 이름들. 첫 class는 종류(line, fill, station)라 뺀다. */
-export const lineOf = (el: Element) =>
-  (el.getAttribute("class") ?? "").split(" ").slice(1);
+export const lineOf = (el: Element) => (el.getAttribute("class") ?? "").split(" ").slice(1);

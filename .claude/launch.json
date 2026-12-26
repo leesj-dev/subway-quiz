@@ -11,15 +11,7 @@
     {
       "name": "phone",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "--",
-        "--host",
-        "--port",
-        "4173",
-        "--strictPort"
-      ],
+      "runtimeArgs": ["run", "preview", "--", "--host", "--port", "4173", "--strictPort"],
       "port": 4173
     }
   ]

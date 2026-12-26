@@ -82,12 +82,7 @@ export function LineOptions({
       </div>
 
       {/* 동그라미 사이의 틈까지 버튼이라 촘촘해도 잘못 누르지 않는다. */}
-      <div
-        className={cn(
-          "-mx-1",
-          lines.length > 8 ? "grid grid-cols-8" : "flex",
-        )}
-      >
+      <div className={cn("-mx-1", lines.length > 8 ? "grid grid-cols-8" : "flex")}>
         {lines.map((line) => {
           const on = settings.lines.includes(line.id);
           return (
@@ -130,9 +125,7 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
   const setMinutes = (value: number, pressed = false) => {
     const next = Math.min(maxMinutes, Math.max(1, value));
     setRoll(
-      pressed && next !== minutes
-        ? { from: minutes, to: next, id: (roll?.id ?? 0) + 1 }
-        : null,
+      pressed && next !== minutes ? { from: minutes, to: next, id: (roll?.id ?? 0) + 1 } : null,
     );
     onChange({ ...settings, minutes: next });
   };
@@ -151,8 +144,10 @@ export function RuleOptions({ settings, onChange, readOnly }: OptionProps) {
             onValueChange={(value, { reason }) => {
               if (value === null) return;
               // 버튼은 자주 쓰는 값들 사이를 오간다. 1분씩 맞추려면 숫자를 직접 적는다.
-              if (reason === "increment-press") setMinutes(stepMinutes(settings.region, minutes, 1), true);
-              else if (reason === "decrement-press") setMinutes(stepMinutes(settings.region, minutes, -1), true);
+              if (reason === "increment-press")
+                setMinutes(stepMinutes(settings.region, minutes, 1), true);
+              else if (reason === "decrement-press")
+                setMinutes(stepMinutes(settings.region, minutes, -1), true);
               else setMinutes(Math.round(value));
             }}
           >

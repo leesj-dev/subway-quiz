@@ -103,19 +103,13 @@ export function SubwayMap({
   }, []);
 
   return (
-    <div
-      ref={wrapRef}
-      className={cn("overflow-hidden", className)}
-    >
+    <div ref={wrapRef} className={cn("overflow-hidden", className)}>
       <object
         ref={objectRef}
         data={mapUrl}
         type="image/svg+xml"
         aria-label={`${region.label} 도시철도 노선도`}
-        className={cn(
-          "block size-full transition-opacity duration-300",
-          !loaded && "opacity-0",
-        )}
+        className={cn("block size-full transition-opacity duration-300", !loaded && "opacity-0")}
       />
 
       {!loaded ? (

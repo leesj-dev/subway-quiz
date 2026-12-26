@@ -3,10 +3,7 @@ import { countStations, REGIONS, type RegionId } from "@/lib/regions";
 /** 방장이 고르는 멀티플레이 규칙. */
 export type MultiMode = "territory" | "versus";
 
-export const MULTI_MODE_INFO: Record<
-  MultiMode,
-  { label: string; blurb: string }
-> = {
+export const MULTI_MODE_INFO: Record<MultiMode, { label: string; blurb: string }> = {
   territory: {
     label: "땅따먹기",
     blurb: "역 이름을 먼저 입력한 사람이 그 역을 차지합니다.",

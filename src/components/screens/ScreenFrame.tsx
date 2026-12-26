@@ -82,9 +82,7 @@ export function PreviewArea({ children }: { children: React.ReactNode }) {
     <div className="relative my-4 flex-1 lg:my-0 lg:h-[82svh] lg:flex-none">
       {/* 높이가 정해진 상자라야 높이 조건이 먹는다. */}
       <div className="absolute inset-0 [container-type:size]">
-        <div className="hidden size-full [@container_(min-height:110px)]:block">
-          {children}
-        </div>
+        <div className="hidden size-full [@container_(min-height:110px)]:block">{children}</div>
       </div>
     </div>
   );

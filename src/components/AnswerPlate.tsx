@@ -76,10 +76,7 @@ export function AnswerPlate({
       setFeedback(next);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setFeedback(null), SHOW_MS);
-      if (
-        next.kind === "wrong" &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
+      if (next.kind === "wrong" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         plateRef.current?.animate(
           [0, -8, 7, -5, 3, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })),
           { duration: 320, easing: "ease-out" },
@@ -258,9 +255,7 @@ export function AnswerPlate({
       </form>
 
       <span role="status" className="sr-only">
-        {shown
-          ? `${shown.word} ${shown.label ?? (shown.kind === "correct" ? "정답" : "")}`
-          : ""}
+        {shown ? `${shown.word} ${shown.label ?? (shown.kind === "correct" ? "정답" : "")}` : ""}
       </span>
     </div>
   );

@@ -26,9 +26,7 @@ test("별칭도 정답으로 받는다", () => {
 
 test("결과에는 물어본 노선만, 물어본 역 수로 나온다", () => {
   const asked = [{ lines: ["1호선", "2호선"] }, { lines: ["2호선"] }];
-  expect(
-    askedLines(REGIONS.busan.lines, asked).map((l) => [l.id, l.stationCount]),
-  ).toEqual([
+  expect(askedLines(REGIONS.busan.lines, asked).map((l) => [l.id, l.stationCount])).toEqual([
     ["1호선", 1],
     ["2호선", 2],
   ]);
