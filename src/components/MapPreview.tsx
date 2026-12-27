@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { lineOf, loadDrawing } from "@/lib/drawing";
 import { REGIONS, type RegionId } from "@/lib/regions";
@@ -10,7 +10,7 @@ type Drawing = {
   size: number;
   paths: { line: string; d: string; thin: boolean }[];
   transfers: { lines: string[]; shapes: Shape[] }[];
-  marks: string[];
+  marks: string;
 };
 
 /** 환승역 표시의 한 조각. line이 있으면 그 호선의 색 점이다. */
@@ -44,7 +44,7 @@ function readShape(el: Element): Shape {
  * 켠 노선만 진하게 보이는 노선도. 역 눈금은 설정에 따라 표시한다.
  * 노선은 환승역 표시 밑에서 서로 떨어져 끝나므로, 표시가 없으면 끊겨 보인다.
  */
-export const MapPreview = memo(function MapPreview({
+export function MapPreview({
   region,
   lines,
   showMarks = false,
@@ -55,6 +55,7 @@ export const MapPreview = memo(function MapPreview({
   showMarks?: boolean;
   className?: string;
 }) {
+  const marksId = useId();
   const [drawing, setDrawing] = useState<Drawing | null>(null);
 
   useEffect(() => {
@@ -75,9 +76,10 @@ export const MapPreview = memo(function MapPreview({
           const shapes = [...group.children].map(readShape);
           return { shapes, lines: shapes.flatMap(({ line }) => line ?? []) };
         });
-        const marks = [...doc.querySelectorAll("#marks .mark")].map(
-          (mark) => mark.getAttribute("d") ?? "",
-        );
+        // 각 눈금은 절대 좌표 M으로 시작하므로 하나의 경로로 합칠 수 있다.
+        const marks = [...doc.querySelectorAll("#marks .mark")]
+          .map((mark) => mark.getAttribute("d"))
+          .join(" ");
         setDrawing({ region, viewBox, size: Math.max(width, height), paths, transfers, marks });
       })
       // 꾸밈일 뿐이라 받지 못해도 설정은 그대로 할 수 있다.
@@ -116,7 +118,21 @@ export const MapPreview = memo(function MapPreview({
         />
       ))}
       <g className="animate-appear">
-        {showMarks && drawing.marks.map((d, i) => <path key={i} d={d} fill="#fff" />)}
+        {/* 원본 눈금에는 호선 정보가 없다. 선택한 선로와 겹치는 부분만 칠한다. */}
+        {showMarks && lines.length > 0 && (
+          <>
+            <clipPath id={marksId}>
+              <path d={drawing.marks} />
+            </clipPath>
+            <g clipPath={`url(#${marksId})`} stroke="#fff">
+              {drawing.paths.map(({ line, d, thin }, i) =>
+                lines.includes(line) ? (
+                  <path key={i} d={d} strokeWidth={thin ? 2.4 : 4.8} />
+                ) : null,
+              )}
+            </g>
+          </>
+        )}
         {drawing.transfers.map((transfer, i) => (
           <g
             key={i}
@@ -144,4 +160,4 @@ export const MapPreview = memo(function MapPreview({
       </g>
     </svg>
   );
-});
+}

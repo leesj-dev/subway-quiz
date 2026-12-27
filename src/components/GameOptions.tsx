@@ -96,11 +96,11 @@ export function LineOptions({
               disabled={readOnly || single}
               onClick={() => pick(line.id)}
               className={cn(
-                "touch-manipulation rounded-full p-1 transition-opacity duration-150 enabled:active:opacity-70",
+                "touch-manipulation rounded-full p-1 transition-[filter,opacity] duration-150 enabled:active:brightness-90",
                 // 좁으면 동그라미를 줄여서라도 한 줄에 둔다.
                 lines.length <= 8 && "max-w-12 min-w-0 flex-1",
                 on
-                  ? "enabled:hover:opacity-80"
+                  ? "enabled:hover:brightness-90"
                   : "opacity-28 grayscale enabled:hover:opacity-45",
               )}
             >
