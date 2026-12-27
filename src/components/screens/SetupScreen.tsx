@@ -36,7 +36,12 @@ export function SetupScreen({
       onBack={onBack}
       aside={
         <PreviewArea>
-          <MapPreview region={settings.region} lines={settings.lines} className="size-full" />
+          <MapPreview
+            region={settings.region}
+            lines={settings.lines}
+            showMarks={settings.showMarks}
+            className="size-full"
+          />
         </PreviewArea>
       }
       footer={

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import { lineOf, loadDrawing } from "@/lib/drawing";
 import { REGIONS, type RegionId } from "@/lib/regions";
@@ -10,6 +10,7 @@ type Drawing = {
   size: number;
   paths: { line: string; d: string; thin: boolean }[];
   transfers: { lines: string[]; shapes: Shape[] }[];
+  marks: string[];
 };
 
 /** 환승역 표시의 한 조각. line이 있으면 그 호선의 색 점이다. */
@@ -40,16 +41,18 @@ function readShape(el: Element): Shape {
 }
 
 /**
- * 켠 노선만 진하게 보이는 노선도. 역은 환승역만 그린다.
+ * 켠 노선만 진하게 보이는 노선도. 역 눈금은 설정에 따라 표시한다.
  * 노선은 환승역 표시 밑에서 서로 떨어져 끝나므로, 표시가 없으면 끊겨 보인다.
  */
-export function MapPreview({
+export const MapPreview = memo(function MapPreview({
   region,
   lines,
+  showMarks = false,
   className,
 }: {
   region: RegionId;
   lines: readonly string[];
+  showMarks?: boolean;
   className?: string;
 }) {
   const [drawing, setDrawing] = useState<Drawing | null>(null);
@@ -72,7 +75,10 @@ export function MapPreview({
           const shapes = [...group.children].map(readShape);
           return { shapes, lines: shapes.flatMap(({ line }) => line ?? []) };
         });
-        setDrawing({ region, viewBox, size: Math.max(width, height), paths, transfers });
+        const marks = [...doc.querySelectorAll("#marks .mark")].map(
+          (mark) => mark.getAttribute("d") ?? "",
+        );
+        setDrawing({ region, viewBox, size: Math.max(width, height), paths, transfers, marks });
       })
       // 꾸밈일 뿐이라 받지 못해도 설정은 그대로 할 수 있다.
       .catch(() => {});
@@ -110,6 +116,7 @@ export function MapPreview({
         />
       ))}
       <g className="animate-appear">
+        {showMarks && drawing.marks.map((d, i) => <path key={i} d={d} fill="#fff" />)}
         {drawing.transfers.map((transfer, i) => (
           <g
             key={i}
@@ -137,4 +144,4 @@ export function MapPreview({
       </g>
     </svg>
   );
-}
+});
