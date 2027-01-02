@@ -27,55 +27,55 @@
         <svg class="circle 1호선" x="122.38" y="12" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#D93F5C" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m14.49,17.52h-1.92v-7.38h-.05l-2.11,1.32v-1.69l2.27-1.45h1.8v9.19Z"/></svg>
     </g>
     <g id="marks">
-        <circle class="mark" cx="36.38" cy="49.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="71.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="93.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="115.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="137.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="159.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="181.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="203.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="225.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="247.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="269.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="291.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="313.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="335.5" r="2.7"/>
-        <circle class="mark" cx="36.38" cy="401.5" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="49.5" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="72.88" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="96.25" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="119.62" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="143" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="166.38" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="189.75" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="213.12" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="236.5" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="259.88" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="283.25" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="306.62" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="330" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="353.38" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="400.12" r="2.7"/>
-        <circle class="mark" cx="132.38" cy="423.5" r="2.7"/>
+        <circle class="mark" data-station="설화명곡" cx="36.38" cy="49.5" r="2.7"/>
+        <circle class="mark" data-station="화원" cx="36.38" cy="71.5" r="2.7"/>
+        <circle class="mark" data-station="대곡" cx="36.38" cy="93.5" r="2.7"/>
+        <circle class="mark" data-station="진천" cx="36.38" cy="115.5" r="2.7"/>
+        <circle class="mark" data-station="월배" cx="36.38" cy="137.5" r="2.7"/>
+        <circle class="mark" data-station="상인" cx="36.38" cy="159.5" r="2.7"/>
+        <circle class="mark" data-station="월촌" cx="36.38" cy="181.5" r="2.7"/>
+        <circle class="mark" data-station="송현" cx="36.38" cy="203.5" r="2.7"/>
+        <circle class="mark" data-station="서부정류장" cx="36.38" cy="225.5" r="2.7"/>
+        <circle class="mark" data-station="대명" cx="36.38" cy="247.5" r="2.7"/>
+        <circle class="mark" data-station="안지랑" cx="36.38" cy="269.5" r="2.7"/>
+        <circle class="mark" data-station="현충로" cx="36.38" cy="291.5" r="2.7"/>
+        <circle class="mark" data-station="영대병원" cx="36.38" cy="313.5" r="2.7"/>
+        <circle class="mark" data-station="교대" cx="36.38" cy="335.5" r="2.7"/>
+        <circle class="mark" data-station="중앙로" cx="36.38" cy="401.5" r="2.7"/>
+        <circle class="mark" data-station="하양" cx="132.38" cy="49.5" r="2.7"/>
+        <circle class="mark" data-station="부호" cx="132.38" cy="72.88" r="2.7"/>
+        <circle class="mark" data-station="대구한의대병원" cx="132.38" cy="96.25" r="2.7"/>
+        <circle class="mark" data-station="안심" cx="132.38" cy="119.62" r="2.7"/>
+        <circle class="mark" data-station="각산" cx="132.38" cy="143" r="2.7"/>
+        <circle class="mark" data-station="반야월" cx="132.38" cy="166.38" r="2.7"/>
+        <circle class="mark" data-station="신기" cx="132.38" cy="189.75" r="2.7"/>
+        <circle class="mark" data-station="율하" cx="132.38" cy="213.12" r="2.7"/>
+        <circle class="mark" data-station="용계" cx="132.38" cy="236.5" r="2.7"/>
+        <circle class="mark" data-station="방촌" cx="132.38" cy="259.88" r="2.7"/>
+        <circle class="mark" data-station="해안" cx="132.38" cy="283.25" r="2.7"/>
+        <circle class="mark" data-station="동촌" cx="132.38" cy="306.62" r="2.7"/>
+        <circle class="mark" data-station="아양교" cx="132.38" cy="330" r="2.7"/>
+        <circle class="mark" data-station="동구청" cx="132.38" cy="353.38" r="2.7"/>
+        <circle class="mark" data-station="신천" cx="132.38" cy="400.12" r="2.7"/>
+        <circle class="mark" data-station="칠성시장" cx="132.38" cy="423.5" r="2.7"/>
     </g>
     <g id="transfers">
-        <g id="환승역_명덕" class="transfer">
+        <g class="transfer" data-station="명덕">
             <g class="fill 3호선"><rect x="19.48" y="352.8" width="9.4" height="9.4" rx="4.7"/><text x="24.18" y="359.85" fill="#1d1d1f">3</text></g>
             <circle class="transferFill" cx="36.38" cy="357.5" r="3.9"/>
             <circle class="transferBorder 1호선" cx="36.38" cy="357.5" r="3.9"/>
         </g>
-        <g id="환승역_반월당" class="transfer">
+        <g class="transfer" data-station="반월당">
             <g class="fill 2호선"><rect x="19.48" y="374.8" width="9.4" height="9.4" rx="4.7"/><text x="24.18" y="381.85" fill="#ffffff">2</text></g>
             <circle class="transferFill" cx="36.38" cy="379.5" r="3.9"/>
             <circle class="transferBorder 1호선" cx="36.38" cy="379.5" r="3.9"/>
         </g>
-        <g id="환승역_대구역" class="transfer">
+        <g class="transfer" data-station="대구역">
             <g class="fill 대경선"><rect x="12" y="418.8" width="16.88" height="9.4" rx="4.7"/><text x="20.44" y="425.85" fill="#ffffff">대경</text></g>
             <circle class="transferFill" cx="36.38" cy="423.5" r="3.9"/>
             <circle class="transferBorder 1호선" cx="36.38" cy="423.5" r="3.9"/>
         </g>
-        <g id="환승역_동대구역" class="transfer">
+        <g class="transfer" data-station="동대구역">
             <g class="fill 대경선"><rect x="108" y="372.05" width="16.88" height="9.4" rx="4.7"/><text x="116.44" y="379.1" fill="#ffffff">대경</text></g>
             <circle class="transferFill" cx="132.38" cy="376.75" r="3.9"/>
             <circle class="transferBorder 1호선" cx="132.38" cy="376.75" r="3.9"/>
@@ -97,9 +97,9 @@
         <text id="영대병원" class="station 1호선" transform="translate(45.88 316.9)" visibility="hidden">영대병원</text>
         <text id="교대" class="station 1호선" transform="translate(45.88 338.9)" visibility="hidden">교대</text>
         <text id="명덕" class="station 1호선 3호선" transform="translate(45.88 360.9)" visibility="hidden">명덕</text>
-        <text id="반월당" class="station 2호선 1호선" transform="translate(45.88 382.9)" visibility="hidden">반월당</text>
+        <text id="반월당" class="station 1호선 2호선" transform="translate(45.88 382.9)" visibility="hidden">반월당</text>
         <text id="중앙로" class="station 1호선" transform="translate(45.88 404.9)" visibility="hidden">중앙로</text>
-        <text id="대구역" class="station 대경선 1호선" transform="translate(45.88 426.9)" visibility="hidden">대구역</text>
+        <text id="대구역" class="station 1호선 대경선" transform="translate(45.88 426.9)" visibility="hidden">대구역</text>
         <text id="하양" class="station 1호선" transform="translate(141.88 52.9)" visibility="hidden">하양</text>
         <text id="부호" class="station 1호선" transform="translate(141.88 76.28)" visibility="hidden">부호</text>
         <text id="대구한의대병원" class="station 1호선" transform="translate(141.88 99.65)" visibility="hidden">대구한의대병원</text>

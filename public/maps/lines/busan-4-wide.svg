@@ -26,26 +26,26 @@
         <svg class="circle 4호선" x="540.1" y="127.85" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#426FB5" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#ffffff" d="m9.15,14.39l3.88-6.06h2.4v6.03h1.17v1.54h-1.17v1.62h-1.82v-1.62h-4.47v-1.51Zm4.49-.03v-3.94h-.09l-2.48,3.86v.08h2.56Z"/></svg>
     </g>
     <g id="marks">
-        <circle class="mark" cx="124.39" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="160.31" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="196.24" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="232.16" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="268.09" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="304.01" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="339.94" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="375.86" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="411.79" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="447.71" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="483.64" cy="137.85" r="2.7"/>
-        <circle class="mark" cx="519.56" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="수안" cx="124.39" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="낙민" cx="160.31" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="충렬사" cx="196.24" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="명장" cx="232.16" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="서동" cx="268.09" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="금사" cx="304.01" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="반여농산물시장" cx="339.94" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="석대" cx="375.86" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="영산대" cx="411.79" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="윗반송" cx="447.71" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="고촌" cx="483.64" cy="137.85" r="2.7"/>
+        <circle class="mark" data-station="안평" cx="519.56" cy="137.85" r="2.7"/>
     </g>
     <g id="transfers">
-        <g id="환승역_미남" class="transfer">
+        <g class="transfer" data-station="미남">
             <g class="fill 3호선"><rect x="47.84" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="52.54" y="128" fill="#1d1d1f">3</text></g>
             <circle class="transferFill" cx="52.54" cy="137.85" r="3.9"/>
             <circle class="transferBorder 4호선" cx="52.54" cy="137.85" r="3.9"/>
         </g>
-        <g id="환승역_동래" class="transfer">
+        <g class="transfer" data-station="동래">
             <g class="fill 1호선"><rect x="83.76" y="120.95" width="9.4" height="9.4" rx="4.7"/><text x="88.46" y="128" fill="#ffffff">1</text></g>
             <circle class="transferFill" cx="88.46" cy="137.85" r="3.9"/>
             <circle class="transferBorder 4호선" cx="88.46" cy="137.85" r="3.9"/>

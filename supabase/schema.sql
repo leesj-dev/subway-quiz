@@ -1,4 +1,4 @@
--- 빈 DB에 한 번 적용하는 전체 스키마.
+-- 빈 DB에 한 번 적용하는 전체 스키마. 이어서 stations.sql을 적용해야 방에서 게임을 할 수 있다.
 --
 -- 표는 밖에서 읽지도 쓰지도 못한다. 모든 일은 아래 함수로만 한다. 방 함수는
 -- 방 한 줄을 먼저 잠그므로 두 사람이 동시에 눌러도 차례대로 처리된다.
@@ -7,6 +7,18 @@
 -- ── 멀티플레이 ────────────────────────────────────────────────────────────
 
 create schema if not exists private;
+
+-- 게임에 나오는 역. 답안이 실제로 있는 역인지, 켠 노선에 역이 몇 개인지를 이것으로 안다.
+-- 내용은 scripts/gen_stations_sql.py가 만드는 stations.sql로 채운다.
+create table public.stations (
+  region  text    not null,
+  id      text    not null check (char_length(id) between 1 and 40),
+  -- 지나는 노선
+  lines   text[]  not null check (cardinality(lines) > 0),
+  primary key (region, id)
+);
+alter table public.stations enable row level security;
+revoke all on public.stations from anon, authenticated;
 
 create table public.matches (
   code        text        primary key check (code ~ '^[A-Z]{6}$'),
@@ -320,11 +332,14 @@ begin
 end;
 $$;
 
-/* 시작. 설정을 함께 받아서, 방장이 보고 있던 그대로 시작한다. */
+/*
+ * 시작. 설정을 함께 받아서, 방장이 보고 있던 그대로 시작한다.
+ * p_total은 역 수를 앱이 세던 때의 것이다. 새로고침하지 않은 예전 앱이 보내므로 받기만 하고 쓰지 않는다.
+ */
 create function public.match_start(
   p_code text, p_player uuid, p_secret uuid,
   p_mode text, p_region text, p_lines text[], p_minutes int, p_show_marks boolean,
-  p_total int
+  p_total int default null
 )
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
@@ -332,10 +347,13 @@ declare
   v_match public.matches := private.match_enter(p_code, p_player, p_secret);
   -- 모두가 노선도를 띄울 시간.
   v_start timestamptz := clock_timestamp() + interval '3.5 seconds';
+  v_total int;
 begin
   perform private.match_require_host(v_match, p_player);
   if v_match.status = 'lobby' then
-    if cardinality(p_lines) = 0 or p_total < 1 then
+    select count(*) into v_total from public.stations s
+    where s.region = p_region and s.lines && p_lines;
+    if v_total = 0 then
       raise exception 'no_lines';
     end if;
     if (
@@ -349,7 +367,7 @@ begin
     update public.matches
     set mode = p_mode, region = p_region, lines = p_lines,
         minutes = p_minutes, show_marks = p_show_marks,
-        status = 'playing', round = round + 1, total = p_total,
+        status = 'playing', round = round + 1, total = v_total,
         starts_at = v_start, ends_at = v_start + make_interval(mins => p_minutes)
     where code = p_code;
   end if;
@@ -361,10 +379,12 @@ $$;
  * 답안 하나. 같은 답안을 두 번 보내도 결과가 같아서, 응답을 못 받으면 다시 보내면 된다.
  *   won   내 것이 됐다
  *   taken 땅따먹기에서 다른 사람이 먼저 차지했다
- *   late  이미 끝난 판이다
+ *   late  이미 끝난 판이거나, 이번 판에 나오지 않는 역이다
+ * 역이 지나는 노선은 역 목록에서 찾는다. p_lines는 p_total처럼 예전 앱이 보내는 것이라 쓰지 않는다.
  */
 create function public.match_answer(
-  p_code text, p_player uuid, p_secret uuid, p_round int, p_station text, p_lines text[]
+  p_code text, p_player uuid, p_secret uuid, p_round int, p_station text,
+  p_lines text[] default null
 )
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
@@ -373,14 +393,18 @@ declare
   v_now    timestamptz := clock_timestamp();
   v_ends   timestamptz := v_match.ends_at;
   v_result text := 'won';
+  v_lines  text[];
   v_score  int;
   v_filled int;
 begin
+  select s.lines into v_lines from public.stations s
+  where s.region = v_match.region and s.id = p_station and s.lines && v_match.lines;
+
   if v_match.status <> 'playing' or v_match.round <> p_round
      or v_now < v_match.starts_at
      -- 끝나기 직전에 보낸 답안이 오는 데 걸리는 시간은 봐준다.
      or v_now > v_match.ends_at + interval '1 second'
-     or not (p_lines && v_match.lines) then
+     or v_lines is null then
     v_result := 'late';
   elsif v_match.mode = 'territory' and exists (
     select 1 from public.match_answers
@@ -390,7 +414,7 @@ begin
     v_result := 'taken';
   else
     insert into public.match_answers (match_code, round, station, player_id, lines, created_at)
-    values (p_code, p_round, p_station, p_player, p_lines, v_now)
+    values (p_code, p_round, p_station, p_player, v_lines, v_now)
     on conflict do nothing;
 
     select count(*) filter (where player_id = p_player), count(*)

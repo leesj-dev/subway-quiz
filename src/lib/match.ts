@@ -11,6 +11,7 @@ export type Identity = { id: string; secret: string };
 
 export type MatchSettings = GameSettings & { mode: MultiMode };
 
+/** lines는 서버가 역 목록에서 찾아 적은 것. 이 앱은 쓰지 않지만 새로고침하지 않은 예전 앱이 쓴다. */
 export type MatchAnswer = { station: string; player: string; lines: string[] };
 
 export type MatchPlayer = {
@@ -146,13 +147,12 @@ export const configureMatch = (code: string, me: Identity, settings: MatchSettin
     ...rules(settings),
   });
 
-export const startMatch = (code: string, me: Identity, settings: MatchSettings, total: number) =>
+export const startMatch = (code: string, me: Identity, settings: MatchSettings) =>
   snapshot("match_start", {
     p_code: code,
     ...who(me),
     p_mode: settings.mode,
     ...rules(settings),
-    p_total: total,
   });
 
 export const setMatchPublic = (code: string, me: Identity, isPublic: boolean) =>
@@ -184,14 +184,12 @@ export const answerMatch = (
   me: Identity,
   round: number,
   station: string,
-  lines: string[],
 ) =>
   call<{ result: AnswerResult; score: number | null; endsAt: number | null }>("match_answer", {
     p_code: code,
     ...who(me),
     p_round: round,
     p_station: station,
-    p_lines: lines,
   });
 
 export const leaveMatch = (code: string, me: Identity) =>

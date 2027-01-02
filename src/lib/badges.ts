@@ -1,6 +1,5 @@
-import type { LineMeta } from "@/lib/data/generated";
 import type { MultiMode } from "@/lib/game";
-import { REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
+import { REGION_IDS, REGIONS, type LineMeta, type RegionId } from "@/lib/regions";
 
 /**
  * 배지. 무엇을 얻었는지는 progress.ts가 저장하고, 여기서는 어떤 배지가 있고 언제 얻는지만 정한다.
@@ -89,11 +88,11 @@ export function solvedBadges(
   solvedByLine: Record<string, number>,
   solved: number,
 ) {
-  const { lines, stationMasks } = REGIONS[region];
+  const { lines, stations } = REGIONS[region];
   const ids = lines
     .filter((line) => (solvedByLine[line.id] ?? 0) >= line.stationCount)
     .map((line) => lineId(region, line.id));
-  if (lines.length > 1 && solved >= stationMasks.length) ids.push(regionId(region));
+  if (lines.length > 1 && solved >= stations.size) ids.push(regionId(region));
   return ids;
 }
 

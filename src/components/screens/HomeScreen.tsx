@@ -27,6 +27,7 @@ export function HomeScreen({
   onRecords: () => void;
   multiDisabled?: boolean;
 }) {
+  const [year] = useState(() => new Date().getFullYear());
   const titleRef = useRef<HTMLHeadingElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +76,7 @@ export function HomeScreen({
             ) : null}
             <div className="mt-1.5 -mb-3 flex items-center gap-4 text-sm text-muted-foreground [&>*]:flex [&>*]:h-10 [&>*]:touch-manipulation [&>*]:items-center [&>*]:underline-offset-4 [&>*:hover]:underline">
               <a href="https://github.com/leesj-dev/subway-quiz" target="_blank" rel="noreferrer">
-                © 2023-2026 이승준
+                © 2023–{year} 이승준
               </a>
               <a href="/privacy.html">개인정보처리방침</a>
               <button

@@ -1,5 +1,5 @@
 import type { MultiMode, SoloMode } from "@/lib/game";
-import { linesToMask, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
+import { linesToMask, maskToLines, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
 
 /**
  * 끝까지 한 판들의 기록. 통계와 그래프는 모두 여기서 계산한다. React에 의존하지 않음.
@@ -142,7 +142,7 @@ function parseKey(key: string): Setup | null {
   const region = REGION_IDS.find((id) => id === parts[0]);
   if (!region || parts.length !== 3) return null;
   const mask = Number(parts[1]);
-  const lines = REGIONS[region].lines.filter((_, i) => mask & (1 << i)).map(({ id }) => id);
+  const lines = maskToLines(REGIONS[region], mask);
   return lines.length > 0 ? { mode, region, lines, minutes: Number(parts[2]) } : null;
 }
 
@@ -218,9 +218,6 @@ export function oftenMissed(plays: Play[], region: RegionId): Missed[] {
   }
   return [...counts.values()].filter(({ count }) => count > 1).sort((a, b) => b.count - a.count);
 }
-
-/** 노선도 id를 읽을 이름으로. 이름이 같은 두 역은 id에 노선이 붙어 있어 그것까지 적는다. */
-export const stationName = (id: string) => id.replace(/_(.+)$/, "($1)");
 
 /** 켠 노선을 짧게. */
 export function linesLabel({ region, lines }: Pick<Play, "region" | "lines">) {

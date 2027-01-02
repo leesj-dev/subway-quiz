@@ -3,7 +3,7 @@
   "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc", "vitest"],
   "categories": { "correctness": "error" },
   "env": { "browser": true, "es2024": true },
-  "ignorePatterns": ["src/lib/data/generated.ts"],
+  "ignorePatterns": ["src/lib/data/symbols.ts"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",

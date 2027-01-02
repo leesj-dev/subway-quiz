@@ -40,152 +40,152 @@
         <svg class="circle 2호선" x="45.7" y="80.19" width="20" height="20" viewBox="0 0 25.7 25.7"><g id="Layer_1-2" data-name="Layer 1"> <g> <path fill="#14b258" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <path fill="#fff" d="m9.59,16.14l3.3-3.03c.86-.83,1.32-1.33,1.32-2.06,0-.81-.62-1.32-1.46-1.32s-1.42.55-1.42,1.42h-1.82c-.01-1.8,1.32-2.95,3.26-2.95s3.28,1.12,3.28,2.72c0,1.04-.51,1.9-2.4,3.62l-1.4,1.36v.05h3.92v1.57h-6.58v-1.38Z"/> </g> </g></svg>
     </g>
     <g id="marks">
-        <circle class="mark" cx="176.63" cy="39.3" r="2.7"/>
-        <circle class="mark" cx="225.77" cy="39.3" r="2.7"/>
-        <circle class="mark" cx="274.9" cy="39.3" r="2.7"/>
-        <circle class="mark" cx="422.3" cy="39.3" r="2.7"/>
-        <circle class="mark" cx="127.5" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="167.7" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="248.1" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="288.3" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="408.9" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="489.3" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="569.7" cy="422.3" r="2.7"/>
-        <circle class="mark" cx="97.5" cy="180.97" r="2.7"/>
-        <circle class="mark" cx="97.5" cy="280.63" r="2.7"/>
-        <circle class="mark" cx="97.5" cy="313.86" r="2.7"/>
-        <circle class="mark" cx="97.5" cy="380.3" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="111.2" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="171" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="200.9" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="230.8" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="290.6" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="320.5" r="2.7"/>
-        <circle class="mark" cx="599.7" cy="350.4" r="2.7"/>
-        <circle class="mark" cx="680.22" cy="202.8" r="2.7"/>
-        <circle class="mark" cx="680.22" cy="179.8" r="2.7"/>
-        <circle class="mark" cx="680.22" cy="156.8" r="2.7"/>
-        <circle class="mark" cx="55.7" cy="186.19" r="2.7"/>
-        <circle class="mark" cx="55.7" cy="163.19" r="2.7"/>
-        <circle class="mark" cx="55.7" cy="140.19" r="2.7"/>
+        <circle class="mark" data-station="신촌_2호선" cx="176.63" cy="39.3" r="2.7"/>
+        <circle class="mark" data-station="이대" cx="225.77" cy="39.3" r="2.7"/>
+        <circle class="mark" data-station="아현" cx="274.9" cy="39.3" r="2.7"/>
+        <circle class="mark" data-station="을지로입구" cx="422.3" cy="39.3" r="2.7"/>
+        <circle class="mark" data-station="서울대입구" cx="127.5" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="낙성대" cx="167.7" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="방배" cx="248.1" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="서초" cx="288.3" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="역삼" cx="408.9" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="삼성" cx="489.3" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="잠실새내" cx="569.7" cy="422.3" r="2.7"/>
+        <circle class="mark" data-station="문래" cx="97.5" cy="180.97" r="2.7"/>
+        <circle class="mark" data-station="구로디지털단지" cx="97.5" cy="280.63" r="2.7"/>
+        <circle class="mark" data-station="신대방" cx="97.5" cy="313.86" r="2.7"/>
+        <circle class="mark" data-station="봉천" cx="97.5" cy="380.3" r="2.7"/>
+        <circle class="mark" data-station="상왕십리" cx="599.7" cy="111.2" r="2.7"/>
+        <circle class="mark" data-station="한양대" cx="599.7" cy="171" r="2.7"/>
+        <circle class="mark" data-station="뚝섬" cx="599.7" cy="200.9" r="2.7"/>
+        <circle class="mark" data-station="성수" cx="599.7" cy="230.8" r="2.7"/>
+        <circle class="mark" data-station="구의" cx="599.7" cy="290.6" r="2.7"/>
+        <circle class="mark" data-station="강변" cx="599.7" cy="320.5" r="2.7"/>
+        <circle class="mark" data-station="잠실나루" cx="599.7" cy="350.4" r="2.7"/>
+        <circle class="mark" data-station="용답" cx="680.22" cy="202.8" r="2.7"/>
+        <circle class="mark" data-station="신답" cx="680.22" cy="179.8" r="2.7"/>
+        <circle class="mark" data-station="용두" cx="680.22" cy="156.8" r="2.7"/>
+        <circle class="mark" data-station="도림천" cx="55.7" cy="186.19" r="2.7"/>
+        <circle class="mark" data-station="양천구청" cx="55.7" cy="163.19" r="2.7"/>
+        <circle class="mark" data-station="신정네거리" cx="55.7" cy="140.19" r="2.7"/>
     </g>
     <g id="transfers">
-        <g id="환승역_홍대입구" class="transfer">
+        <g class="transfer" data-station="홍대입구">
             <g class="fill 공항철도"><rect x="119.06" y="12" width="16.88" height="9.4" rx="4.7"/><text x="127.5" y="19.05" fill="#ffffff">공항</text></g>
             <g class="fill 경의·중앙선"><rect x="113.12" y="22.4" width="28.76" height="9.4" rx="4.7"/><text x="127.5" y="29.45" fill="#1d1d1f">경의중앙</text></g>
             <circle class="transferFill" cx="127.5" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="127.5" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_충정로" class="transfer">
+        <g class="transfer" data-station="충정로">
             <g class="fill 5호선"><rect x="319.33" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="324.03" y="29.45" fill="#ffffff">5</text></g>
             <circle class="transferFill" cx="324.03" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="324.03" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_시청" class="transfer">
+        <g class="transfer" data-station="시청">
             <g class="fill 1호선"><rect x="368.47" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="373.17" y="29.45" fill="#ffffff">1</text></g>
             <circle class="transferFill" cx="373.17" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="373.17" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_을지로3가" class="transfer">
+        <g class="transfer" data-station="을지로3가">
             <g class="fill 3호선"><rect x="466.73" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="471.43" y="29.45" fill="#ffffff">3</text></g>
             <circle class="transferFill" cx="471.43" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="471.43" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_을지로4가" class="transfer">
+        <g class="transfer" data-station="을지로4가">
             <g class="fill 5호선"><rect x="515.87" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="520.57" y="29.45" fill="#ffffff">5</text></g>
             <circle class="transferFill" cx="520.57" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="520.57" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_동대문역사문화공원" class="transfer">
+        <g class="transfer" data-station="동대문역사문화공원">
             <g class="fill 4호선"><rect x="559.7" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="564.4" y="29.45" fill="#ffffff">4</text></g>
             <g class="fill 5호선"><rect x="570.3" y="22.4" width="9.4" height="9.4" rx="4.7"/><text x="575" y="29.45" fill="#ffffff">5</text></g>
             <circle class="transferFill" cx="569.7" cy="39.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="569.7" cy="39.3" r="3.9"/>
         </g>
-        <g id="환승역_사당" class="transfer">
+        <g class="transfer" data-station="사당">
             <g class="fill 4호선"><rect x="203.2" y="429.8" width="9.4" height="9.4" rx="4.7"/><text x="207.9" y="436.85" fill="#ffffff">4</text></g>
             <circle class="transferFill" cx="207.9" cy="422.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="207.9" cy="422.3" r="3.9"/>
         </g>
-        <g id="환승역_교대" class="transfer">
+        <g class="transfer" data-station="교대">
             <g class="fill 3호선"><rect x="323.8" y="429.8" width="9.4" height="9.4" rx="4.7"/><text x="328.5" y="436.85" fill="#ffffff">3</text></g>
             <circle class="transferFill" cx="328.5" cy="422.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="328.5" cy="422.3" r="3.9"/>
         </g>
-        <g id="환승역_강남" class="transfer">
+        <g class="transfer" data-station="강남">
             <g class="fill 신분당선"><rect x="357.29" y="429.8" width="22.82" height="9.4" rx="4.7"/><text x="368.7" y="436.85" fill="#ffffff">신분당</text></g>
             <circle class="transferFill" cx="368.7" cy="422.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="368.7" cy="422.3" r="3.9"/>
         </g>
-        <g id="환승역_선릉" class="transfer">
+        <g class="transfer" data-station="선릉">
             <g class="fill 수인·분당선"><rect x="434.72" y="429.8" width="28.76" height="9.4" rx="4.7"/><text x="449.1" y="436.85" fill="#1d1d1f">수인분당</text></g>
             <circle class="transferFill" cx="449.1" cy="422.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="449.1" cy="422.3" r="3.9"/>
         </g>
-        <g id="환승역_종합운동장" class="transfer">
+        <g class="transfer" data-station="종합운동장">
             <g class="fill 9호선"><rect x="524.8" y="429.8" width="9.4" height="9.4" rx="4.7"/><text x="529.5" y="436.85" fill="#ffffff">9</text></g>
             <circle class="transferFill" cx="529.5" cy="422.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="529.5" cy="422.3" r="3.9"/>
         </g>
-        <g id="환승역_합정" class="transfer">
+        <g class="transfer" data-station="합정">
             <g class="fill 6호선"><rect x="80.6" y="76.6" width="9.4" height="9.4" rx="4.7"/><text x="85.3" y="83.65" fill="#ffffff">6</text></g>
             <circle class="transferFill" cx="97.5" cy="81.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="81.3" r="3.9"/>
         </g>
-        <g id="환승역_당산" class="transfer">
+        <g class="transfer" data-station="당산">
             <g class="fill 9호선"><rect x="80.6" y="109.82" width="9.4" height="9.4" rx="4.7"/><text x="85.3" y="116.87" fill="#ffffff">9</text></g>
             <circle class="transferFill" cx="97.5" cy="114.52" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="114.52" r="3.9"/>
         </g>
-        <g id="환승역_영등포구청" class="transfer">
+        <g class="transfer" data-station="영등포구청">
             <g class="fill 5호선"><rect x="80.6" y="143.04" width="9.4" height="9.4" rx="4.7"/><text x="85.3" y="150.09" fill="#ffffff">5</text></g>
             <circle class="transferFill" cx="97.5" cy="147.74" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="147.74" r="3.9"/>
         </g>
-        <g id="환승역_신도림" class="transfer">
+        <g class="transfer" data-station="신도림">
             <g class="fill 1호선"><rect x="80.6" y="219.19" width="9.4" height="9.4" rx="4.7"/><text x="85.3" y="226.24" fill="#ffffff">1</text></g>
             <circle class="transferFill" cx="97.5" cy="214.19" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="214.19" r="3.9"/>
         </g>
-        <g id="환승역_대림" class="transfer">
+        <g class="transfer" data-station="대림">
             <g class="fill 7호선"><rect x="80.6" y="242.71" width="9.4" height="9.4" rx="4.7"/><text x="85.3" y="249.76" fill="#ffffff">7</text></g>
             <circle class="transferFill" cx="97.5" cy="247.41" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="247.41" r="3.9"/>
         </g>
-        <g id="환승역_신림" class="transfer">
+        <g class="transfer" data-station="신림">
             <g class="fill 신림선"><rect x="73.12" y="342.38" width="16.88" height="9.4" rx="4.7"/><text x="81.56" y="349.43" fill="#ffffff">신림</text></g>
             <circle class="transferFill" cx="97.5" cy="347.08" r="3.9"/>
             <circle class="transferBorder 2호선" cx="97.5" cy="347.08" r="3.9"/>
         </g>
-        <g id="환승역_신당" class="transfer">
+        <g class="transfer" data-station="신당">
             <g class="fill 6호선"><rect x="607.2" y="76.6" width="9.4" height="9.4" rx="4.7"/><text x="611.9" y="83.65" fill="#ffffff">6</text></g>
             <circle class="transferFill" cx="599.7" cy="81.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="599.7" cy="81.3" r="3.9"/>
         </g>
-        <g id="환승역_왕십리" class="transfer">
+        <g class="transfer" data-station="왕십리">
             <g class="fill 5호선"><rect x="607.2" y="126" width="9.4" height="9.4" rx="4.7"/><text x="611.9" y="133.05" fill="#ffffff">5</text></g>
             <g class="fill 경의·중앙선"><rect x="607.2" y="136.4" width="28.76" height="9.4" rx="4.7"/><text x="621.58" y="143.45" fill="#1d1d1f">경의중앙</text></g>
             <g class="fill 수인·분당선"><rect x="607.2" y="146.8" width="28.76" height="9.4" rx="4.7"/><text x="621.58" y="153.85" fill="#1d1d1f">수인분당</text></g>
             <circle class="transferFill" cx="599.7" cy="141.1" r="3.9"/>
             <circle class="transferBorder 2호선" cx="599.7" cy="141.1" r="3.9"/>
         </g>
-        <g id="환승역_건대입구" class="transfer">
+        <g class="transfer" data-station="건대입구">
             <g class="fill 7호선"><rect x="607.2" y="256" width="9.4" height="9.4" rx="4.7"/><text x="611.9" y="263.05" fill="#ffffff">7</text></g>
             <circle class="transferFill" cx="599.7" cy="260.7" r="3.9"/>
             <circle class="transferBorder 2호선" cx="599.7" cy="260.7" r="3.9"/>
         </g>
-        <g id="환승역_잠실" class="transfer">
+        <g class="transfer" data-station="잠실">
             <g class="fill 8호선"><rect x="607.2" y="375.6" width="9.4" height="9.4" rx="4.7"/><text x="611.9" y="382.65" fill="#ffffff">8</text></g>
             <circle class="transferFill" cx="599.7" cy="380.3" r="3.9"/>
             <circle class="transferBorder 2호선" cx="599.7" cy="380.3" r="3.9"/>
         </g>
-        <g id="환승역_신설동" class="transfer">
+        <g class="transfer" data-station="신설동">
             <g class="fill 1호선"><rect x="663.32" y="123.9" width="9.4" height="9.4" rx="4.7"/><text x="668.02" y="130.95" fill="#ffffff">1</text></g>
             <g class="fill 우이신설선"><rect x="643.96" y="134.3" width="28.76" height="9.4" rx="4.7"/><text x="658.34" y="141.35" fill="#1d1d1f">우이신설</text></g>
             <circle class="transferFill" cx="680.22" cy="133.8" r="3.9"/>
             <circle class="transferBorder 2호선" cx="680.22" cy="133.8" r="3.9"/>
         </g>
-        <g id="환승역_까치산" class="transfer">
+        <g class="transfer" data-station="까치산">
             <g class="fill 5호선"><rect x="63.2" y="112.49" width="9.4" height="9.4" rx="4.7"/><text x="67.9" y="119.54" fill="#ffffff">5</text></g>
             <circle class="transferFill" cx="55.7" cy="117.19" r="3.9"/>
             <circle class="transferBorder 2호선" cx="55.7" cy="117.19" r="3.9"/>

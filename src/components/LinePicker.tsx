@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { Check, ChevronDown, LayoutGrid } from "lucide-react";
 
-import type { LineMeta } from "@/lib/data/generated";
+import type { LineMeta } from "@/lib/regions";
 import { LineSymbol } from "@/components/LineSymbol";
 import { cn } from "@/lib/utils";
 

@@ -8,10 +8,10 @@
 
 노선마다 가로로 넓은 화면용(wide)과 세로로 긴 화면용(tall)을 만든다.
 wide는 역을 가로로 늘어놓고 이름을 아래에, tall은 세로로 늘어놓고 이름을 오른쪽에 적는다.
-출력: public/maps/lines/<지역>-<노선 순번>-<wide|tall>.svg
+출력: public/maps/lines/<지역>-<노선 번호(bit) + 1>-<wide|tall>.svg
 
 역 이름 · id · 환승 노선은 지역 노선도에서 가져온다. 그래서 정답 판정은 어느 노선도로 하든 같다.
-노선도의 역이 바뀌면 아래 역 순서를 고친 뒤 다시 그린다. 역이 빠지거나 글자가 겹치면 실패한다.
+역 순서는 src/lib/data/regions에서 읽는다. 역이 바뀌면 그 파일과 지역 노선도를 고친 뒤 다시 그린다. 역이 빠지거나 글자가 겹치면 실패한다.
 노선이 하나뿐인 광주 · 대전은 지역 노선도를 그대로 쓴다.
 """
 
@@ -25,7 +25,8 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 
 from draw_region_maps import FONT, Box, css_class, hits, num, text_box, text_width, trace
-from gen_map_data import CIRCLES, LINE_ORDER, MAPS, flatten_circle
+from gen_symbols import flatten_circle
+from region_data import CIRCLES, MAPS, REGIONS
 
 OUT = MAPS / "lines"
 
@@ -85,115 +86,32 @@ TIGHT: dict[str, dict[str, list[str]]] = {
 }
 TIGHT_PITCH = 26.0
 
-ORDER = {
-    "seoul": {
-        "3호선": "대화 주엽 정발산 마두 백석 대곡 화정 원당 원흥 삼송 지축 구파발 연신내 불광 녹번 홍제 무악재 독립문 "
-        "경복궁 안국 종로3가 을지로3가 충무로 동대입구 약수 금호 옥수 압구정 신사 잠원 고속터미널 교대 남부터미널 양재 "
-        "매봉 도곡 대치 학여울 대청 일원 수서 가락시장 경찰병원 오금",
-        "4호선": "진접 오남 별내별가람 불암산 상계 노원 창동 쌍문 수유 미아 미아사거리 길음 성신여대입구 한성대입구 혜화 "
-        "동대문 동대문역사문화공원 충무로 명동 회현 서울역 숙대입구 삼각지 신용산 이촌 동작 이수 사당 남태령 선바위 경마공원 "
-        "대공원 과천 정부과천청사 인덕원 평촌 범계 금정 산본 수리산 대야미 반월 상록수 한대앞 중앙 고잔 초지 안산 "
-        "신길온천 정왕 오이도",
-        "7호선": "장암 도봉산 수락산 마들 노원 중계 하계 공릉 태릉입구 먹골 중화 상봉 면목 사가정 용마산 중곡 군자 "
-        "어린이대공원 건대입구 자양 청담 강남구청 학동 논현 반포 고속터미널 내방 이수 남성 숭실대입구 상도 장승배기 "
-        "신대방삼거리 보라매 신풍 대림 남구로 가산디지털단지 철산 광명사거리 천왕 온수 까치울 부천종합운동장 춘의 신중동 "
-        "부천시청 상동 삼산체육관 굴포천 부평구청 산곡 석남",
-        "8호선": "별내 다산 동구릉 구리 장자호수공원 암사역사공원 암사 천호 강동구청 몽촌토성 잠실 석촌 송파 가락시장 문정 "
-        "장지 복정 남위례 산성 남한산성입구 단대오거리 신흥 수진 모란",
-        "9호선": "개화 김포공항 공항시장 신방화 마곡나루 양천향교 가양 증미 등촌 염창 신목동 선유도 당산 국회의사당 여의도 "
-        "샛강 노량진 노들 흑석 동작 구반포 신반포 고속터미널 사평 신논현 언주 선정릉 삼성중앙 봉은사 종합운동장 삼전 "
-        "석촌고분 석촌 송파나루 한성백제 올림픽공원 둔촌오륜 중앙보훈병원",
-        "경강선": "판교 성남 이매 삼동 경기광주 초월 곤지암 신둔도예촌 이천 부발 세종대왕릉 여주",
-        "공항철도": "인천공항2터미널 인천공항1터미널 공항화물청사 운서 영종 청라국제도시 검암 계양 김포공항 마곡나루 "
-        "디지털미디어시티 홍대입구 공덕 서울역",
-        "김포골드라인": "양촌 구래 마산 장기 운양 걸포북변 사우 풍무 고촌 김포공항",
-        "서해선": "일산 풍산 백마 곡산 대곡 능곡 김포공항 원종 부천종합운동장 소사 소새울 시흥대야 신천 신현 시흥시청 "
-        "시흥능곡 달미 선부 초지 시우 원시",
-        "수인·분당선": "청량리 왕십리 서울숲 압구정로데오 강남구청 선정릉 선릉 한티 도곡 구룡 개포동 대모산입구 수서 복정 "
-        "가천대 태평 모란 야탑 이매 서현 수내 정자 미금 오리 죽전 보정 구성 신갈 기흥 상갈 청명 영통 망포 매탄권선 "
-        "수원시청 매교 수원 고색 오목천 어천 야목 사리 한대앞 중앙 고잔 초지 안산 신길온천 정왕 오이도 달월 월곶 "
-        "소래포구 인천논현 호구포 남동인더스파크 원인재 연수 송도 인하대 숭의 신포 인천",
-        "신림선": "샛강 대방 서울지방병무청 보라매 보라매공원 보라매병원 당곡 신림 서원 서울대벤처타운 관악산",
-        "신분당선": "신사 논현 신논현 강남 양재 양재시민의숲 청계산입구 판교 정자 미금 동천 수지구청 성복 상현 광교중앙 광교",
-        "에버라인": "기흥 강남대 지석 어정 동백 초당 삼가 시청·용인대 명지대 김량장 용인중앙시장 고진 보평 둔전 전대·에버랜드",
-        "우이신설선": "북한산우이 솔밭공원 4·19민주묘지 가오리 화계 삼양 삼양사거리 솔샘 북한산보국문 정릉 성신여대입구 "
-        "보문 신설동",
-        "의정부경전철": "발곡 회룡 범골 경전철의정부 의정부시청 흥선 의정부중앙 동오 새말 경기도청북부청사 효자 곤제 어룡 송산 "
-        "탑석",
-        "인천1호선": "검단호수공원 신검단중앙 아라 계양 귤현 박촌 임학 계산 경인교대입구 작전 갈산 부평구청 부평시장 부평 동수 "
-        "부평삼거리 간석오거리 인천시청 예술회관 인천터미널 문학경기장 선학 신연수 원인재 동춘 동막 캠퍼스타운 테크노파크 "
-        "지식정보단지 인천대입구 센트럴파크 국제업무지구 송도달빛축제공원",
-        "인천2호선": "검단오류 왕길 검단사거리 마전 완정 독정 검암 검바위 아시아드경기장 서해구청 가정 가정중앙시장 석남 "
-        "서부여성회관 인천가좌 가재울 주안국가산단 주안 시민공원 석바위시장 인천시청 석천사거리 모래내시장 만수 남동구청 "
-        "인천대공원 운연",
-    },
-    "busan": {
-        "1호선": "노포 범어사 남산 두실 구서 장전 부산대 온천장 명륜 동래 교대 연산 시청 양정 부전 서면 범내골 범일 좌천 "
-        "부산진 초량 부산역 중앙 남포 자갈치 토성 동대신 서대신 대티 괴정 사하 당리 하단 신평 동매 장림 신장림 낫개 "
-        "다대포항 다대포해수욕장",
-        "2호선": "양산중앙 양산 남양산 부산대양산캠퍼스 증산 호포 금곡 동원 율리 화명 수정 덕천 구명 구남 모라 모덕 덕포 사상 "
-        "감전 주례 냉정 개금 동의대 가야 부암 서면 전포 국제금융센터·부산은행 문현 지게골 못골 대연 경성대·부경대 남천 "
-        "금련산 광안 수영 민락 센텀시티 벡스코 동백 해운대 중동 장산",
-        "3호선": "대저 체육공원 강서구청 구포 덕천 숙등 남산정 만덕 미남 사직 종합운동장 거제 연산 물만골 배산 망미 수영",
-        "4호선": "미남 동래 수안 낙민 충렬사 명장 서동 금사 반여농산물시장 석대 영산대 윗반송 고촌 안평",
-        "부산김해경전철": "사상 괘법르네시떼 서부산유통지구 공항 덕두 등구 대저 평강 대사 불암 지내 김해대학 인제대 김해시청 "
-        "부원 봉황 수로왕릉 박물관 연지공원 장신대 가야대",
-        "동해선": "부전 거제해맞이 거제 교대 동래 안락 부산원동 재송 센텀 벡스코 신해운대 송정 오시리아 기장 일광 좌천 월내 "
-        "서생 남창 망양 덕하 개운포 태화강 북울산",
-        "양산선": "노포 사송 내송 양산시청 양산중앙 신기 북정",
-    },
-    "daegu": {
-        "1호선": "설화명곡 화원 대곡 진천 월배 상인 월촌 송현 서부정류장 대명 안지랑 현충로 영대병원 교대 명덕 반월당 중앙로 "
-        "대구역 칠성시장 신천 동대구역 동구청 아양교 동촌 해안 방촌 용계 율하 신기 반야월 각산 안심 대구한의대병원 부호 하양",
-        "2호선": "문양 다사 대실 강창 계명대 성서산업단지 이곡 용산 죽전 감삼 두류 내당 반고개 청라언덕 반월당 경대병원 "
-        "대구은행 범어 수성구청 만촌 담티 연호 수성알파시티 고산 신매 사월 정평 임당 영남대",
-        "3호선": "칠곡경대병원 학정 팔거 동천 칠곡운암 구암 태전 매천 매천시장 팔달 공단 만평 팔달시장 원대 북구청 달성공원 "
-        "서문시장 청라언덕 남산 명덕 건들바위 대봉교 수성시장 수성구민운동장 어린이세상 황금 수성못 지산 범물 용지",
-        "대경선": "구미 사곡 북삼 왜관 서대구 대구역 동대구역 경산",
-    },
-}
+def routes(line: str) -> list[list[str]]:
+    """수도권 노선의 본선과 지선을 역 이름으로. 이 파일에서는 역을 이름으로만 가리킨다."""
+    return [[bare(s) for s in route] for route in REGIONS["seoul"].routes[line]]
 
-# 지선이나 순환이 있어 한 줄로 이어지지 않는 노선들.
-L1_NORTH = (
-    "연천 전곡 청산 소요산 동두천 보산 동두천중앙 지행 덕정 덕계 양주 녹양 가능 의정부 회룡 망월사 도봉산 도봉 방학 창동 "
-    "녹천 월계 광운대 석계 신이문 외대앞 회기 청량리 제기동 신설동 동묘앞 동대문 종로5가 종로3가 종각 시청 서울역 남영 "
-    "용산 노량진 대방 신길 영등포 신도림 구로"
-).split()
-L1_WEST = (
-    "구일 개봉 오류동 온수 역곡 소사 부천 중동 송내 부개 부평 백운 동암 간석 주안 도화 제물포 도원 동인천 인천"
-).split()
-L1_SOUTH = (
-    "가산디지털단지 독산 금천구청 석수 관악 안양 명학 금정 군포 당정 의왕 성균관대 화서 수원 세류 병점 세마 오산대 "
-    "오산 진위 송탄 서정리 평택지제 평택 성환 직산 두정 천안 봉명 쌍용 아산 탕정 배방 온양온천 신창"
-).split()
-# 시청에서 시계 방향으로 한 바퀴.
-L2_RING = (
-    "시청 을지로입구 을지로3가 을지로4가 동대문역사문화공원 신당 상왕십리 왕십리 한양대 뚝섬 성수 건대입구 구의 강변 "
-    "잠실나루 잠실 잠실새내 종합운동장 삼성 선릉 역삼 강남 교대 서초 방배 사당 낙성대 서울대입구 봉천 신림 신대방 "
-    "구로디지털단지 대림 신도림 문래 영등포구청 당산 합정 홍대입구 신촌 이대 아현 충정로"
-).split()
-L2_EAST = "용답 신답 용두 신설동".split()
-L2_WEST = "도림천 양천구청 신정네거리 까치산".split()
-L5_MAIN = (
-    "방화 개화산 김포공항 송정 마곡 발산 우장산 화곡 까치산 신정 목동 오목교 양평 영등포구청 영등포시장 신길 여의도 "
-    "여의나루 마포 공덕 애오개 충정로 서대문 광화문 종로3가 을지로4가 동대문역사문화공원 청구 신금호 행당 왕십리 마장 "
-    "답십리 장한평 군자 아차산 광나루 천호 강동"
-).split()
-L5_HANAM = "길동 굽은다리 명일 고덕 상일동 강일 미사 하남풍산 하남시청 하남검단산".split()
-L5_MACHEON = "둔촌동 올림픽공원 방이 오금 개롱 거여 마천".split()
-L6_MAIN = (
-    "신내 봉화산 화랑대 태릉입구 석계 돌곶이 상월곡 월곡 고려대 안암 보문 창신 동묘앞 신당 청구 약수 버티고개 한강진 "
-    "이태원 녹사평 삼각지 효창공원앞 공덕 대흥 광흥창 상수 합정 망원 마포구청 월드컵경기장 디지털미디어시티 증산 새절"
-).split()
-GJ_MAIN = (
-    "임진강 운천 문산 파주 월롱 금촌 금릉 운정 야당 탄현 일산 풍산 백마 곡산 대곡 능곡 행신 강매 한국항공대 수색 "
-    "디지털미디어시티 가좌 홍대입구 서강대 공덕 효창공원앞 용산 이촌 서빙고 한남 옥수 응봉 왕십리 청량리 회기 중랑 상봉 "
-    "망우 양원 구리 도농 양정 덕소 도심 팔당 운길산 양수 신원 국수 아신 오빈 양평 원덕 용문 지평"
-).split()
-GC_MAIN = (
-    "청량리 회기 중랑 상봉 망우 신내 갈매 별내 퇴계원 사릉 금곡 평내호평 천마산 마석 대성리 청평 상천 가평 굴봉산 백양리 "
-    "강촌 김유정 남춘천 춘천"
-).split()
+
+def bare(station: str) -> str:
+    """'신촌_2호선'처럼 노선을 붙여 가른 id에서 노선을 뺀다."""
+    return station.split("_")[0]
+
+
+def until(names: list[str], last: str) -> list[str]:
+    return names[:names.index(last) + 1]
+
+
+# 지선이나 순환이 있어 한 줄로 이어지지 않는 노선들. 지선은 갈림역을 빼고 적는다.
+_line_1, (_, *L1_SOUTH), *_ = routes("1호선")
+L1_NORTH = until(_line_1, "구로")
+L1_WEST = _line_1[len(L1_NORTH):]
+# 시청에서 시계 방향으로 한 바퀴. 원본에는 끝에 시청이 한 번 더 있다.
+(*L2_RING, _), (_, *L2_EAST), (_, *L2_WEST) = routes("2호선")
+_line_5, (_, *L5_MACHEON) = routes("5호선")
+L5_MAIN = until(_line_5, "강동")
+L5_HANAM = _line_5[len(L5_MAIN):]
+L6_MAIN = until(routes("6호선")[0], "새절")
+GJ_MAIN = routes("경의·중앙선")[0]
+GC_MAIN = routes("경춘선")[0]
 
 
 @dataclass
@@ -415,7 +333,7 @@ def line_6(shape: str) -> Iterator[Layout]:
 
 def gtx_a(shape: str) -> Iterator[Layout]:
     # 서울역과 수서 사이는 이어져 있지 않다.
-    north, south = "운정중앙 킨텍스 대곡 연신내 서울역".split(), "수서 성남 구성 동탄".split()
+    north, south = routes("GTX-A")
     names = [*north, *[""] * 3, *south]
     yield Layout(
         [Strip(names, 0, len(names) - 1)],
@@ -484,15 +402,15 @@ class Info:
 
 
 def read_stations(region: str) -> list[Info]:
-    out = []
+    out, lines = [], REGIONS[region].stations
     for el in ET.parse(MAPS / f"{region}.svg").iter():
         cls = (el.get("class") or "").split()
         if cls[:1] == ["station"]:
             sid = el.get("id")
             # '신촌(지하)'처럼 다른 노선의 같은 이름과 가르는 표기는 한 노선만 있을 때 필요 없다.
-            shown = sid.split("_")[0] if "_" in sid else re.sub(r"\s+", "", "".join(el.itertext()))
+            shown = bare(sid) if "_" in sid else re.sub(r"\s+", "", "".join(el.itertext()))
             x, y = re.match(r"translate\(([-\d.]+)[ ,]+([-\d.]+)\)", el.get("transform")).groups()
-            out.append(Info(sid, shown, cls[1:], (float(x), float(y))))
+            out.append(Info(sid, shown, lines[sid], (float(x), float(y))))
     return out
 
 
@@ -550,9 +468,9 @@ class Sheet:
         self.region, self.line = region, line
         self.tight = region == "seoul" and line in TIGHT
         self.breaks = TIGHT[line] if self.tight else {}
-        self.info = {s.id.split("_")[0]: s for s in read_stations(region) if line in s.lines}
-        self.others = {n: [o for o in LINE_ORDER[region] if o in s.lines and o != line] for n, s in self.info.items()}
-        self.colors = {n: flatten_circle(CIRCLES / region / f"{n}.svg")[1] for n in LINE_ORDER[region]}
+        self.info = {bare(s.id): s for s in read_stations(region) if line in s.lines}
+        self.others = {n: [o for o in REGIONS[region].lines if o in s.lines and o != line] for n, s in self.info.items()}
+        self.colors = {n: flatten_circle(CIRCLES / region / f"{n}.svg")[1] for n in REGIONS[region].lines}
 
     def rows(self, name: str, broken: bool = True) -> list[str]:
         shown = self.info[name].shown
@@ -747,7 +665,7 @@ def render(sheet: Sheet, shape: str, plan: Plan) -> tuple[str, Point, list[str]]
             f'transform="translate({num(tx)} {num(ty)})" visibility="hidden">{content}</text>'
         )
         if not others[name]:
-            marks.append(f'<circle class="mark" cx="{num(x)}" cy="{num(y)}" r="2.7"/>')
+            marks.append(f'<circle class="mark" data-station="{s.id}" cx="{num(x)}" cy="{num(y)}" r="2.7"/>')
             continue
 
         shapes = []
@@ -774,7 +692,7 @@ def render(sheet: Sheet, shape: str, plan: Plan) -> tuple[str, Point, list[str]]
         shapes.append(f'<circle class="transferFill" cx="{num(x)}" cy="{num(y)}" r="3.9"/>')
         shapes.append(f'<circle class="transferBorder {line}" cx="{num(x)}" cy="{num(y)}" r="3.9"/>')
         body = "\n".join(f"            {shape_}" for shape_ in shapes)
-        transfers.append(f'        <g id="환승역_{name}" class="transfer">\n{body}\n        </g>')
+        transfers.append(f'        <g class="transfer" data-station="{s.id}">\n{body}\n        </g>')
 
     # ── 화면 크기 ──
     half = WIDTH / 2
@@ -807,7 +725,7 @@ def render(sheet: Sheet, shape: str, plan: Plan) -> tuple[str, Point, list[str]]
         f'width="{num(BADGE)}" height="{num(BADGE)}" viewBox="{view_box}">{symbol}</svg>'
         for x, y in plan.badges
     ]
-    used = sorted({n for many in others.values() for n in many}, key=LINE_ORDER[region].index)
+    used = sorted({n for many in others.values() for n in many}, key=REGIONS[region].lines.index)
     fills = "\n".join(f"      .fill.{css_class(n)} {{ fill: {sheet.colors[n]}; }}" for n in used)
 
     def group(name: str, items: list[str], indent: str = "        ") -> str:
@@ -885,7 +803,7 @@ def choose(sheet: Sheet, shape: str) -> tuple[str, float, list[str]]:
     if (region, line) in SPECIAL:
         layouts = list(SPECIAL[region, line](shape))
     else:
-        names = ORDER[region][line].split()
+        names = [bare(s) for s in REGIONS[region].on(line)]
         few = 3 if sheet.screen == TYPING_SCREEN else 5  # 한 줄에 놓는 최소 역 수
         fixed = FOLDS.get((region, line, shape))
         counts = [fixed] if fixed else [n for n in range(1, 8) if n == 1 or len(names) / n >= few]
@@ -910,13 +828,13 @@ def choose(sheet: Sheet, shape: str) -> tuple[str, float, list[str]]:
 
 
 def file_name(region: str, line: str, shape: str) -> str:
-    return f"{region}-{LINE_ORDER[region].index(line) + 1}-{shape}.svg"
+    return f"{region}-{REGIONS[region].bits[line] + 1}-{shape}.svg"
 
 
 def main() -> None:
     made: dict[str, str] = {}
     failed = False
-    jobs = [(r, n, s) for r, lines in LINE_ORDER.items() if len(lines) > 1 for n in lines for s in SCREENS]
+    jobs = [(r.id, n, s) for r in REGIONS.values() if len(r.lines) > 1 for n in r.lines for s in SCREENS]
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(best, *zip(*jobs)))
     for (region, line, shape), (svg, scale, errors) in zip(jobs, results):

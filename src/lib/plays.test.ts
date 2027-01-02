@@ -1,5 +1,8 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { defaultSettings } from "@/lib/game";
+import { readHighScore, writeHighScore } from "@/lib/storage";
+
 import {
   addPlay,
   bestSoFar,
@@ -10,7 +13,6 @@ import {
   readPlays,
   removePlay,
   setupKey,
-  stationName,
   summarize,
   tracksOf,
   unsentPlays,
@@ -153,5 +155,13 @@ test("두 번 이상 못 맞힌 역을 지역별로 많은 것부터 센다", ()
     ["대동", 3],
     ["신흥", 2],
   ]);
-  expect(stationName("양평_5호선")).toBe("양평(5호선)");
+});
+
+test("방식이 다르면 최고기록도 따로 남는다", () => {
+  localStorage.clear();
+  const settings = defaultSettings("daejeon");
+  writeHighScore(settings, 20);
+  writeHighScore(settings, 7, "locate");
+  expect(readHighScore(settings)).toBe(20);
+  expect(readHighScore(settings, "locate")).toBe(7);
 });

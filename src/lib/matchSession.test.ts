@@ -111,7 +111,7 @@ test("대결: 답은 바로 화면에 뜨고, 서버가 잠깐 안 되면 다시
     .mockRejectedValueOnce(new MatchError("network"))
     .mockResolvedValue({ result: "won", score: 1, endsAt: null });
 
-  expect(await session.answer("시청", ["1호선"])).toBe("won");
+  expect(await session.answer("시청")).toBe("won");
   expect(stations(session)).toEqual(["시청"]);
   expect(score(session, "me")).toBe(1);
 
@@ -125,9 +125,9 @@ test("대결: 여러 답을 연달아 내도 낸 순서대로 하나씩 보낸�
   const session = enter(snap());
   await pass(0);
   server.answerMatch.mockResolvedValue({ result: "won", score: 1, endsAt: null });
-  void session.answer("시청", ["1호선"]);
-  void session.answer("탄방", ["1호선"]);
-  void session.answer("용문", ["1호선"]);
+  void session.answer("시청");
+  void session.answer("탄방");
+  void session.answer("용문");
   await pass(10);
   expect(server.answerMatch.mock.calls.map((call) => call[3])).toEqual(["시청", "탄방", "용문"]);
 });
@@ -138,7 +138,7 @@ test("땅따먹기: 서버가 남의 것이라고 하면 내 점수가 되지 �
   const session = enter(snap({}, "territory"));
   server.answerMatch.mockResolvedValue({ result: "taken", score: null, endsAt: null });
 
-  expect(await session.answer("시청", ["1호선"])).toBe("taken");
+  expect(await session.answer("시청")).toBe("taken");
   await pass(10);
   expect(score(session, "me")).toBe(0);
   expect(score(session, "you")).toBe(1);
@@ -147,7 +147,7 @@ test("땅따먹기: 서버가 남의 것이라고 하면 내 점수가 되지 �
 test("땅따먹기: 세 번 안에 못 보내면 실패로 알린다", async () => {
   const session = enter(snap({}, "territory"));
   server.answerMatch.mockRejectedValue(new MatchError("network"));
-  const result = session.answer("시청", ["1호선"]);
+  const result = session.answer("시청");
   await pass(5_000);
   expect(await result).toBe("failed");
   expect(server.answerMatch).toHaveBeenCalledTimes(3);

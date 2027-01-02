@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { defaultSettings } from "@/lib/game";
 import type { MatchSnapshot } from "@/lib/match";
+import type { Play } from "@/lib/plays";
 
 /* 주소와 저장해 둔 방으로 앱을 열었을 때 맞는 화면이 나오는지 본다. 서버만 가짜다. */
 const server = vi.hoisted(() => ({
@@ -152,3 +153,25 @@ test("방장이 공개방으로 바꾸면 한 번만 보내고 켜진다", async
   expect(server.setMatchPublic.mock.calls[0][2]).toBe(true);
   expect(toggle.getAttribute("aria-checked")).toBe("true");
 });
+
+test("끝난 방을 새로고침하면 노선도가 뜨지 않아도 결과가 나오고, 판은 한 번만 남는다", async () => {
+  const over = (): MatchSnapshot => ({
+    ...lobby(),
+    status: "playing",
+    startsAt: Date.now() - 200_000,
+    endsAt: Date.now() - 20_000,
+    players: lobby().players.map((p) => ({ ...p, score: p.id === "me" ? 2 : 1 })),
+    answers: ["시청", "판암"].map((station) => ({ station, player: "me", lines: ["1호선"] })),
+  });
+  server.syncMatch.mockImplementation(async () => over());
+  for (let visit = 0; visit < 2; visit++) {
+    await openApp("/room?code=ABCDEF", "ABCDEF");
+    expect(await screen.findByText("승리", {}, { timeout: 4_000 })).toBeTruthy();
+    cleanup();
+  }
+  const plays = JSON.parse(localStorage.getItem("sq:plays") ?? "[]") as Play[];
+  expect(plays).toHaveLength(1);
+  expect(plays[0]).toMatchObject({ mode: "versus", score: 2, total: 22, rank: 1, players: 2 });
+  expect(plays[0].missed).toHaveLength(20);
+  expect(localStorage.getItem("sq:badges")).toContain("win:versus");
+}, 12_000);

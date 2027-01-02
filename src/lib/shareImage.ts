@@ -1,4 +1,4 @@
-import type { LineMeta } from "@/lib/data/generated";
+import type { LineMeta } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
 
 /** 공유 이미지에 담을 내용. 역 이름은 넣지 않는다. 받아 본 사람이 할 문제를 미리 알게 된다. */

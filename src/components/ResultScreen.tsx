@@ -7,7 +7,7 @@ import { MiniTrain } from "@/components/MiniTrain";
 import { ShareSheet } from "@/components/ShareSheet";
 import { Button } from "@/components/ui/button";
 import { badgeOf } from "@/lib/badges";
-import type { LineMeta } from "@/lib/data/generated";
+import type { LineMeta } from "@/lib/regions";
 import { guardBack, stay } from "@/lib/navigation";
 import type { ShareCard } from "@/lib/shareImage";
 import { cn } from "@/lib/utils";

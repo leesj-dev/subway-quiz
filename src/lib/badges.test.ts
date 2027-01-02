@@ -28,13 +28,13 @@ test("배지 이름은 서로 겹치지 않는다. 지방의 호선에는 지역
 });
 
 test("노선은 그 노선의 역을 다 맞혔을 때, 지역은 모든 역을 맞혔을 때 얻는다", () => {
-  const { lines, stationMasks } = REGIONS.busan;
+  const { lines, stations } = REGIONS.busan;
   const [first] = lines;
   expect(solvedBadges("busan", { [first.id]: first.stationCount - 1 }, 40)).toEqual([]);
   const one = solvedBadges("busan", { [first.id]: first.stationCount }, 40);
   expect(one.map((id) => badgeOf(id)?.line)).toEqual([first]);
   const every = Object.fromEntries(lines.map((l) => [l.id, l.stationCount]));
-  expect(solvedBadges("busan", every, stationMasks.length)).toHaveLength(lines.length + 1);
+  expect(solvedBadges("busan", every, stations.size)).toHaveLength(lines.length + 1);
 
   // 노선이 하나뿐인 지역은 노선 배지만 준다.
   const { stationCount } = REGIONS.daejeon.lines[0];

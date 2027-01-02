@@ -1,4 +1,4 @@
-import type { LineMeta } from "@/lib/data/generated";
+import type { LineMeta } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**

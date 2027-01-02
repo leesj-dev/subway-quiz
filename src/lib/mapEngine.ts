@@ -4,13 +4,14 @@ import { select } from "d3-selection";
 import "d3-transition";
 import { zoom, zoomIdentity, type D3ZoomEvent, type ZoomTransform } from "d3-zoom";
 
-import type { Region } from "@/lib/regions";
+import type { LineMeta } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
 
 const FULL = "1";
 /** 게임에서 빠진 호선. 지도에 남겨두되 확실히 뒤로 물린다. */
 const EXCLUDED_OPACITY = "0.07";
-const GIVE_UP_FILL = "#dc2626";
+/** 못 맞힌 역의 이름 색. */
+export const MISSED_INK = "#dc2626";
 
 /** 맞힌 역 이름이 떠오를 때의 글자 크기와, 역 자리에 번지는 고리의 반지름(화면 px). */
 const POP_FONT = { wide: 28, narrow: 23 };
@@ -81,12 +82,8 @@ const THEME_CSS = `
 
 export type MapEngineHandle = Awaited<ReturnType<typeof createMapEngine>>;
 
-export type StationHit = {
-  /** SVG 안의 실제 element id. `역명_호선` 형태일 수 있다. */
-  id: string;
-  /** 그 역이 지나는 모든 호선. 환승역이면 여러 개. */
-  lines: string[];
-};
+/** 노선도에 드러낸 역들. 역 id → 이름을 칠할 색. null이면 테마의 글자색이다. */
+export type Ink = ReadonlyMap<string, string | null>;
 
 /**
  * 슬라이더 값(0~100)을 비선택 호선의 투명도로. 낮은 쪽 해상도를 넓게 쓰려고 비선형.
@@ -116,26 +113,19 @@ const centerOf = (b: Box): Point => ({
   y: b.y + b.height / 2,
 });
 
-/** 상자 가장자리에서 점까지의 거리. 점이 상자 안이면 0. */
-const distanceTo = (b: Box, p: Point) =>
-  Math.hypot(
-    Math.max(b.x - p.x, 0, p.x - (b.x + b.width)),
-    Math.max(b.y - p.y, 0, p.y - (b.y + b.height)),
-  );
-
-function isRevealed(el: Element) {
-  return el.getAttribute("visibility") === "visible";
-}
-
 /**
  * 노선도 SVG를 조작하는 얇은 레이어. React를 모르고, DOM만 안다.
+ * 게임의 규칙도 모른다. 무엇을 드러낼지는 paint로 받고, 역이 어디 있는지만 안다.
  *
  * 모든 지역의 노선도가 같은 class 규약을 쓴다:
  * `.line <호선>` / `.mark` / `.transfer` / `.fill <호선>` / `.station <호선...>`
+ * 역 이름(.station)의 id가 역 id이고, 그 역의 자리인 눈금이나 환승 심볼에는 data-station으로 적혀 있다.
+ *
+ * lines는 이 노선도에서 켜고 끌 수 있는 노선들이다.
  */
 export async function createMapEngine(
   svg: SVGSVGElement,
-  region: Region,
+  lines: readonly LineMeta[],
   enabledLines: readonly string[],
 ) {
   const doc = svg.ownerDocument;
@@ -180,22 +170,18 @@ export async function createMapEngine(
 
   const enabled = new Set(enabledLines);
 
-  const stations = Array.from(doc.getElementsByClassName("station")) as SVGElement[];
-  const marks = Array.from(doc.getElementsByClassName("mark")) as SVGElement[];
-  const transfers = Array.from(doc.getElementsByClassName("transfer")) as SVGElement[];
+  const stations = new Map(
+    Array.from(doc.getElementsByClassName("station"), (el) => [el.id, el as SVGTextElement]),
+  );
+  const marks = Array.from(doc.getElementsByClassName("mark")) as SVGGraphicsElement[];
+  const transfers = Array.from(doc.getElementsByClassName("transfer")) as SVGGraphicsElement[];
 
-  // 눈금은 숨길 수 있고, 숨긴 뒤에는 자리를 잴 수 없다. 처음에 한 번 재 둔다.
-  const markSpots = marks.map((m) => centerOf((m as SVGGraphicsElement).getBBox()));
-
-  const linesOf = (el: Element) => Array.from(el.classList).filter((c) => c !== "station");
-
-  /** 켠 호선이 하나도 안 지나는 역 = 이번 판에서 출제되지 않는 역. */
-  const inPlay = new Map<string, boolean>();
-  for (const el of stations) {
-    inPlay.set(
-      el.id,
-      linesOf(el).some((l) => enabled.has(l)),
-    );
+  /** 역 id → 그 역의 자리. 눈금은 숨기면 잴 수 없으므로 처음에 한 번 재 둔다. */
+  const spots = new Map<string, Point>();
+  for (const el of [...marks, ...transfers]) {
+    // 환승 심볼은 곁에 적힌 환승 노선 이름을 빼고 테두리만 잰다.
+    const shape = el.querySelector<SVGGraphicsElement>(".transferBorder") ?? el;
+    spots.set(el.dataset.station ?? "", centerOf(shape.getBBox()));
   }
 
   /**
@@ -208,7 +194,7 @@ export async function createMapEngine(
    * 역명 텍스트는 여기서 제외한다 — 한 번 맞힌 답은 어느 호선을 보고 있든 또렷해야 한다.
    */
   const lineRoots = new Map<string, SVGElement[]>();
-  for (const { id } of region.lines) {
+  for (const { id } of lines) {
     const all = (Array.from(doc.getElementsByClassName(id)) as SVGElement[]).filter(
       (el) => !el.classList.contains("station"),
     );
@@ -224,8 +210,9 @@ export async function createMapEngine(
     );
   }
 
-  const excludedLines = region.lines.map((l) => l.id).filter((id) => !enabled.has(id));
+  const excludedLines = lines.map((l) => l.id).filter((id) => !enabled.has(id));
 
+  let painted: Ink = new Map();
   let selected: string | null = null;
   let dimOpacity = sliderToOpacity(30);
   let showTransferColors = true;
@@ -271,7 +258,7 @@ export async function createMapEngine(
   };
 
   const applyLines = () => {
-    for (const { id } of region.lines) {
+    for (const { id } of lines) {
       setOpacity(lineRoots.get(id) ?? [], opacityFor(id));
     }
     applyTransfers();
@@ -543,29 +530,8 @@ export async function createMapEngine(
     return { x: x + (matrix?.e ?? 0), y: y + (matrix?.f ?? 0), width, height };
   };
 
-  const transferOf = (el: SVGElement) => {
-    const name = el.id.split("_")[0];
-    return (doc.getElementById(`${name}_환승`) ??
-      doc.getElementById(`환승역_${name}`)) as SVGGraphicsElement | null;
-  };
-
-  /** 환승역 심볼의 한가운데. 곁에 적힌 환승 노선 이름은 빼고 테두리만 잰다. */
-  const centerOfTransfer = (el: SVGGraphicsElement) =>
-    centerOf((el.querySelector<SVGGraphicsElement>(".transferBorder") ?? el).getBBox());
-
-  /** 역명이 가리키는 자리. 환승역은 심볼, 나머지는 가장 가까운 눈금. */
-  const spotOf = (el: SVGElement, box: Box): Point => {
-    const transfer = transferOf(el);
-    if (transfer) return centerOfTransfer(transfer);
-
-    let best: Point = { x: box.x, y: box.y + box.height / 2 };
-    let bestGap = 30; // 이보다 멀면 그 역의 눈금이 아니다
-    for (const spot of markSpots) {
-      const d = distanceTo(box, spot);
-      if (d < bestGap) [best, bestGap] = [spot, d];
-    }
-    return best;
-  };
+  /** 역의 자리. 노선도에 적혀 있지 않으면 역명으로 대신한다. */
+  const spotOf = (el: SVGElement): Point => spots.get(el.id) ?? centerOf(labelBox(el));
 
   /**
    * 방금 맞힌 역이 가려졌거나 화면 밖이면, 배율은 그대로 두고 그 역을 가운데로 데려온다.
@@ -573,7 +539,7 @@ export async function createMapEngine(
    */
   const bringIntoView = (el: SVGElement) => {
     const label = labelBox(el);
-    const spot = spotOf(el, label);
+    const spot = spotOf(el);
     const area = visibleArea();
     // 노선에 맞춰 두면 끝 역이 가장자리에 놓인다. 그 정도는 보이는 것으로 쳐야
     // 답을 칠 때마다 노선도가 흔들리지 않는다.
@@ -622,7 +588,7 @@ export async function createMapEngine(
 
     const box = text.getBBox();
     const placed = labelBox(el);
-    const spot = spotOf(el, placed);
+    const spot = spotOf(el);
     const center = centerOf(placed);
 
     const ring = POP_RING / realZoom;
@@ -735,7 +701,7 @@ export async function createMapEngine(
   /** 역 자리에 깜빡이는 표시를 두고 그 역을 가운데로 데려온다. */
   const ask = (el: SVGElement) => {
     clearAsked();
-    const spot = spotOf(el, labelBox(el));
+    const spot = spotOf(el);
     const marker = doc.createElementNS("http://www.w3.org/2000/svg", "g");
     marker.setAttribute("class", "ask");
     const circle = (r: number, className = "") => {
@@ -787,23 +753,19 @@ export async function createMapEngine(
 
   /** 역 이름이 들어 있는, stage 바로 아래의 묶음. */
   const stationLayer = () => {
-    let node: Element | null = stations[0] ?? null;
+    let node: Element | null = [...stations.values()][0] ?? null;
     while (node && node.parentElement !== (stage as Element)) node = node.parentElement;
     return node;
   };
-
-  /** 화면에 보여 줄 역 이름. "신촌_2호선"처럼 구분이 붙은 역만 id에서, 나머지는 노선도에 적힌 대로. */
-  const nameOf = (el: SVGElement) =>
-    el.id.includes("_") ? el.id.split("_")[0] : (el.textContent ?? "").replace(/\s+/g, "");
 
   // ── 노선 완성 ────────────────────────────────────────────────────────────
   const rides = new Set<() => void>();
 
   /** 노선을 따라 열차를 한 번 달리게 하고, 지나간 자리를 굵게 밝혔다가 지운다. */
   const ride = (lineId: string) => {
-    const color = region.lines.find((l) => l.id === lineId)?.color ?? "#000";
+    const color = lines.find((l) => l.id === lineId)?.color ?? "#000";
     const track = doc.getElementsByClassName(`line ${lineId}`)[0];
-    const layer = stations[0]?.parentNode;
+    const layer = [...stations.values()][0]?.parentNode;
     if (!track?.parentNode || !layer) return;
 
     // 다른 곳을 보고 있었으면 노선 전체가 보이게 물러난다. 그새 다른 노선을 골랐으면 두고 본다.
@@ -980,60 +942,33 @@ export async function createMapEngine(
       moveTo(framed(), FRAME_MS);
     },
 
-    /** 입력 후보들 중 해당 호선에 실제로 존재하고 아직 안 맞힌 역을 찾는다. */
-    findStation(candidateIds: readonly string[], line: string) {
-      for (const id of candidateIds) {
-        const el = doc.getElementById(id);
-        if (!el || !el.classList.contains(line)) continue;
-        if (!inPlay.get(id)) continue;
-        return { id, lines: linesOf(el), revealed: isRevealed(el) };
+    /** 드러낸 역들을 통째로 받아, 지금과 다른 것만 고친다. */
+    paint(next: Ink) {
+      for (const id of painted.keys()) {
+        if (!next.has(id)) stations.get(id)?.setAttribute("visibility", "hidden");
       }
-      return null;
-    },
-
-    /**
-     * 정답 처리. color를 주면 그 색으로 칠한다(땅따먹기에서 차지한 사람 색).
-     * pop은 내가 방금 맞힌 역에만 준다. missed는 못 맞히고 넘긴 역.
-     */
-    reveal(
-      id: string,
-      {
-        missed,
-        color = missed ? GIVE_UP_FILL : undefined,
-        pop,
-      }: {
-        missed?: boolean;
-        color?: string;
-        pop?: boolean;
-      } = {},
-    ) {
-      const el = doc.getElementById(id) as SVGElement | null;
-      if (!el) return;
-      el.setAttribute("visibility", "visible");
-      el.style.opacity = FULL;
-      if (color) el.setAttribute("fill", color);
-      else el.removeAttribute("fill");
-      if (pop) popStation(el);
-    },
-
-    /** 이번 판에 나오는 모든 역. */
-    stationsInPlay() {
-      return stations
-        .filter((el) => inPlay.get(el.id))
-        .map((el) => ({ id: el.id, name: nameOf(el), lines: linesOf(el) }));
+      for (const [id, color] of next) {
+        if (painted.has(id) && painted.get(id) === color) continue;
+        const el = stations.get(id);
+        if (!el) continue;
+        el.setAttribute("visibility", "visible");
+        if (color) el.setAttribute("fill", color);
+        else el.removeAttribute("fill");
+      }
+      painted = next;
     },
 
     /** 위치 맞히기에서 물을 역을 표시한다. null이면 표시를 지운다. */
     ask(id: string | null) {
-      const el = id ? (doc.getElementById(id) as SVGElement | null) : null;
+      const el = id ? stations.get(id) : null;
       if (el) ask(el);
       else clearAsked();
     },
 
-    /** 이미 드러난 역이 어디 있는지 다시 보여 준다. */
-    locate(id: string) {
-      const el = doc.getElementById(id) as SVGElement | null;
-      if (el && isRevealed(el)) popStation(el);
+    /** 드러난 역의 이름을 크게 띄워, 방금 맞혔거나 이미 맞힌 역이 어디인지 보여 준다. */
+    pop(id: string) {
+      const el = stations.get(id);
+      if (el && painted.has(id)) popStation(el);
     },
 
     /** 노선을 다 맞힌 것을 알린다. 다 보여 주기까지 걸리는 시간(ms)을 돌려준다. */
@@ -1049,91 +984,6 @@ export async function createMapEngine(
       };
       rides.add(cancel);
       return RIDE_DELAY + RIDE_MS + RIDE_FADE;
-    },
-
-    /**
-     * 호선마다 아직 드러나지 않은 역의 이름. 노선을 따라가는 순서로 늘어놓는다.
-     * only를 주면 드러났는지와 상관없이 그 역들만 센다.
-     */
-    missedByLine(only?: ReadonlySet<string>): Record<string, string[]> {
-      const missed: Record<string, string[]> = {};
-      const boxes = new Map(stations.map((el) => [el, labelBox(el)]));
-
-      for (const lineId of enabledLines) {
-        const left = stations.filter(
-          (el) => el.classList.contains(lineId) && (only ? only.has(el.id) : !isRevealed(el)),
-        );
-        missed[lineId] = [];
-        if (left.length === 0) continue;
-
-        // 긴 선이 본선이다. 지선의 역은 본선 뒤에 붙는다.
-        const samples: (Point & { order: number })[] = [];
-        const paths = Array.from(
-          doc.getElementsByClassName(`line ${lineId}`)[0]?.querySelectorAll("path") ?? [],
-        )
-          .map((path) => ({ path, length: path.getTotalLength() }))
-          .filter(({ length }) => length > 20)
-          .sort((a, b) => b.length - a.length);
-        paths.forEach(({ path, length }, i) => {
-          for (let at = 0; at <= length; at += 3) {
-            const { x, y } = path.getPointAtLength(at);
-            samples.push({ x, y, order: i * 1e6 + at });
-          }
-        });
-        const nearest = (p: Point) => {
-          let [order, gap] = [Infinity, Infinity];
-          for (const sample of samples) {
-            const d = Math.hypot(sample.x - p.x, sample.y - p.y);
-            // 갈림역은 두 선에 다 걸친다. 앞선 본선의 차례를 따른다.
-            const sameLine = Math.floor(sample.order / 1e6) === Math.floor(order / 1e6);
-            if (d < (sameLine ? gap : gap - 6)) [order, gap] = [sample.order, d];
-          }
-          return { order, gap };
-        };
-        // 다른 호선의 눈금을 잘못 집지 않도록 이 호선 위에 있는 것만 남긴다.
-        const ticks = markSpots
-          .map((spot) => ({ spot, ...nearest(spot) }))
-          .filter(({ gap }) => gap < 5);
-
-        const orderOf = (el: SVGElement) => {
-          const box = boxes.get(el)!;
-          const transfer = transferOf(el);
-          if (transfer) return nearest(centerOfTransfer(transfer)).order;
-          let [order, gap] = [Infinity, 40];
-          for (const tick of ticks) {
-            const d = distanceTo(box, tick.spot);
-            if (d < gap) [order, gap] = [tick.order, d];
-          }
-          return order === Infinity ? nearest(centerOf(box)).order : order;
-        };
-
-        missed[lineId] = left
-          .map((el) => ({
-            name: nameOf(el),
-            order: orderOf(el),
-          }))
-          .sort((a, b) => a.order - b.order)
-          .map(({ name }) => name);
-      }
-      return missed;
-    },
-
-    /** 게임 종료 — 못 맞힌 역을 빨갛게 드러낸다. 빠진 호선의 역은 건드리지 않는다. */
-    revealMissed() {
-      for (const el of stations) {
-        if (isRevealed(el) || !inPlay.get(el.id)) continue;
-        el.setAttribute("fill", GIVE_UP_FILL);
-        el.setAttribute("visibility", "visible");
-        el.style.opacity = FULL;
-      }
-    },
-
-    resetAnswers() {
-      for (const el of stations) {
-        el.setAttribute("visibility", "hidden");
-        el.removeAttribute("fill");
-        el.style.opacity = "";
-      }
     },
   };
 }

@@ -27,7 +27,7 @@ import math
 import re
 from dataclasses import dataclass, field, replace
 
-from gen_map_data import CIRCLES, MAPS
+from region_data import CIRCLES, MAPS
 
 # ── seoul.svg에서 잰 치수 ────────────────────────────────────────────────────
 THICK, THIN = 4.8, 2.4  # 도시 · 광역철도 / 경전철
@@ -468,7 +468,7 @@ def direction(side: str | float) -> tuple[float, float]:
     return math.cos(math.radians(side)), math.sin(math.radians(side))
 
 
-def mark(x: float, y: float, side: str | float, width: float) -> str:
+def mark(station: str, x: float, y: float, side: str | float, width: float) -> str:
     """선을 글자 쪽에서 파고드는 흰 눈금."""
     ux, uy = direction(side)
     half, r, depth = width / 2, (1.6 if width == THICK else 0.8), (2.0 if width == THICK else 0.9)
@@ -478,7 +478,7 @@ def mark(x: float, y: float, side: str | float, width: float) -> str:
 
     out, inner = half + 0.3, half - depth
     return (
-        f'<path class="mark" d="M{at(out, r)}L{at(inner, r)}'
+        f'<path class="mark" data-station="{station}" d="M{at(out, r)}L{at(inner, r)}'
         f'A{r},{r} 0 0 1 {at(inner, -r)}L{at(out, -r)}Z"/>'
     )
 
@@ -552,7 +552,7 @@ def draw(region: str, spec: RegionMap) -> str:
     for s in spec.stations:
         w = by_id[s.line].width
         require_on_line(s.name, s.line, s.x, s.y)
-        out_marks.append(mark(s.x, s.y, s.side, w))
+        out_marks.append(mark(s.name, s.x, s.y, s.side, w))
         x, y, anchor = label_origin(s.side, s.x, s.y, w / 2)
         add_text(s.name, s.rows or (s.name.split("_")[0],), [s.line], x + s.dx, y + s.dy, anchor, s.side)
 
@@ -575,7 +575,7 @@ def draw(region: str, spec: RegionMap) -> str:
             for line, x, y in t.dots
         )
         out_transfers.append(
-            f'        <g id="환승역_{t.name}" class="transfer">\n'
+            f'        <g class="transfer" data-station="{t.name}">\n'
             f'            <rect class="transferFill" {rect}/>\n'
             f'            <rect class="transferBorder" {rect}/>{dots}\n        </g>'
         )

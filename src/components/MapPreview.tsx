@@ -118,7 +118,7 @@ export function MapPreview({
         />
       ))}
       <g className="animate-appear">
-        {/* 원본 눈금에는 호선 정보가 없다. 선택한 선로와 겹치는 부분만 칠한다. */}
+        {/* 눈금은 선 밖으로 조금 나와 있다. 선택한 선로와 겹치는 부분만 칠한다. */}
         {showMarks && lines.length > 0 && (
           <>
             <clipPath id={marksId}>

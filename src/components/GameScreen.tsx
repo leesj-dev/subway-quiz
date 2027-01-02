@@ -16,8 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { RollingCount } from "@/components/ui/rolling-number";
 import { Sheet } from "@/components/ui/sheet";
-import { syncAccount } from "@/lib/account";
-import { solvedBadges, streakBadges, winBadges } from "@/lib/badges";
 import {
   DEFAULT_VIEW,
   MULTI_MODE_INFO,
@@ -26,36 +24,19 @@ import {
   type SoloMode,
   type ViewSettings,
 } from "@/lib/game";
-import type { MapEngineHandle } from "@/lib/mapEngine";
+import { MISSED_INK, type MapEngineHandle } from "@/lib/mapEngine";
 import { guardBack, stay } from "@/lib/navigation";
-import { addPlay } from "@/lib/plays";
-import { addBadges } from "@/lib/progress";
-import { askedLines, isAnswer, shuffle, type Question } from "@/lib/quiz";
-import { countStations, lineMapUrl, REGIONS, resolveStationIds } from "@/lib/regions";
-import type { MatchSession, MatchView } from "@/lib/matchSession";
-import { readHighScore, writeHighScore } from "@/lib/storage";
-import { useCountdown } from "@/lib/useCountdown";
-import { useKeyboard, type KeyboardState } from "@/lib/useKeyboard";
+import { lineMapUrl, REGIONS } from "@/lib/regions";
+import { askedNow, judge, missedByLine, resultLines } from "@/lib/round";
+import { useDock } from "@/lib/useDock";
+import { useRound, type MultiContext } from "@/lib/useRound";
 import { cn, formatClock } from "@/lib/utils";
-
-export type MultiContext = MatchView & {
-  connected: boolean;
-  answer: MatchSession["answer"];
-  settle: MatchSession["settle"];
-};
-
-/** 키보드와 함께 입력칸이 움직이는 시간. 입력칸의 transition과 같아야 한다. */
-const DOCK_MS = 320;
-/** 키보드 바로 위에 띄울 때 남기는 틈. */
-const DOCK_GAP = 8;
 
 /** 위치 맞히기에서 답을 보여 주고 다음 역으로 넘어가기까지. */
 const NEXT_MS = 650;
 
 /** 휴대폰의 시계 옆 버튼. 점수보다 튀지 않게 작게 그리고, 누르는 범위만 위아래로 넓힌다. */
 const SMALL_TOOL = "relative h-7 w-9 before:absolute before:-inset-y-2 before:inset-x-0";
-
-type Answer = { id: string; lines: string[] };
 
 export function GameScreen({
   settings,
@@ -81,148 +62,63 @@ export function GameScreen({
     () => region.lines.filter((l) => settings.lines.includes(l.id)),
     [region, settings.lines],
   );
-  const total = useMemo(() => countStations(region, settings.lines), [region, settings.lines]);
 
   const [engine, setEngine] = useState<MapEngineHandle | null>(null);
   // 호선이 하나뿐이면 고를 것도 없다. 미리 골라 두고 해제도 막는다.
   const onlyLine = playableLines.length === 1 ? playableLines[0].id : null;
   const [selected, setSelected] = useState<string | null>(onlyLine);
   const [view, setView] = useState<ViewSettings>(DEFAULT_VIEW);
-  const [localAnswers, setLocalAnswers] = useState<Answer[]>([]);
 
   // ── 노선도 고르기 ────────────────────────────────────────────────────────
   // 한 노선만 할 때는 그 노선만 크게 그린 노선도를 쓴다. 모양은 시작할 때의 화면에 맞춘다.
   const [wide] = useState(() => window.innerWidth > window.innerHeight);
   const lineMap = onlyLine ? lineMapUrl(region, onlyLine, wide) : null;
   const mapUrl = lineMap && view.lineMap ? lineMap : region.mapUrl;
-  // 이 노선도에서 다른 노선은 환승 표시로만 나온다. 빠진 노선으로 흐리게 하지 않도록 목록에서 뺀다.
-  const mapRegion = useMemo(
-    () => (mapUrl === region.mapUrl ? region : { ...region, lines: playableLines }),
-    [mapUrl, region, playableLines],
-  );
-  const [ended, setEnded] = useState(false);
+  // 한 노선만 그린 노선도에서 다른 노선은 환승 표시로만 나온다. 빠진 노선으로 흐리게 하지 않도록 뺀다.
+  const mapLines = mapUrl === region.mapUrl ? region.lines : playableLines;
   // 끝난 뒤 결과 화면을 잠시 접고 노선도를 볼 수 있다.
   const [showMap, setShowMap] = useState(false);
   const [showedMap, setShowedMap] = useState(false);
-  const [missed, setMissed] = useState<Record<string, string[]>>({});
   const [menuOpen, setMenuOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   /** 휴대폰에서 노선 목록을 펼쳤는지. */
   const [picking, setPicking] = useState(false);
 
   const plateRef = useRef<AnswerPlateHandle>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const dockRef = useRef<HTMLDivElement>(null);
+  const { rootRef, headerRef, dockRef } = useDock(engine);
 
   const isTerritory = multi?.settings.mode === "territory";
   const isLocate = !multi && soloMode === "locate";
+
+  // ── 판 ───────────────────────────────────────────────────────────────────
+  const {
+    round,
+    score,
+    play,
+    end,
+    startClock,
+    endsAt,
+    startsIn,
+    remaining,
+    timeUp,
+    playing,
+    ended,
+    previousBest,
+    newBadges,
+  } = useRound({ settings, soloMode, only, multi, ready: engine !== null });
+  const { score: solved, solvedByLine, cleared, outOf } = score;
+  const { between, skipped } = round;
+  const starting = startsIn > 0;
   // 위치 맞히기에는 노선 목록이 없다. 컴퓨터에서도 왼쪽 단을 비우고 노선도를 끝까지 편다.
   const spread = isLocate && !ended;
 
-  // ── 위치 맞히기 ──────────────────────────────────────────────────────────
-  const [questions, setQuestions] = useState<Question[] | null>(null);
-  const [turn, setTurn] = useState(0);
-  const [skipped, setSkipped] = useState<Question[]>([]);
-  /** 답을 보여 주고 다음 역으로 넘어가는 사이. */
-  const [between, setBetween] = useState(false);
-  const question = questions?.[turn] ?? null;
-
-  // ── 진행 상황 ────────────────────────────────────────────────────────────
-  // 여럿이 할 때는 서버에 쌓인 것이 곧 답안지다. 그래서 새로고침해도 이어서 할 수 있다.
-  const myAnswers: Answer[] = useMemo(() => {
-    if (!multi) return localAnswers;
-    return multi.answers
-      .filter((a) => a.player === multi.me.id)
-      .map((a) => ({ id: a.station, lines: a.lines }));
-  }, [multi, localAnswers]);
-
-  const solvedByLine = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const line of playableLines) counts[line.id] = 0;
-    for (const answer of myAnswers) {
-      for (const line of answer.lines) {
-        if (line in counts) counts[line] += 1;
-      }
-    }
-    return counts;
-  }, [myAnswers, playableLines]);
-
-  const solved = myAnswers.length;
-
-  // ── 타이머 ───────────────────────────────────────────────────────────────
-  // 싱글은 노선도가 다 뜬 순간부터 잰다. 로딩 시간을 뺏기지 않도록.
-  const [soloEndsAt, setSoloEndsAt] = useState<number | null>(null);
   const handleEngineReady = useCallback(
     (next: MapEngineHandle) => {
       setEngine(next);
-      if (isLocate) {
-        const all = next.stationsInPlay();
-        setQuestions(
-          (prev) => prev ?? shuffle(only ? all.filter(({ id }) => only.includes(id)) : all),
-        );
-      }
-      if (multi) return;
-      // 하던 중에 노선도를 바꿨으면 시계는 그대로 두고 맞힌 역만 옮겨 적는다.
-      for (const { id } of localAnswers) next.reveal(id);
-      setSoloEndsAt((at) => at ?? Date.now() + settings.minutes * 60_000);
+      startClock();
     },
-    [multi, isLocate, only, localAnswers, settings.minutes],
+    [startClock],
   );
-
-  const endsAt = multi ? multi.endsAt : soloEndsAt;
-  /** 여럿이 할 때 다 같이 출발하기까지 남은 초. */
-  const startsIn = useCountdown(multi ? multi.startsAt : null);
-  const starting = startsIn > 0;
-
-  // ── 화면 배치 ────────────────────────────────────────────────────────────
-  /*
-    키보드가 올라와도 화면을 다시 짜지 않는다. 입력칸 묶음(dock)만 키보드 위로 밀어 올리고,
-    노선도에는 가려진 폭을 알려 주어 보던 자리를 남은 영역으로 옮기게 한다.
-    transform만 바뀌므로 움직이는 동안 레이아웃 계산도 리액트 렌더도 없다.
-  */
-  const keyboard = useRef<KeyboardState>({ height: 0, offsetTop: 0 });
-  const arrange = useCallback(
-    (duration: number) => {
-      const [root, header, dock] = [rootRef.current, headerRef.current, dockRef.current];
-      if (!root || !header || !dock) return;
-      const { height, offsetTop } = keyboard.current;
-      const wide = window.matchMedia("(min-width: 1024px)").matches;
-
-      // 입력칸 아래에 원래 있던 여백(홈 표시줄 자리 등)은 키보드가 대신 채운다.
-      const below =
-        root.clientHeight -
-        (dock.offsetTop + dock.offsetHeight) +
-        parseFloat(getComputedStyle(dock).paddingBottom);
-      const lift = (height ? Math.max(0, height - below + DOCK_GAP) : 0) - offsetTop;
-      dock.style.transform = lift ? `translateY(${-lift}px)` : "";
-      header.style.transform = offsetTop ? `translateY(${offsetTop}px)` : "";
-
-      const covered = root.clientHeight - dock.offsetTop + Math.max(0, lift);
-      engine?.setInsets(
-        wide
-          ? { top: 12, right: 72, bottom: covered + 8, left: 0 }
-          : { top: header.offsetHeight + offsetTop, right: 0, bottom: covered + 12, left: 0 },
-        duration,
-        height > 0,
-      );
-    },
-    [engine],
-  );
-
-  useEffect(() => {
-    arrange(0);
-    const observer = new ResizeObserver(() => arrange(0));
-    for (const { current } of [rootRef, headerRef, dockRef]) {
-      if (current) observer.observe(current);
-    }
-    return () => observer.disconnect();
-  }, [arrange]);
-
-  useKeyboard(rootRef, (next) => {
-    keyboard.current = next;
-    arrange(DOCK_MS);
-  });
 
   // ── 지도 반영 ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -241,171 +137,44 @@ export function GameScreen({
     engine?.setZoomOnSelect(view.zoomOnSelect);
   }, [engine, view.zoomOnSelect]);
 
+  // 결과 화면이 덮고 있는 동안에는 노선을 놓아 둔다. 다시 고르면 그 노선에 새로 맞춘다.
+  const shownLine = ended && !showMap ? null : selected;
   useEffect(() => {
-    engine?.selectLine(selected);
-  }, [engine, selected]);
+    engine?.selectLine(shownLine);
+  }, [engine, shownLine]);
 
-  // 답안을 노선도에 찍는다. 땅따먹기는 누가 차지했든 그 사람 색으로.
-  const paintedRef = useRef(new Set<string>());
-  useEffect(() => {
-    if (!engine || !multi) return;
-    const colorOf = new Map(multi.players.map((p) => [p.id, p.color]));
-    for (const { station, player } of multi.answers) {
-      if (paintedRef.current.has(station)) continue;
-      paintedRef.current.add(station);
-      engine.reveal(station, {
-        // 이미 나가고 없는 사람이 차지한 역은 회색으로 남긴다.
-        color: isTerritory ? (colorOf.get(player) ?? "#737373") : undefined,
-      });
+  // 드러난 역을 노선도에 칠한다. 땅따먹기는 누가 차지했든 그 사람 색으로, 못 맞힌 역은 빨갛게.
+  const ink = useMemo(() => {
+    const colors = new Map(multi?.players.map((p) => [p.id, p.color]));
+    const next = new Map<string, string | null>([...score.known].map((id) => [id, null]));
+    if (isTerritory) {
+      // 이미 나가고 없는 사람이 차지한 역은 회색으로 남긴다.
+      for (const { station, player } of multi?.answers ?? []) {
+        next.set(station, colors.get(player) ?? "#737373");
+      }
     }
-  }, [engine, isTerritory, multi]);
+    for (const id of ended ? score.missed : skipped) next.set(id, MISSED_INK);
+    return next;
+  }, [multi, isTerritory, score, ended, skipped]);
+  useEffect(() => engine?.paint(ink), [engine, ink]);
+
+  /** 이름을 크게 띄울 역. 같은 역을 다시 띄울 수도 있어서 매번 새로 만든다. */
+  const [pop, setPop] = useState<{ station: string } | null>(null);
+  // 칠한 다음에 띄워야 하므로 위의 effect보다 뒤에 둔다.
+  useEffect(() => {
+    if (pop) engine?.pop(pop.station);
+  }, [engine, pop]);
 
   const changeView = useCallback(
     (next: ViewSettings) => {
       setView(next);
       if (!lineMap || next.lineMap === view.lineMap) return;
-      // 노선도가 통째로 바뀐다. 새 노선도가 뜨면 답안을 처음부터 다시 찍는다.
+      // 노선도가 통째로 바뀐다. 새 노선도가 뜨면 드러난 역은 다시 칠해진다.
       setEngine(null);
-      paintedRef.current.clear();
+      setPop(null);
     },
     [lineMap, view.lineMap],
   );
-
-  // ── 배지 ─────────────────────────────────────────────────────────────────
-  // 노선을 다 맞힌 순간에 준다. 그 뒤에 판을 그만두어도 남는다. 틀린 역만 다시 푸는 판에서는 주지 않는다.
-  const earned = useRef<string[]>([]);
-  /** 결과 화면에 보여 줄, 이 판에서 처음 얻은 배지. */
-  const [newBadges, setNewBadges] = useState<string[]>([]);
-  const award = useCallback((ids: string[]) => {
-    earned.current.push(...addBadges(ids));
-  }, []);
-  /** 위치 맞히기에서 넘기지 않고 이어서 맞힌 수. */
-  const streak = useRef(0);
-  useEffect(() => {
-    if (solved > 0 && !only) award(solvedBadges(settings.region, solvedByLine, solved));
-  }, [award, only, settings.region, solvedByLine, solved]);
-
-  // ── 종료 처리 ────────────────────────────────────────────────────────────
-  const [previousBest] = useState(() => (multi || only ? null : readHighScore(settings, soloMode)));
-
-  // 시간이 다 됐는지. 여럿이 할 때는 막판 답안까지 모은 뒤에야 끝낸다.
-  const [timeUp, setTimeUp] = useState(false);
-  const solvedRef = useRef(solved);
-  useEffect(() => {
-    solvedRef.current = solved;
-  });
-
-  // 혼자서 다 맞힌 뒤 마지막 열차가 지나가는 동안. 시계는 멈춰 둔다.
-  const cleared = isLocate
-    ? questions !== null && turn >= questions.length
-    : !multi && total > 0 && solved >= total;
-  const remaining = useCountdown(timeUp || ended || cleared ? null : endsAt, () => setTimeUp(true));
-  const playing = Boolean(engine) && !timeUp && !ended && !starting && !cleared;
-
-  const finish = useCallback(() => {
-    if (!engine) return;
-    setEnded(true);
-    // 끝낼지 묻던 창이 떠 있었으면 닫고, 뒤로 가기로 바뀐 주소도 되돌린다.
-    setLeaving(false);
-    stay();
-    setSelected(null);
-    let missedIds: string[];
-    if (isLocate) {
-      // 묻는 도중에 시간이 다 됐으면 그 역도 못 맞힌 것이다. 묻지 않은 역은 드러내지 않는다.
-      const left = question && !between ? [...skipped, question] : skipped;
-      engine.ask(null);
-      if (question && !between) engine.reveal(question.id, { missed: true });
-      setSkipped(left);
-      missedIds = left.map(({ id }) => id);
-      setMissed(engine.missedByLine(new Set(missedIds)));
-    } else {
-      const found = new Set(
-        isTerritory ? multi.answers.map((a) => a.station) : myAnswers.map(({ id }) => id),
-      );
-      missedIds = engine
-        .stationsInPlay()
-        .filter(({ id }) => !found.has(id))
-        .map(({ id }) => id);
-      setMissed(engine.missedByLine());
-      engine.revealMissed();
-    }
-    if (multi) {
-      award(
-        winBadges(
-          multi.settings.mode,
-          multi.players.map((p) => ({ score: p.score, isMe: p.id === multi.me.id })),
-        ),
-      );
-    } else if (!only) {
-      writeHighScore(settings, solvedRef.current, soloMode);
-    }
-    // 틀린 역만 다시 푼 판은 다른 판과 견줄 수 없어 남기지 않는다.
-    if (!only && endsAt !== null) {
-      const at = Math.min(Date.now(), endsAt);
-      const startedAt = multi ? multi.startsAt : endsAt - settings.minutes * 60_000;
-      const score = solvedRef.current;
-      const rivals = multi?.players.filter((p) => p.id !== multi.me.id) ?? [];
-      addPlay({
-        // 끝난 방을 새로고침해도 같은 판인 줄 알 수 있게 방과 회차로 짓는다.
-        id: multi ? `${multi.code}:${multi.round}:${multi.me.id}` : crypto.randomUUID(),
-        at,
-        mode: multi ? multi.settings.mode : soloMode,
-        region: settings.region,
-        lines: settings.lines,
-        minutes: settings.minutes,
-        seconds: Math.max(0, Math.round((at - (startedAt ?? at)) / 1000)),
-        score,
-        total: isLocate ? score + missedIds.length : total,
-        before: previousBest ?? 0,
-        missed: missedIds,
-        ...(rivals.length > 0 && {
-          rank: 1 + rivals.filter((p) => p.score > score).length,
-          tied: rivals.some((p) => p.score === score),
-          players: rivals.length + 1,
-        }),
-      });
-    }
-    setNewBadges([...earned.current]);
-    void syncAccount();
-  }, [
-    award,
-    engine,
-    multi,
-    only,
-    settings,
-    soloMode,
-    isLocate,
-    isTerritory,
-    question,
-    between,
-    skipped,
-    myAnswers,
-    endsAt,
-    total,
-    previousBest,
-  ]);
-  const finishRef = useRef(finish);
-  useEffect(() => {
-    finishRef.current = finish;
-  });
-
-  // 노선도가 뜨기 전에 끝난 판(끝난 뒤 새로고침)도 결과로 넘어가야 하므로 둘 다 기다린다.
-  const settle = multi?.settle;
-  useEffect(() => {
-    if (!timeUp || !engine) return;
-    let gone = false;
-    void (async () => {
-      if (settle) {
-        await settle();
-        // 마지막으로 받은 답안이 노선도에 칠해진 다음에 못 맞힌 역을 센다.
-        await new Promise((done) => setTimeout(done, 50));
-      }
-      if (!gone) finishRef.current();
-    })();
-    return () => {
-      gone = true;
-    };
-  }, [timeUp, engine, settle]);
 
   // 방금 다 맞힌 노선에 열차를 보낸다. 새로고침해서 돌아온 판의 노선은 이미 지난 일이다.
   const completedRef = useRef<Set<string> | null>(null);
@@ -423,18 +192,23 @@ export function GameScreen({
     }
   }, [engine, playableLines, solvedByLine]);
 
+  // 끝날 때 끝낼지 묻던 창이 떠 있었으면 뒤로 가기로 바뀐 주소를 되돌린다.
+  useEffect(() => {
+    if (ended) stay();
+  }, [ended]);
+
   // 혼자 할 때는 다 맞히면 시간이 남아도 끝난다. 여럿이 할 때는 서버가 끝낸다.
   useEffect(() => {
     if (!cleared || ended) return;
     const timer = window.setTimeout(
-      () => finishRef.current(),
+      () => end("cleared"),
       Math.max(0, showUntil.current - Date.now()),
     );
     return () => window.clearTimeout(timer);
-  }, [cleared, ended]);
+  }, [cleared, ended, end]);
 
   // 물을 역을 노선도에 표시한다. 화면 배치(arrange)가 먼저 끝나 있어야 가운데가 맞는다.
-  const askId = isLocate && playing && !between ? (question?.id ?? null) : null;
+  const askId = isLocate && playing && !between ? askedNow(round) : null;
   useEffect(() => {
     if (isLocate) engine?.ask(askId);
   }, [engine, isLocate, askId]);
@@ -442,101 +216,53 @@ export function GameScreen({
   // 맞혔든 넘겼든 답을 잠깐 보여 준 뒤 다음 역을 묻는다.
   useEffect(() => {
     if (!between || ended) return;
-    const timer = window.setTimeout(() => {
-      setTurn((n) => n + 1);
-      setBetween(false);
-    }, NEXT_MS);
+    const timer = window.setTimeout(() => play({ type: "next" }), NEXT_MS);
     return () => window.clearTimeout(timer);
-  }, [between, ended]);
+  }, [between, ended, play]);
 
   // ── 정답 처리 ────────────────────────────────────────────────────────────
   const flash = useCallback((next: Feedback) => plateRef.current?.show(next), []);
 
-  const submit = useCallback(
-    async (raw: string) => {
-      if (!engine || !playing) return;
+  const submit = async (raw: string) => {
+    if (!playing || between || (!isLocate && !selected)) return;
 
-      if (isLocate) {
-        if (!question || between) return;
-        if (!isAnswer(region, raw, question)) {
-          flash({ kind: "wrong", word: raw, label: "오답" });
-          return;
-        }
-        engine.reveal(question.id, { pop: true });
-        setLocalAnswers((prev) => [...prev, { id: question.id, lines: question.lines }]);
-        streak.current += 1;
-        if (!only) award(streakBadges(streak.current));
-        setBetween(true);
-        flash({ kind: "correct", word: raw });
+    const verdict = judge(round, raw, selected, score.known);
+    if (verdict.kind === "wrong") {
+      flash({ kind: "wrong", word: raw, label: "오답" });
+      return;
+    }
+    const { id } = verdict.station;
+    if (verdict.kind === "known") {
+      setPop({ station: id });
+      const label = isTerritory ? "이미 차지된 역" : "이미 맞힌 역";
+      flash({ kind: "duplicate", word: raw, label });
+      return;
+    }
+
+    if (multi) {
+      const result = await multi.answer(id);
+      if (result !== "won") {
+        const label = { taken: "이미 차지된 역", late: "시간 종료", failed: "전송 실패" }[result];
+        flash({ kind: "duplicate", word: raw, label });
         return;
       }
-
-      if (!selected) return;
-
-      const hit = engine.findStation(resolveStationIds(region, raw, selected), selected);
-      if (!hit) {
-        flash({ kind: "wrong", word: raw, label: "오답" });
-        return;
-      }
-      if (hit.revealed) {
-        engine.locate(hit.id);
-        flash({
-          kind: "duplicate",
-          word: raw,
-          label: isTerritory ? "이미 차지된 역" : "이미 맞힌 역",
-        });
-        return;
-      }
-
-      if (multi && isTerritory) {
-        const result = await multi.answer(hit.id, hit.lines);
-        if (result === "won") {
-          paintedRef.current.add(hit.id);
-          engine.reveal(hit.id, { color: multi.me.color, pop: true });
-          flash({ kind: "correct", word: raw });
-        } else {
-          flash({
-            kind: "duplicate",
-            word: raw,
-            label:
-              result === "taken" ? "이미 차지된 역" : result === "late" ? "시간 종료" : "전송 실패",
-          });
-        }
-        return;
-      }
-
-      engine.reveal(hit.id, { pop: true });
-      if (multi) {
-        paintedRef.current.add(hit.id);
-        void multi.answer(hit.id, hit.lines);
-      } else {
-        setLocalAnswers((prev) => [...prev, { id: hit.id, lines: hit.lines }]);
-      }
-      flash({ kind: "correct", word: raw });
-    },
-    [
-      engine,
-      playing,
-      selected,
-      region,
-      flash,
-      isTerritory,
-      multi,
-      isLocate,
-      question,
-      between,
-      only,
-      award,
-    ],
-  );
+    } else {
+      play({ type: "solve", station: id });
+    }
+    setPop({ station: id });
+    flash({ kind: "correct", word: raw });
+  };
 
   const skip = () => {
-    if (!engine || !playing || !question || between) return;
-    engine.reveal(question.id, { missed: true, pop: true });
-    streak.current = 0;
-    setSkipped((prev) => [...prev, question]);
-    setBetween(true);
-    flash({ kind: "duplicate", word: question.name, label: "정답" });
+    const station = askedNow(round);
+    if (!playing || !station || between) return;
+    play({ type: "skip" });
+    setPop({ station });
+    flash({
+      kind: "duplicate",
+      word: region.stations.get(station)?.name ?? station,
+      label: "정답",
+    });
   };
 
   const resultPlayers: ResultPlayer[] | undefined = multi?.players.map((p) => ({
@@ -557,13 +283,15 @@ export function GameScreen({
         multi.players
           .map((p) => ({
             color: p.color,
-            count: multi.answers.filter((a) => a.player === p.id && a.lines.includes(line.id))
-              .length,
+            count: multi.answers.filter(
+              (a) =>
+                a.player === p.id && region.stations.get(a.station)?.lines.includes(line.id),
+            ).length,
           }))
           .filter((share) => share.count > 0),
       ]),
     );
-  }, [multi, isTerritory, playableLines]);
+  }, [multi, isTerritory, playableLines, region]);
 
   // 출발 전에는 아직 센 시간이 없다. 0초가 아니라 제한시간이 다 남은 것으로 보여 준다.
   const waiting = endsAt === null || (remaining === 0 && !timeUp && !ended);
@@ -605,13 +333,11 @@ export function GameScreen({
   );
 
   // 위치 맞히기에서는 묻는 역의 노선이 곧 고른 노선이다.
-  const lastQuestion = question ?? questions?.at(-1);
+  const asked = region.stations.get(askedNow(round) ?? round.questions.at(-1) ?? "");
   const selectedLine =
     isLocate && !ended
-      ? (playableLines.find((l) => lastQuestion?.lines.includes(l.id)) ?? playableLines[0])
+      ? (playableLines.find((l) => asked?.lines.includes(l.id)) ?? playableLines[0])
       : (playableLines.find((l) => l.id === selected) ?? null);
-  /** 점수 옆에 적는 수. 위치 맞히기에서는 지금까지 물어본 역의 수다. */
-  const outOf = isLocate ? solved + skipped.length : total;
   const exitLabel = multi ? "방 나가기" : ended ? "처음으로" : "게임 끝내기";
 
   // 하던 게임이 있으면 한 번 묻는다. 혼자 할 때는 그대로 끝내고 결과를 보여 준다.
@@ -650,7 +376,8 @@ export function GameScreen({
       <div className="contents" inert={ended && !showMap}>
         <SubwayMap
           key={`${mapUrl}:${settings.lines.join(",")}`}
-          region={mapRegion}
+          label={region.label}
+          lines={mapLines}
           mapUrl={mapUrl}
           enabledLines={settings.lines}
           onReady={handleEngineReady}
@@ -870,7 +597,7 @@ export function GameScreen({
 
         {/* 묻는 동안에도 시계는 간다. 그사이 시간이 다 되면 창을 닫고 결과로 넘어간다. */}
         <Confirm
-          open={leaving}
+          open={leaving && !ended}
           onOpenChange={(open) => {
             setLeaving(open);
             if (!open) stay();
@@ -879,7 +606,7 @@ export function GameScreen({
           description={multi ? "진행 중인 게임에서 빠지게 됩니다." : undefined}
           cancelLabel="계속하기"
           confirmLabel={multi ? "나가기" : "끝내기"}
-          onConfirm={multi ? onExit : finish}
+          onConfirm={multi ? onExit : () => end("stopped")}
         />
 
         {starting && multi ? (
@@ -913,15 +640,15 @@ export function GameScreen({
                 ? "모두 풀었습니다"
                 : undefined
           }
-          lines={isLocate ? askedLines(playableLines, [...myAnswers, ...skipped]) : playableLines}
+          lines={resultLines(round)}
           solvedByLine={solvedByLine}
-          missed={missed}
+          missed={missedByLine(round.setup, score.missed)}
           missedLabel={isTerritory ? "아무도 못 맞힌 역" : "못 맞힌 역"}
           solved={solved}
           total={outOf}
           previousBest={previousBest}
           newBadges={newBadges}
-          stopped={!timeUp}
+          stopped={round.ending !== "time"}
           players={resultPlayers}
           shares={shares}
           initialLine={showedMap ? selected : null}
@@ -932,7 +659,7 @@ export function GameScreen({
           }}
           onReplay={onReplay}
           retryCount={isLocate ? skipped.length : 0}
-          onRetryMissed={() => onRetryMissed?.(skipped.map(({ id }) => id))}
+          onRetryMissed={() => onRetryMissed?.([...skipped])}
           onHome={onExit}
         />
       ) : null}

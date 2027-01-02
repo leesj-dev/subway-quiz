@@ -111,7 +111,7 @@
 | 서버        | Supabase. 게임 판정과 기록 동기화는 Postgres 함수, 빠른 갱신은 Realtime, 구글 로그인은 Auth |
 | 배포        | Vercel, Vercel Analytics                                                                    |
 | 검사        | Vitest, Testing Library, Oxlint                                                             |
-| 노선도 생성 | Python 3                                                                                    |
+| 노선도 생성 | Python 3.12                                                                                 |
 
 ## 3. 개발
 
@@ -130,7 +130,7 @@ cp .env.example .env.local
 ```
 
 ```bash
-npm test        # Vitest. 정답 판정, 기록과 동기화, 멀티플레이 연결, 주소와 뒤로 가기, 한글 입력
+npm test        # Vitest. 게임 규칙, 정답 판정, 기록과 동기화, 멀티플레이 연결, 주소와 뒤로 가기, 한글 입력
 npm run lint    # Oxlint. 타입 정보를 쓰는 규칙까지 검사
 npm run build   # 타입 검사 후 dist/에 빌드
 ```
@@ -138,9 +138,12 @@ npm run build   # 타입 검사 후 dist/에 빌드
 배포는 Vercel. 주소 처리는 `vercel.json`에 있고, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 환경변수만 넣으면 됩니다. 이름은 Next.js를 쓰던 때 등록한 것을 그대로 씁니다.
 
-DB는 빈 Supabase 프로젝트에 `supabase/schema.sql`을 한 번 적용합니다.
-이미 쓰고 있는 DB에는 이 파일을 다시 적용할 수 없으므로, 바뀐 부분만 SQL Editor에서 실행합니다. 함수 본문만 바뀌었으면
-`create function`을 `create or replace function`으로 고쳐 실행하면 됩니다. 어느 쪽이든 새 앱을 배포하기 전에 적용해야 합니다.
+DB는 빈 Supabase 프로젝트에 `supabase/schema.sql`을 한 번 적용하고, 이어서 `supabase/stations.sql`로 역 목록을 채웁니다.
+서버는 이 목록으로 답안을 검사하므로, 역이나 노선이 바뀌면 `stations.sql`을 다시 적용합니다. 이 파일은 몇 번을 적용해도 됩니다.
+
+기존 DB에 아직 `public.stations`가 없다면 **새 앱을 배포하기 전에** SQL Editor에서
+`supabase/upgrade-stations.sql`을 한 번 실행합니다. 역 목록을 채우고 멀티플레이 함수 두 개를 교체합니다.
+기존 앱도 계속 사용할 수 있습니다. 기존 DB에는 `schema.sql`을 다시 적용하지 않습니다.
 
 구글 로그인을 쓰려면 아래 두 가지를 설정합니다. 하지 않으면 로그인 버튼이 뜨지 않을 뿐 나머지는 그대로 동작합니다.
 
@@ -159,12 +162,14 @@ src/
     screens/           처음 화면 · 설정 · 멀티 입구 · 대기실 · 내 기록
     ui/                버튼 · 시트 · 스위치 · 선택 목록 등 공통 컴포넌트
   lib/                 게임 규칙, 노선도 조작, 기록, 멀티플레이
-    data/generated.ts  스크립트가 만드는 노선 데이터 (직접 고치지 않음)
+    data/regions/      노선과 역의 원본 데이터. 앱과 스크립트가 함께 읽음
+    data/symbols.ts    스크립트가 만드는 노선 심볼 (직접 고치지 않음)
 public/                그대로 배포되는 파일 (글꼴 · 아이콘 · 개인정보처리방침 · 404)
   maps/                지역 노선도. lines/는 한 노선만 그린 노선도
 assets/circles/        노선 심볼 원본. seoul-circles.ai는 수도권 심볼의 Illustrator 파일
-scripts/               노선도를 만들고 검사하는 스크립트, 미리보기 이미지 원본
+scripts/               노선도와 역 목록을 만들고 검사하는 스크립트, 미리보기 이미지 원본
 supabase/schema.sql    DB 테이블과 함수
+supabase/stations.sql  스크립트가 만드는 서버용 역 목록 (직접 고치지 않음)
 docs/images/           이 문서에 넣은 게임 화면
 ```
 
@@ -175,43 +180,61 @@ docs/images/           이 문서에 넣은 게임 화면
 | 하는 일     | 파일                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------- |
 | 화면 전환   | `App.tsx`가 주소와 방 상태에 따라 화면을 고르고, `navigation.ts`가 주소와 뒤로 가기를 처리        |
-| 게임 진행   | `GameScreen.tsx`. 노선 버튼은 `LinePicker.tsx`, 한글 조합까지 처리하는 입력칸은 `AnswerPlate.tsx` |
-| 정답 판정   | `regions.ts`가 입력을 역으로 해석하고, `quiz.ts`가 위치 맞히기의 출제와 채점을 맡음               |
-| 노선도 조작 | `mapEngine.ts`. 노선 강조, 이동과 확대, 정답 표시                                                 |
+| 게임 화면   | `GameScreen.tsx`. 노선 버튼은 `LinePicker.tsx`, 한글 조합까지 처리하는 입력칸은 `AnswerPlate.tsx` |
+| 게임 규칙   | `round.ts`. 출제, 채점, 점수, 끝나는 조건. 화면과 서버를 모르는 순수 함수                         |
+| 판 진행     | `useRound.ts`가 규칙을 시계, 서버의 답안, 저장된 기록과 이음                                      |
+| 역 데이터   | `regions.ts`가 원본 데이터를 읽어 입력을 역으로 해석                                              |
+| 노선도 조작 | `mapEngine.ts`. 노선 강조, 이동과 확대, 역명 표시. 규칙은 모르고 시키는 대로 그림                 |
 | 결과와 공유 | `ResultScreen.tsx`, `ShareSheet.tsx`. 공유 이미지는 `shareImage.ts`가 그림                        |
 | 기록과 배지 | `plays.ts`는 판마다의 기록과 통계, `progress.ts`는 최고기록과 얻은 배지, `badges.ts`는 배지 조건  |
 | 로그인      | `account.ts`. 구글 로그인과 기록 동기화                                                           |
 | 멀티플레이  | `match.ts`가 서버 함수를 부르고, `matchSession.ts`가 방 연결과 상태를 관리                        |
 | 처음 화면   | `homeScene.ts`가 배경의 노선도와 열차를 캔버스에 그림                                             |
 
-### (3) 노선도
+### (3) 역 데이터
+
+`src/lib/data/regions/`에 지역마다 JSON 파일이 하나씩 있습니다. 어느 노선에 어떤 역이 어떤 순서로 있는지는 여기에만 적고,
+노선도와 서버의 역 목록은 이것에 맞춥니다.
+
+| 값                 | 뜻                                                                    |
+| ------------------ | --------------------------------------------------------------------- |
+| `lines[].id`       | 노선 이름. 노선 목록에 나오는 순서대로 적음                           |
+| `lines[].bit`      | 저장된 최고기록에서 노선을 가리키는 번호. 새 노선에는 새 번호를 붙임  |
+| `lines[].routes`   | 역 id를 지나는 순서대로. 첫 줄이 본선이고, 지선은 갈림역부터 적음     |
+| `stations.name`    | 보이는 이름. id와 다를 때만 적음 (`양평_5호선` → `양평`)              |
+| `stations.aliases` | 정답으로 받아 줄 다른 이름                                            |
+
+노선과 역의 `id`, `bit`는 이미 저장된 기록에 들어 있으므로 바꾸지 않습니다. 역명이 바뀌면 `id`는 그대로 두고 `name`과 노선도에 적힌 역명을 고칩니다.
+
+### (4) 노선도
 
 노선도 SVG는 지역과 관계없이 같은 class를 씁니다. 앱과 스크립트가 이 이름으로 노선과 역을 찾습니다.
 
 | class                | 뜻                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------- |
 | `.line <호선>`       | 노선 전체를 감싸는 그룹 (확대할 때 기준). 안의 path는 노선 중심선이고 두께는 `stroke` |
-| `.mark`              | 역 위치를 나타내는 눈금                                                               |
-| `.transfer`          | 환승역 심볼 그룹                                                                      |
+| `.mark`              | 역 위치를 나타내는 눈금 (`data-station` = 역 id)                                      |
+| `.transfer`          | 환승역 심볼 그룹 (`data-station` = 역 id)                                             |
 | `.fill <호선>`       | 환승역 심볼 안의 호선별 색 조각                                                       |
-| `.station <호선...>` | 역명 텍스트 (`id` = 역명, 기본 `visibility=hidden`)                                   |
+| `.station <호선...>` | 역명 텍스트 (`id` = 역 id, 기본 `visibility=hidden`)                                  |
 
-고치는 방법은 지역에 따라 다릅니다.
+역이나 노선이 바뀌면 역 데이터를 먼저 고치고, 이어서 노선도를 고칩니다. 노선도를 고치는 방법은 지역에 따라 다릅니다.
 
-- **수도권**: `public/maps/seoul.svg`를 직접 고칩니다.
+- **수도권**: `public/maps/seoul.svg`를 직접 고칩니다. 새 역에는 역명과 눈금(환승역이면 심볼)을 함께 넣습니다.
 - **나머지 지역**: `scripts/draw_region_maps.py`에 적힌 선형과 역 배치를 고칩니다. SVG는 이 스크립트가 만듭니다.
-- **한 노선만 그린 노선도**: 역 이름과 환승 노선은 지역 노선도에서 읽어 옵니다. 역이 늘거나 순서가 바뀌면 `scripts/draw_line_maps.py`의 역 순서도 고칩니다.
+- **한 노선만 그린 노선도**: 역 데이터와 지역 노선도를 읽어 스크립트가 그립니다. 따로 고칠 것은 없습니다.
 
-고친 뒤에는 아래 순서로 다시 만들고 검사합니다. 역이 빠지거나 글자가 겹치면 실패합니다.
+고친 뒤에는 아래 순서로 다시 만들고 검사합니다. 역이 빠지거나 글자가 겹치면 실패합니다. Python 3.12 이상이 필요합니다.
 
 ```bash
 python3 scripts/draw_region_maps.py   # 부산 · 대구 · 광주 · 대전 노선도와 노선 심볼
-python3 scripts/gen_map_data.py       # 정적 데이터
 python3 scripts/draw_line_maps.py     # 한 노선만 그린 노선도
-python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가 맞는지 확인
+python3 scripts/gen_symbols.py        # 앱이 쓰는 노선 심볼
+python3 scripts/gen_stations_sql.py   # 서버가 쓰는 역 목록
+python3 scripts/check_maps.py         # 역 데이터 · SVG · 만들어 둔 파일 · 노선별 역 수가 맞는지 확인
 ```
 
-### (4) 아이콘과 미리보기 이미지
+### (5) 아이콘과 미리보기 이미지
 
 아이콘 원본은 `public/favicon.svg`, 미리보기 이미지 원본은 `scripts/share_image.html`입니다.
 미리보기 이미지는 실제 노선도로 그리므로, 고친 뒤 `npm run dev`를 켠 채로 다시 뽑습니다. (macOS 기준)
@@ -347,4 +370,4 @@ python3 scripts/check_maps.py         # SVG · 데이터 · 노선별 역 수가
 
 <br>
 
-© 2023–2026 이승준. All Rights Reserved.
+© 2023–2027 이승준. All Rights Reserved.

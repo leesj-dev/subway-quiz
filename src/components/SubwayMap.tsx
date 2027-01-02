@@ -3,7 +3,7 @@ import { Maximize2, Minus, Plus } from "lucide-react";
 
 import { MapTool, MapTools } from "@/components/MapTools";
 import { createMapEngine, type MapEngineHandle } from "@/lib/mapEngine";
-import type { Region } from "@/lib/regions";
+import type { LineMeta } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,16 +14,19 @@ import { cn } from "@/lib/utils";
  * 큰 SVG를 페이지 HTML에 인라인하지 않아도 되고, 브라우저 캐시도 그대로 탄다.
  */
 export function SubwayMap({
-  region,
-  mapUrl = region.mapUrl,
+  label,
+  mapUrl,
+  lines,
   enabledLines,
   onReady,
   fadeEdge,
   className,
 }: {
-  region: Region;
-  /** 지역 노선도 대신 띄울 노선도. */
-  mapUrl?: string;
+  /** 어느 지역의 노선도인지. */
+  label: string;
+  mapUrl: string;
+  /** 이 노선도에서 켜고 끌 수 있는 노선들. */
+  lines: readonly LineMeta[];
   enabledLines: readonly string[];
   onReady: (engine: MapEngineHandle) => void;
   /** 왼쪽에 단이 붙어 있을 때, 넓은 화면에서 그쪽 가장자리를 흐린다. */
@@ -49,7 +52,7 @@ export function SubwayMap({
     const boot = async () => {
       const svg = object.contentDocument?.querySelector("svg");
       if (disposed || !svg) return;
-      const engine = await createMapEngine(svg, region, enabledLines);
+      const engine = await createMapEngine(svg, lines, enabledLines);
       if (disposed) {
         engine.destroy();
         return;
@@ -72,9 +75,9 @@ export function SubwayMap({
       engineRef.current?.destroy();
       engineRef.current = null;
     };
-    // enabledLines는 판이 시작될 때 확정된다. 바뀌면 key로 통째 remount된다.
+    // 노선도와 노선은 판이 시작될 때 확정된다. 바뀌면 key로 통째 remount된다.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [region]);
+  }, []);
 
   // 창이 바뀌면 노선도를 다시 맞춘다.
   useEffect(() => {
@@ -108,7 +111,7 @@ export function SubwayMap({
         ref={objectRef}
         data={mapUrl}
         type="image/svg+xml"
-        aria-label={`${region.label} 도시철도 노선도`}
+        aria-label={`${label} 도시철도 노선도`}
         className={cn("block size-full transition-opacity duration-300", !loaded && "opacity-0")}
       />
 

@@ -18,7 +18,7 @@ import {
   type MatchSettings,
   type MatchSnapshot,
 } from "@/lib/match";
-import { countStations, REGIONS } from "@/lib/regions";
+import { REGIONS } from "@/lib/regions";
 import { getSupabase } from "@/lib/supabase";
 
 export type MatchState = {
@@ -318,8 +318,7 @@ export class MatchSession {
     const settings = this.state.match?.settings;
     if (!settings) return;
     clearTimeout(this.saveTimer);
-    const total = countStations(REGIONS[settings.region], settings.lines);
-    if (await this.act(() => startMatch(this.code, this.me, settings, total))) {
+    if (await this.act(() => startMatch(this.code, this.me, settings))) {
       this.draft = null;
       this.publish();
     }
@@ -337,9 +336,10 @@ export class MatchSession {
    * 대결은 남과 겹칠 일이 없으니 바로 맞은 것으로 치고 뒤에서 보낸다.
    * 땅따먹기는 누가 먼저인지 서버만 알기 때문에 답을 기다린다.
    */
-  answer = async (station: string, lines: string[]): Promise<AnswerResult | "failed"> => {
+  answer = async (station: string): Promise<AnswerResult | "failed"> => {
     const match = this.state.match;
     if (!match) return "failed";
+    const lines = REGIONS[match.settings.region].stations.get(station)?.lines ?? [];
     const mine: Wired = { station, lines, player: this.me.id, round: match.round };
 
     if (match.settings.mode === "versus") {
@@ -360,7 +360,7 @@ export class MatchSession {
   };
 
   private async send(mine: Wired): Promise<AnswerResult> {
-    const reply = await answerMatch(this.code, this.me, mine.round, mine.station, mine.lines);
+    const reply = await answerMatch(this.code, this.me, mine.round, mine.station);
     if (reply.result === "won") {
       this.fresh.push({ ...mine, at: ++this.ticks });
       this.tell("answer", { ...mine, score: reply.score ?? undefined });

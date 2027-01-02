@@ -19,14 +19,13 @@ import {
   outcome,
   readPlays,
   removePlay,
-  stationName,
   summarize,
   tracksOf,
   type Play,
   type Track,
 } from "@/lib/plays";
 import { readProgress } from "@/lib/progress";
-import { countStations, REGION_IDS, REGIONS, type RegionId } from "@/lib/regions";
+import { countStations, REGION_IDS, REGIONS, stationName, type RegionId } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 
 const MODES = { ...SOLO_MODE_INFO, ...MULTI_MODE_INFO };
@@ -365,7 +364,7 @@ function Recent({ plays, onRemove }: { plays: Play[]; onRemove: (id: string) => 
                   {play.missed.length > 0 ? (
                     <ul className="scrollbar-thin flex max-h-56 flex-wrap gap-x-3.5 gap-y-0.5 overflow-y-auto text-muted-foreground">
                       {play.missed.map((id) => (
-                        <li key={id}>{stationName(id)}</li>
+                        <li key={id}>{stationName(REGIONS[play.region], id)}</li>
                       ))}
                     </ul>
                   ) : null}
@@ -411,7 +410,7 @@ function Often({ plays }: { plays: Play[] }) {
               key={station}
               className="grid grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] items-center gap-3 text-base leading-snug font-bold tracking-tight"
             >
-              <span className="truncate">{stationName(station)}</span>
+              <span className="truncate">{stationName(REGIONS[region], station)}</span>
               <Meter ratio={count / most} />
               <span className="tnum text-right text-[15px]">{count}번</span>
             </li>

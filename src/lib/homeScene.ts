@@ -3,9 +3,8 @@
  * 그 위로 열차를 굴린다. 역 위치와 노선 색은 게임에서 쓰는 노선도에서 읽는다.
  * 역명은 게임의 정답이므로 여기에 적지 않는다.
  */
-import type { LineMeta } from "@/lib/data/generated";
 import { lineOf, loadDrawing } from "@/lib/drawing";
-import { REGIONS, type RegionId } from "@/lib/regions";
+import { REGIONS, type LineMeta, type RegionId } from "@/lib/regions";
 import { shapeTrain, TRAIN } from "@/lib/train";
 
 type Point = { x: number; y: number };
@@ -28,7 +27,8 @@ type Track = {
 };
 
 type Station = Point & {
-  name: string;
+  /** 가운데에 놓을 역(FOCUS)을 찾는 데만 쓴다. */
+  id: string;
   capsule: Path2D | null;
   dots: { path: Path2D; color: string }[];
 };
@@ -130,24 +130,16 @@ function stretch(path: Path2D, by: number, y0 = 0) {
 function buildScene(id: RegionId, doc: Document): Scene {
   const colors = new Map(REGIONS[id].lines.map((l: LineMeta) => [l.id, l.color]));
 
-  // 이름은 가운데에 놓을 역(FOCUS)을 찾는 데만 쓴다.
-  const labels = new Map<string, Point & { centered: boolean }>();
-  for (const el of doc.querySelectorAll("text.station")) {
-    const [x, y] = (el.getAttribute("transform")?.match(/-?[\d.]+/g) ?? []).map(Number);
-    labels.set(el.id, { x, y, centered: el.getAttribute("text-anchor") === "middle" });
-  }
-
   const stations: Station[] = [];
   const dotsByLine = new Map<string, Point[]>();
   for (const el of doc.querySelectorAll("g.transfer")) {
     const body = el.querySelector(".transferFill");
     if (!body) continue;
-    const name = el.id.replace("환승역_", "").replace("_환승", "");
     const capsule = readShape(body);
     const station: Station = {
       x: capsule.x,
       y: capsule.y,
-      name: name.split("_")[0],
+      id: el.getAttribute("data-station") ?? "",
       capsule: capsule.path,
       dots: [],
     };
@@ -160,32 +152,22 @@ function buildScene(id: RegionId, doc: Document): Scene {
     stations.push(station);
   }
 
-  const marks = [...doc.querySelectorAll("#marks .mark")].map(readShape);
+  const marks = [...doc.querySelectorAll("#marks .mark")].map((el) => ({
+    ...readShape(el),
+    id: el.getAttribute("data-station") ?? "",
+  }));
 
   // 환승역이 없는 노선(광주·대전)은 모든 역에 선다.
   if (stations.length === 0) {
     const [line] = [...colors.keys()];
-    const stops = marks.map((mark) => {
-      let nearest = "";
-      let best = Infinity;
-      for (const [name, label] of labels) {
-        const gap = Math.hypot(label.x - mark.x, (label.y - mark.y) * (label.centered ? 1 : 1.6));
-        if (gap < best) [nearest, best] = [name, gap];
-      }
-      const station: Station = {
-        x: mark.x,
-        y: mark.y,
-        name: nearest.split("_")[0],
-        capsule: null,
-        dots: [],
-      };
-      stations.push(station);
-      return { x: mark.x, y: mark.y };
-    });
+    for (const { x, y, id: station } of marks) {
+      stations.push({ x, y, id: station, capsule: null, dots: [] });
+    }
+    const stops = marks.map(({ x, y }) => ({ x, y }));
     dotsByLine.set(line, stops);
   }
 
-  const { x, y } = stations.find((station) => station.name === FOCUS[id]) ?? marks[0];
+  const { x, y } = stations.find((station) => station.id === FOCUS[id]) ?? marks[0];
   const focus = { x, y };
 
   const badges: Badge[] = [];

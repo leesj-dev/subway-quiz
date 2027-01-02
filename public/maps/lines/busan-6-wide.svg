@@ -27,40 +27,40 @@
         <svg class="circle 동해선" x="387.53" y="28.4" width="20" height="20" viewBox="0 0 25.7 25.7"><path fill="#0054A6" d="m25.7,12.85c0,7.1-5.75,12.85-12.85,12.85S0,19.95,0,12.85,5.77,0,12.85,0c7.1,0,12.85,5.76,12.85,12.85"/> <text fill="#ffffff" x="12.65" y="17.1" text-anchor="middle" font-size="11.6" font-weight="700" letter-spacing="-0.4" font-family="Pretendard, &quot;Apple SD Gothic Neo&quot;, sans-serif">동해</text></svg>
     </g>
     <g id="marks">
-        <circle class="mark" cx="59.11" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="102.22" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="145.33" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="188.44" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="231.56" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="274.67" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="317.77" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="360.88" cy="38.4" r="2.7"/>
-        <circle class="mark" cx="59.11" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="102.22" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="145.33" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="188.44" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="231.56" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="274.67" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="360.88" cy="134.4" r="2.7"/>
-        <circle class="mark" cx="59.11" cy="230.4" r="2.7"/>
-        <circle class="mark" cx="102.22" cy="230.4" r="2.7"/>
-        <circle class="mark" cx="231.56" cy="230.4" r="2.7"/>
-        <circle class="mark" cx="274.67" cy="230.4" r="2.7"/>
-        <circle class="mark" cx="317.77" cy="230.4" r="2.7"/>
-        <circle class="mark" cx="360.88" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="월내" cx="59.11" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="서생" cx="102.22" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="남창" cx="145.33" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="망양" cx="188.44" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="덕하" cx="231.56" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="개운포" cx="274.67" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="태화강" cx="317.77" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="북울산" cx="360.88" cy="38.4" r="2.7"/>
+        <circle class="mark" data-station="좌천_동해선" cx="59.11" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="일광" cx="102.22" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="기장" cx="145.33" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="오시리아" cx="188.44" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="송정" cx="231.56" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="신해운대" cx="274.67" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="센텀" cx="360.88" cy="134.4" r="2.7"/>
+        <circle class="mark" data-station="부전_동해선" cx="59.11" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="거제해맞이" cx="102.22" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="동래_동해선" cx="231.56" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="안락" cx="274.67" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="부산원동" cx="317.77" cy="230.4" r="2.7"/>
+        <circle class="mark" data-station="재송" cx="360.88" cy="230.4" r="2.7"/>
     </g>
     <g id="transfers">
-        <g id="환승역_벡스코" class="transfer">
+        <g class="transfer" data-station="벡스코">
             <g class="fill 2호선"><rect x="313.07" y="117.5" width="9.4" height="9.4" rx="4.7"/><text x="317.77" y="124.55" fill="#ffffff">2</text></g>
             <circle class="transferFill" cx="317.77" cy="134.4" r="3.9"/>
             <circle class="transferBorder 동해선" cx="317.77" cy="134.4" r="3.9"/>
         </g>
-        <g id="환승역_거제" class="transfer">
+        <g class="transfer" data-station="거제">
             <g class="fill 3호선"><rect x="140.63" y="213.5" width="9.4" height="9.4" rx="4.7"/><text x="145.33" y="220.55" fill="#1d1d1f">3</text></g>
             <circle class="transferFill" cx="145.33" cy="230.4" r="3.9"/>
             <circle class="transferBorder 동해선" cx="145.33" cy="230.4" r="3.9"/>
         </g>
-        <g id="환승역_교대" class="transfer">
+        <g class="transfer" data-station="교대">
             <g class="fill 1호선"><rect x="183.75" y="213.5" width="9.4" height="9.4" rx="4.7"/><text x="188.44" y="220.55" fill="#ffffff">1</text></g>
             <circle class="transferFill" cx="188.44" cy="230.4" r="3.9"/>
             <circle class="transferBorder 동해선" cx="188.44" cy="230.4" r="3.9"/>
@@ -81,7 +81,7 @@
         <text id="오시리아" class="station 동해선" text-anchor="middle" transform="translate(188.44 151.5)" visibility="hidden">오시리아</text>
         <text id="송정" class="station 동해선" text-anchor="middle" transform="translate(231.56 151.5)" visibility="hidden">송정</text>
         <text id="신해운대" class="station 동해선" text-anchor="middle" transform="translate(274.67 151.5)" visibility="hidden">신해운대</text>
-        <text id="벡스코" class="station 동해선 2호선" text-anchor="middle" transform="translate(317.77 151.5)" visibility="hidden">벡스코</text>
+        <text id="벡스코" class="station 2호선 동해선" text-anchor="middle" transform="translate(317.77 151.5)" visibility="hidden">벡스코</text>
         <text id="센텀" class="station 동해선" text-anchor="middle" transform="translate(360.88 151.5)" visibility="hidden">센텀</text>
         <text id="부전_동해선" class="station 동해선" text-anchor="middle" transform="translate(59.11 247.5)" visibility="hidden">부전</text>
         <text id="거제해맞이" class="station 동해선" text-anchor="middle" transform="translate(102.22 247.5)" visibility="hidden"><tspan x="0" y="0">거제</tspan><tspan x="0" y="10.5">해맞이</tspan></text>

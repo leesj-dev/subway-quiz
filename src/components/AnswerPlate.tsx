@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { ArrowRight, Check, X } from "lucide-react";
 
 import { LineSymbol } from "@/components/LineSymbol";
-import type { LineMeta } from "@/lib/data/generated";
+import type { LineMeta } from "@/lib/regions";
 import { focusWithoutScroll } from "@/lib/focusInput";
 import { cn } from "@/lib/utils";
 
